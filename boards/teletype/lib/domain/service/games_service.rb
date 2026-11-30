@@ -8,8 +8,7 @@ class GamesService
     'ebitengine' => 'Ebitengine',
     'godot'      => 'Godot',
     'love'       => 'LÖVE',
-    'phaser'     => 'Phaser',
-    'bevy'       => 'Bevy'
+    'phaser'     => 'Phaser'
   }.freeze
 
   def self.platform_name(platform) = PLATFORM_NAMES.fetch(platform, platform.to_s.capitalize)
