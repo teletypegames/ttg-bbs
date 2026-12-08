@@ -62,10 +62,12 @@ class LogonTest < Minitest::Test
   end
 
   def test_feedback_is_kept_while_the_central_is_away_and_sent_with_its_time
-    kept = TTG::Feedback::Outbox.keep(guest('Joe'), { kind: 'bug', subject: 'x', body: 'it broke' }, at: Time.now - 120)
-    assert File.exist?(kept)
     link = Rubbs.config.central
     Rubbs.config.central = nil
+    kept = TTG::Feedback::Outbox.keep(guest('Joe'), { kind: 'bug', subject: 'x', body: 'it broke' }, at: Time.now - 120)
+    # keep starts the background tries; stop them so only this test delivers (else they race it)
+    TTG::Feedback::Outbox.instance_variable_get(:@worker)&.tap(&:kill)&.join
+    assert File.exist?(kept)
     assert_equal 0, TTG::Feedback::Outbox.deliver
     assert File.exist?(kept), 'kept while away'
     Rubbs.config.central = link
