@@ -53,7 +53,7 @@ steps:
       - docker compose -f compose.yaml config --quiet
 
   - name: deploy
-    image: git.teletypegames.org/build/deploy-ssh@sha256:04e49560aa41d2351853037a02f8cfc8d1b31e412f712c2740ec226aa0e59291
+    image: git.teletypegames.org/build/deploy-ssh@sha256:f90e67aa1b5eed35d61913428742addc2df7854c17f0bb2fb800b25be973589a
     depends_on: [rubocop, test, rdoc-common, scenarios, check]
     environment:
       DEPLOY_SSH_KEY:
