@@ -328,22 +328,23 @@ module UI
         end
       end
 
-      # The games room on the C64 (R): five stations (art games_room.yml), a
+      # The games room on the C64 (R): six stations (art games_room.yml), a
       # lamp over each burning while somebody is inside, the chosen one's
       # screen on and its name reversed. RETURN opens the C64 and the
       # Plus/4; the others wait on the modern face.
       class GamesRoom < Picture
         TOP = 2
         # The names under the stations.
-        LABELS = { sermo: 'SERMO', c64: 'C64', plus4: 'PLUS/4', ra: 'RA', trivia: 'TRIVIA' }.freeze
+        LABELS = { sermo: 'SERMO', c64: 'C64', plus4: 'PLUS/4', ra: 'RA', trivia: 'TRIVIA', fediverse: 'FEDI' }.freeze
         # What a station's screen shows when it is chosen, and when not:
         # [text, colour] each.
         SCREENS = {
-          sermo:  [['SERMO', :green], ['', :green]],
-          c64:    [['READY', :light_blue], ['', :blue]],
-          plus4:  [['READY', :white], ['', :grey]],
-          ra:     [['●', :yellow], ['●', :brown]],
-          trivia: [['ABCD?', :yellow], ['?????', :purple]]
+          sermo:     [['SERMO', :green], ['', :green]],
+          c64:       [['READY', :light_blue], ['', :blue]],
+          plus4:     [['READY', :white], ['', :grey]],
+          ra:        [['●', :yellow], ['●', :brown]],
+          trivia:    [['ABCD?', :yellow], ['?????', :purple]],
+          fediverse: [['#C64', :white], ['@', :cyan]]
         }.freeze
 
         def initialize(session, doors, scene)
@@ -381,7 +382,7 @@ module UI
           @doors.each do |door|
             lamp(door)
             label = spot(:label, door)
-            @canvas.text(TOP + label.row + 1, label.col, 'PC ONLY'.center(label.width), :dark_grey) unless door.c64?
+            @canvas.text(TOP + label.row + 1, label.col, 'PC'.center(label.width), :dark_grey) unless door.c64?
           end
           @canvas.text(23, 1, 'CRSR: CHOOSE  RETURN: STEP IN  <-: BACK', :dark_grey)
         end

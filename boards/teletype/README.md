@@ -11,7 +11,7 @@ callers pin notes and answer each other, letters and a page bell for the
 sysop, a voting booth, numbered bulletins, a hall of fame, and NO CARRIER at
 the end. Around them the team's dev log from Gitea, the TTG Master who
 answers callers' questions (F1), and the doors that live only here: SERMO, a
-Commodore 64, a Plus/4, Chat of Ra and TTG Trivia.
+Commodore 64, a Plus/4, Chat of Ra, TTG Trivia and a Fediverse reader.
 
 The wall and the letters to the sysop are the network's, not the board's
 own: they live on [TTG Gate BBS](https://git.teletypegames.org/bbs/ttg-bbs/src/branch/master/boards/ttg-gate),
@@ -168,7 +168,7 @@ statusbar while it is highlighted.
 | **Board** | Dashboard · Bulletins… · Dev Log · System Info · BBS Network (the town map) · Log off |
 | **Messages** | The Wall… · Feedback… · Voting Booth · Page the Sysop… |
 | **People** | Who is Online · Last Callers · User Listing · Hall of Fame · Team |
-| **Doors** | Games Room… · Door Lobby… · SERMO · Commodore 64 · Commodore Plus/4 · Chat of Ra · TTG Trivia |
+| **Doors** | Games Room… · Door Lobby… · SERMO · Commodore 64 · Commodore Plus/4 · Chat of Ra · TTG Trivia · Fediverse |
 | **You** | Your Stats · Profile… · Register… · Sysop Console · Sysop Feedback… (the last two for logged-in sysops only) |
 | **Help** | Ask the TTG Master… · What is coming up? · Where do I start? · Where are the games, files, wiki? (the BBS Network) · Which doors are there? · New to BBSes? · Keys · About |
 
@@ -176,7 +176,7 @@ statusbar while it is highlighted.
 
 - **The Wall** (Messages > The Wall…, F2) — the cork board of the clubhouse, see *Messages* below; the newest notes run along the bottom of the dashboard.
 - **Dashboard** — the clubhouse from the street, live (see above), refreshed every five seconds from `SceneService`.
-- **Games Room** (Doors) — the five stations at the back of the clubhouse (SERMO's green monitor, the C64 and its TV, the Plus/4, the pyramid of Ra, the quiz table of TTG Trivia), a lamp over each burning while somebody is inside, with the count; the arrows or a click choose a station and switch its screen on, Enter steps in. Under 80 columns it is the Door Lobby.
+- **Games Room** (Doors) — the six stations at the back of the clubhouse (SERMO's green monitor, the C64 and its TV, the Plus/4, the pyramid of Ra, the quiz table of TTG Trivia, the purple terminal of the Fediverse reader), a lamp over each burning while somebody is inside, with the count; the arrows or a click choose a station and switch its screen on, Enter steps in. Under 80 columns it is the Door Lobby.
 - **Door Lobby** (Doors) — every door with what it is, the screen it needs (and whether the C64 face has it) and how many callers are inside; Enter or Open steps in.
 - **Caller numbers** — every logged call before this one, plus one; the dashboard, You > My Stats and the coat ticket of the logoff show it. The logoff screen picks a tagline (`lib/content/taglines.yml`) or a member's motto.
 - **Nodes** — every caller gets the lowest free node number. People > Who is Online lists the nodes with the name, what the caller is doing (the title of the top window, *At the main menu*, or the door) and the time on line.
@@ -241,8 +241,8 @@ system info, `Z` the sysop console. A reading room shows its card once a call
 any key goes in. `M` opens the wall, `E` a letter to the sysop, `P` rings the
 bell and opens one of the kind *page* (see *Messages* below). `N` is the town map: the boards of the network as
 3×3 buildings, CRSR walks between them, under the map the name, two words and
-the port. `R` is the games room: the five stations with their lamps; the C64
-and the Plus/4 open, SERMO, Ra and Trivia are on the modern face. `H` is the
+the port. `R` is the games room: the six stations with their lamps; the C64,
+the Plus/4 and the Fediverse reader open, SERMO, Ra and Trivia are on the modern face. `H` is the
 trophy case, `Q` puts the four lamps out one by one before `NO CARRIER`.
 
 `*` swaps the pictures for the old menu of plain text in the lowercase set, and
@@ -515,7 +515,7 @@ lists them by itself under the Door Lobby; the PETSCII face offers the ones of
 40 columns and the ones with a C64 version (`petscii:`).
 
 Only the programs that live here are doors: SERMO, the Commodore 64 and
-Plus/4, Chat of Ra and TTG Trivia. The other boards of the network are no
+Plus/4, Chat of Ra, TTG Trivia and the Fediverse reader. The other boards of the network are no
 doors here (no `Rubbs::Common::Line::Gateway`): TTG Gate BBS dials them.
 
 ```ruby
@@ -555,6 +555,15 @@ are made from the catalog and the team (a game's platform, a real title among
 made-up ones, whose motto), the rest come from `lib/content/trivia.yml` (the
 first answer is the right one). A finished game of a named caller goes to
 the `trivia_scores` table; the best ten are its hall of fame.
+
+**Fediverse** (`lib/doors/fediverse.rb`) — a reader of the public posts of
+one Mastodon server (`MastodonRepository`: mastodon.social, its public API
+without an account, answers kept two minutes), 40 columns, so the C64 face
+has it too (ASCII only there: accents dropped, emoji left out). `TTG` lists
+the studio's posts, `#NAME` a hashtag, `@USER` or `@USER@HOST` an account
+(found through that server); a number shows a post whole with its content
+warning, counts and address, `MORE` goes further back. It only reads: there
+is no posting from the board.
 
 SERMO's code is in `lib/sermo` (merged from sermo-bbs on 2026-11-05, no longer a gem of its
 own), so a change of it is a change of this board: a push to master restarts only this board.

@@ -159,7 +159,7 @@ module UI
       end
     end
 
-    # The games room at the back (Doors): five stations, a lamp over each
+    # The games room at the back (Doors): six stations, a lamp over each
     # that burns while somebody is inside (with the count), the chosen one's
     # screen switched on and its name lit; Enter steps in.
     class GamesRoom < PictureView
@@ -167,11 +167,12 @@ module UI
       GLOW   = "\e[0;38;5;222;48;5;235m"
       # What the chosen station shows on its screen.
       SCREENS = {
-        sermo:  ["\e[0;38;5;46;48;5;22m", ['SERMO>_', ' ready ']],
-        c64:    ["\e[0;38;5;117;48;5;19m", [' READY. ', ' █       '.rstrip.ljust(9)]],
-        plus4:  ["\e[0;38;5;16;48;5;250m", [' READY. ', ' █       '.rstrip.ljust(9)]],
-        ra:     ["\e[0;1;38;5;226;48;5;235m", ['◄☼►']],
-        trivia: ["\e[0;1;38;5;226;48;5;90m", ['A B C D ?']]
+        sermo:     ["\e[0;38;5;46;48;5;22m", ['SERMO>_', ' ready ']],
+        c64:       ["\e[0;38;5;117;48;5;19m", [' READY. ', ' █       '.rstrip.ljust(9)]],
+        plus4:     ["\e[0;38;5;16;48;5;250m", [' READY. ', ' █       '.rstrip.ljust(9)]],
+        ra:        ["\e[0;1;38;5;226;48;5;235m", ['◄☼►']],
+        trivia:    ["\e[0;1;38;5;226;48;5;90m", ['A B C D ?']],
+        fediverse: ["\e[0;38;5;255;48;5;61m", [' @toot ', ' #c64  ']]
       }.freeze
 
       def initialize(doors:, on_open:, scene: nil, **kw)

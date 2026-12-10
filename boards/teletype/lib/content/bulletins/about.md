@@ -10,7 +10,7 @@ carry it onto a retro box.
 **This board** is our telnet clubhouse: the cork board where callers
 pin notes and answer each other, a letter box for the sysops, the voting
 booth and the doors that live only here (SERMO, the Commodore 64 and
-Plus/4, Chat of Ra, TTG Trivia).
+Plus/4, Chat of Ra, TTG Trivia, the Fediverse reader).
 
 **The rest of the network** has a board for each kind of thing:
 

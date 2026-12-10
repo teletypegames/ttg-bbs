@@ -3,11 +3,12 @@
 # The doors of the board, in the order of the Doors menu; each label marks
 # its hotkey with &.
 module TeletypeDoors
-  NAMES = ['SERMO', 'Commodore 64', 'Commodore Plus/4', 'Chat of Ra', 'TTG Trivia'].freeze
+  NAMES = ['SERMO', 'Commodore 64', 'Commodore Plus/4', 'Chat of Ra', 'TTG Trivia', 'Fediverse'].freeze
 
   # +llm+ is the model the characters talk through (Characters.client).
-  def self.build(games:, sizes:, site:, scores:, llm:)
-    [sermo, c64(games, sizes), plus4(games, sizes), ra(games, llm), trivia(games, site, scores)]
+  # +mastodon+ is the server the Fediverse reader reads (MastodonRepository).
+  def self.build(games:, sizes:, site:, scores:, llm:, mastodon:)
+    [sermo, c64(games, sizes), plus4(games, sizes), ra(games, llm), trivia(games, site, scores), fediverse(mastodon)]
   end
 
   def self.sermo
@@ -73,6 +74,19 @@ module TeletypeDoors
       about: 'A door game of the old kind: ten questions about our games, the team and old computers, ' \
              '20 seconds each. A quick answer is worth more, three in a row earn a bonus, and the best ' \
              'ten games are in the Hall of Fame.'
+    )
+  end
+
+  def self.fediverse(mastodon)
+    DoorModel.new(
+      :fediverse,
+      Fediverse.os(mastodon: mastodon),
+      label: '&Fediverse',
+      cols:  40,
+      tag:   'mastodon reader',
+      hint:  'Read Mastodon from the BBS: TTG for our posts, #C64 for a hashtag, @USER for an account',
+      about: "The public posts of #{mastodon.host}, read on the BBS: TTG lists ours, #NAME a hashtag, " \
+             '@USER an account. A number opens a post whole, MORE goes further back. EXIT returns.'
     )
   end
 end

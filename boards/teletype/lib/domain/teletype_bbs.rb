@@ -32,14 +32,15 @@ class TeletypeBBS
   service(:bulletins)    { BulletinRepository.new(BULLETINS_DIR) }
 
   # What comes from elsewhere: the wall and the feedback on the network's
-  # Central, the catalog, the site, Gitea, the FTP server, and the content
-  # files.
+  # Central, the catalog, the site, Gitea, the FTP server, Mastodon, and the
+  # content files.
   service(:wall)       { WallService.new }
   service(:feedback)   { FeedbackCounter.new }
   service(:games)      { GamesService.new(CatalogRepository.new) }
   service(:site)       { SiteService.new(SiteRepository.new) }
   service(:dev_log)    { DevLogService.new(GiteaRepository.new) }
   service(:warp_sizes) { WarpSizes.new(FtpRepository.new(ftp_host)) }
+  service(:mastodon)   { MastodonRepository.new }
   service(:network)    { NetworkService.new(NetworkRepository.new(File.join(CONTENT_DIR, 'network.yml'))) }
   service(:voting) do
     store && VotingService.new(path: File.join(CONTENT_DIR, 'polls.yml'), games: games, doors: DOOR_NAMES)
@@ -73,7 +74,7 @@ class TeletypeBBS
   end
 
   def doors
-    @doors ||= TeletypeDoors.build(games: games, sizes: warp_sizes, site: site, scores: trivia, llm: llm)
+    @doors ||= TeletypeDoors.build(games: games, sizes: warp_sizes, site: site, scores: trivia, llm: llm, mastodon: mastodon)
   end
 
   # The model of the BBS's own characters (Characters.client):
