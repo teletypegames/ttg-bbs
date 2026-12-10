@@ -399,7 +399,9 @@ module UI
 
         def mark(door, lit)
           label = spot(:label, door)
-          @canvas.text(TOP + label.row, label.col, LABELS.fetch(door.name).center(label.width), :orange, rvs: lit)
+          name = LABELS.fetch(door.name)
+          @canvas.text(TOP + label.row, label.col, ' ' * label.width, :orange)
+          @canvas.text(TOP + label.row, label.col + ((label.width - name.length) / 2), name, :orange, rvs: lit)
           screen = spot(:screen, door)
           text, color = SCREENS.fetch(door.name)[lit ? 0 : 1]
           @canvas.text(TOP + screen.row, screen.col, text.ljust(screen.width)[0, screen.width], color)
