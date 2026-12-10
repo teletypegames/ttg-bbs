@@ -6,6 +6,42 @@
   group: Teletype Games
   about: Our own blog, written on the TTG Blog BBS telnet board.
 
+- name: Teletype Games on Mastodon
+  url: https://mastodon.social/@teletypegames.rss
+  group: Fediverse
+  lang: en
+  about: The studio's own posts on the fediverse (@teletypegames@mastodon.social).
+
+- name: "#c64"
+  url: https://mastodon.social/tags/c64.rss
+  group: Fediverse
+  lang: en
+  about: The newest fediverse posts tagged #c64, as mastodon.social sees them.
+
+- name: "#commodore"
+  url: https://mastodon.social/tags/commodore.rss
+  group: Fediverse
+  lang: en
+  about: Fediverse posts about every Commodore machine.
+
+- name: "#retrocomputing"
+  url: https://mastodon.social/tags/retrocomputing.rss
+  group: Fediverse
+  lang: en
+  about: Old computers on the fediverse — restorations, finds and history.
+
+- name: "#demoscene"
+  url: https://mastodon.social/tags/demoscene.rss
+  group: Fediverse
+  lang: en
+  about: Demos, parties and releases from the scene.
+
+- name: "#pixelart"
+  url: https://mastodon.social/tags/pixelart.rss
+  group: Fediverse
+  lang: en
+  about: Pixel art shared on the fediverse.
+
 - name: Hacker News
   url: https://news.ycombinator.com/rss
   group: Tech
