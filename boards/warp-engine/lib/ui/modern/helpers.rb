@@ -30,12 +30,14 @@ module UI
       end
 
       # The name, the version and author, the file and its downloads, the
-      # about and the two ways to load it.
+      # named tags (their abbreviations: the board reads only the INDEX.TXT),
+      # the about and the two ways to load it.
       def title_card(title)
         count  = catalog.downloads(title)
         byline = [title.version.empty? ? '' : "v#{title.version}", title.author].reject(&:empty?).join(' · ')
         [bright(title.title), accent(byline),
-         dim("#{title.file} · #{title.size} bytes · #{count} download#{'s' unless count == 1}"), '', title.about, '',
+         dim("#{title.file} · #{title.size} bytes · #{count} download#{'s' unless count == 1}"),
+         *("#{paint(:label, 'Tags:')} #{title.tag_line}" unless title.tag_line.empty?), '', title.about, '',
          "#{paint(:label, 'On a Commodore:')} LOAD\"#{title.disk_name}\",8,1, RUN",
          "#{paint(:label, 'Over HTTP:')} #{catalog.url(title)}"]
       end

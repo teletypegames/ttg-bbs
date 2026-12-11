@@ -3,14 +3,16 @@
 require 'uri'
 
 # One title of a directory: a line of its INDEX.TXT,
-# file|version|size|crc32|title|author|description, and in version 2 of the
-# index |category|preview after it, which the board does not show.
-TitleModel = Data.define(:directory, :file, :version, :size, :crc32, :title, :author, :description) do
+# file|version|size|crc32|title|author|description, in version 2 of the
+# index |category|preview after it, which the board does not show, and in
+# version 3 |tags: the abbreviations of the title's named tags (ORIG AI/H),
+# each 1-4 printable ASCII characters.
+TitleModel = Data.define(:directory, :file, :version, :size, :crc32, :title, :author, :description, :tags) do
   # The title of +line+ on +directory+; nil for a comment, a blank or a broken line.
   def self.parse(line, directory)
     return nil if line.start_with?('#')
 
-    file, version, size, crc32, title, author, description = line.chomp.split('|', -1)
+    file, version, size, crc32, title, author, description, _category, _preview, tags = line.chomp.split('|', -1)
     return nil if description.nil? || file.empty? || !size.match?(/\A\d+\z/) || !crc32.match?(/\A\h{8}\z/)
 
     new(
@@ -21,7 +23,8 @@ TitleModel = Data.define(:directory, :file, :version, :size, :crc32, :title, :au
       crc32:       crc32.downcase.to_i(16),
       title:       title.empty? ? file : title,
       author:      author,
-      description: description
+      description: description,
+      tags:        tags.to_s.split.grep(/\A[!-~]{1,4}\z/).uniq.freeze
     )
   end
 
@@ -34,6 +37,9 @@ TitleModel = Data.define(:directory, :file, :version, :size, :crc32, :title, :au
 
   # The name the file gets on a Commodore disk: the file name without .PRG.
   def disk_name = file.sub(/\.prg\z/i, '')
+
+  # The named tags in one line (ORIG AI/H); empty when the title has none.
+  def tag_line = tags.join(' ')
 
   def key = "#{directory.id}/#{file}"
 end

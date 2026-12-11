@@ -20,7 +20,7 @@ It has two faces on one port, like every board of the network:
 
 The directories are the Commodore 64 one (`/C64`) and the Plus/4 one (`/PLUS4`),
 listed in `config/directories.yml`. Each has an `INDEX.TXT` in the Directory feed format of
-the WarpEngine (`#SHELF 2`, `file|version|size|crc32|title|author|description|category|preview`; the board reads the first seven fields, so a version 1 index reads too).
+the WarpEngine (`#SHELF 3`, `file|version|size|crc32|title|author|description|category|preview|tags`; the board reads the first seven fields and the tags, so a version 1 or 2 index reads too). The tags are the abbreviations of the title's named tags (`ORIG AI/H`); both faces show them on the title's page, as they are, since the board reads no JSON catalog for their labels.
 A file goes out only when its size and CRC-32 match its index line.
 
 XMODEM fills its last block up with SUB bytes, so the received file can be

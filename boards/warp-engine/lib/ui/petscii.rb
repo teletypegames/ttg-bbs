@@ -85,12 +85,13 @@ module UI
       download(title, PROTOCOL_KEYS[key]) if PROTOCOL_KEYS.key?(key)
     end
 
-    # The page of +title+: its name, version, size, author, downloads, about and how to load it.
+    # The page of +title+: its name, version, size, author, downloads, named tags, about and how to load it.
     def title_lines(title)
       count = catalog.downloads(title)
       [*wrap(title.title).map { |l| " #{WH}#{l}#{LG}" },
        " #{CY}v#{title.version}#{LG}  #{title.size} bytes",
-       " #{GR}#{title.author.downcase}  #{count} download#{'s' unless count == 1}#{LG}", '',
+       " #{GR}#{title.author.downcase}  #{count} download#{'s' unless count == 1}#{LG}",
+       *(wrap("TAGS: #{title.tag_line}").map { |l| " #{CY}#{l}#{LG}" } unless title.tag_line.empty?), '',
        *wrap(title.about).map { |l| " #{l}" }, '',
        " #{GR}load\"#{title.disk_name.downcase}\",8,1 and run#{LG}"]
     end

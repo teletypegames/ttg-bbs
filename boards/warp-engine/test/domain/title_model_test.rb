@@ -9,6 +9,27 @@ class TitleModelTest < Minitest::Test
     assert_equal 'About it.', title.description
   end
 
+  def test_reads_the_named_tags_of_a_version_3_line
+    line = "ARIADNE.PRG|1.1.0|10561|3c0f5d2a|Thread of Ariadne|Teletype Games|Co-op labyrinth for two.||ARIADNE.PVW|ORIG AI/H\n"
+    title = TitleModel.parse(line, BoardTest::DIRECTORY)
+
+    assert_equal %w[ORIG AI/H], title.tags
+    assert_equal 'ORIG AI/H', title.tag_line
+    assert_equal 'Co-op labyrinth for two.', title.description
+  end
+
+  def test_has_no_tags_on_an_empty_field_or_an_older_line
+    assert_empty TitleModel.parse("GAME.PRG|1.0|4|0000000a|Game|Me|About it.|tool|GAME.PVW|\n", BoardTest::DIRECTORY).tags
+    assert_empty TitleModel.parse("GAME.PRG|1.0|4|0000000a|Game|Me|About it.|tool|GAME.PVW\n", BoardTest::DIRECTORY).tags
+    assert_equal '', TitleModel.parse(BoardTest.line, BoardTest::DIRECTORY).tag_line
+  end
+
+  def test_drops_tags_that_are_no_abbreviation
+    title = TitleModel.parse("GAME.PRG|1.0|4|0000000a|Game|Me|About.|||HAND TOOLONG ORIG HAND ÁÉ\n", BoardTest::DIRECTORY)
+
+    assert_equal %w[HAND ORIG], title.tags
+  end
+
   def test_parses_an_index_line
     title = TitleModel.parse(BoardTest.line, BoardTest::DIRECTORY)
 
