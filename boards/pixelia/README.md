@@ -196,6 +196,23 @@ the stack's `.env`). The board has no secrets.
 | `PIXELIA_BBS_PAINT_RATE` | `20` | cells a second one caller may paint |
 | `PIXELIA_BBS_EXHIBITION_COOLDOWN` | `300` | seconds between two works (saves or uploads) of one caller |
 | `PIXELIA_BBS_EXHIBITION_PER_HOUR` | `30` | works (saves and uploads) the whole board takes an hour |
+| `PIXELIA_BBS_HTTP_PORT` | `0` (off; `8081` in compose) | the read API of the Exhibition (below) |
+
+### The read API
+
+Beside the telnet line the board serves the Exhibition as JSON to teletypegames.org, on the
+inner network only (`http://pixelia-bbs:8081` on interstack, never a public port):
+
+| Path | Answer |
+|---|---|
+| `GET /health` | `{"ok":true}` |
+| `GET /works?limit=N` | the works newest first (50, at most 200): `id`, `title`, `author`, `created_at`, `face` (`ansi` or `petscii`), `cols`, `rows` |
+| `GET /works/ID` | one work, with `border`, `background` and its cells row by row: `chars` (a character a cell), `fg` and `bg` (a hex digit a cell, a C64 colour) |
+
+Both kinds of work go out as the same cells. A PETSCII work's screen codes become the
+characters they look like (as on an ANSI terminal), and its reverse cells swapped colours. The
+board draws no image: teletypegames.org builds the Atom feed of the works and draws them at
+`/pixelia/art/ID`.
 
 `data/` is a volume (`/srv/stacks/ttg-bbs/boards/pixelia/data` on the server).
 
@@ -269,6 +286,7 @@ lib/domain/
   service/exhibition_service.rb             saving and uploading to the Exhibition, its limits
   service/upload_note_service.rb            the sysops' note of an upload (TTG::Feedback)
   pixelia_bbs.rb            the board's domain (PixeliaBBS): settings and services
+lib/web/api.rb              Web::Api: the read API of the Exhibition (JSON, interstack only)
 lib/ui/
   logo.rb                   PIXELIA in blocks (Rubbs::Common::Text::BlockFont), a colour a letter, both faces
   glyph_keys.rb             glyph mode's keyboard, both faces
