@@ -20,6 +20,8 @@ x-ttg-bbs-env: &ttg-bbs-env
   # Scriptorium reads the catalog and the texts from Project Gutenberg's own mirror (www.gutenberg.org answers 503 while it is down).
   SCRIPTORIUM_BBS_MIRROR: "https://gutenberg.pglaf.org"
   TTG_BLOG_BBS_HTTP_PORT: 8080
+  # teletypegames.org/pixelia reads the Exhibition here (http://pixelia-bbs:8081 on interstack).
+  PIXELIA_BBS_HTTP_PORT: 8081
   TTG_GATE_BBS_GATEWAY_HOST: host.docker.internal
   TTG_GATE_BBS_PUBLIC_HOST: teletypegames.org
   TTG_GATE_BBS_FEEDBACK_WEBHOOK: "${TTG_GATE_BBS_FEEDBACK_WEBHOOK:-}"
@@ -103,7 +105,7 @@ services:
     networks:
       default:
       interstack:
-        # The boards' old names, asked on interstack (the Central on :8090, the blog's API on :8080).
+        # The boards' old names, asked on interstack (the Central on :8090, the blog's API on :8080, Pixelia's on :8081).
         aliases:
           - teletype-bbs
           - impostor-bbs

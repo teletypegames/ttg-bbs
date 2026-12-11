@@ -5,10 +5,12 @@ require 'ttg/common'
 require_relative 'lib/domain'
 require_relative 'lib/ui/modern'
 require_relative 'lib/ui/petscii'
+require_relative 'lib/web/api'
 
 # The PETSCII & ANSI art gallery of Teletype Games on a telnet line, two faces
 # on one port: an ANSI terminal gets the modern desktop, a Commodore 64 the
-# PETSCII screens. Both paint on one canvas.
+# PETSCII screens. Both paint on one canvas. Beside the telnet line,
+# Web::Api serves the Exhibition to teletypegames.org.
 board = Rubbs.board 'Pixelia BBS', PixeliaBBS do
   preset  TTG::PRESET
   central TTG::CENTRAL
@@ -18,6 +20,9 @@ board = Rubbs.board 'Pixelia BBS', PixeliaBBS do
   petscii UI::Petscii
   goodbye color: UI::Petscii::PU
   on_session_end { |session, bbs| bbs.canvas.leave(session.session_id) }
+  on_start { |bbs| bbs.api = Web::Api.new(bbs, port: bbs.http_port).tap(&:start) if bbs.http_port.positive? }
+  on_drain { |bbs| bbs.api&.stop }
+  on_stop { |bbs| bbs.api&.stop }
 end
 
 board.run! if Rubbs.main?(__FILE__)

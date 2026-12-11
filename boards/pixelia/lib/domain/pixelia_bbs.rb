@@ -18,6 +18,9 @@ class PixeliaBBS
   setting :paint_rate, 20
   setting :exhibition_cooldown, 300
   setting :exhibition_per_hour, 30
+  setting :http_port, 0
+
+  attr_accessor :api
 
   service(:gallery) do
     GalleryService.new(
