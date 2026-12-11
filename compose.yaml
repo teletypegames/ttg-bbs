@@ -61,6 +61,7 @@ x-ttg-bbs: &ttg-bbs
     - ./boards/hackercave/data:/app/boards/hackercave/data
     - ./boards/ttg-mail/data:/app/boards/ttg-mail/data
     - ./boards/siliconia/data:/app/boards/siliconia/data
+    - ./boards/warp-junction/data:/app/boards/warp-junction/data
     - ./boards/ttg-gate/data:/app/boards/ttg-gate/data
     - ./boards/monitor/data:/app/boards/monitor/data
     - ./boards/kinema/data:/app/boards/kinema/data
@@ -99,6 +100,7 @@ services:
       - "2335:2335"
       - "2337:2337"
       - "2338:2338"
+      - "2339:2339"
       - "2399:2399"
     extra_hosts:
       - "host.docker.internal:host-gateway"
