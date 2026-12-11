@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 require_relative 'logo'
+require_relative 'wording'
 
 module UI
-  # The board on a Commodore 64: PETSCII on a 40×25 screen, a cursor menu, a list of the notices
-  # and a page a notice.
+  # The board on a Commodore 64: PETSCII on a 40×25 screen, a cursor menu,
+  # the two lists and the link of a game.
   class Petscii < Rubbs::Petscii::Face
+    # The colours of the logo's rows.
     LOGO_COLORS = [LB, LB, CY, CY, WH].freeze
 
     title 'WARP JUNCTION BBS'
@@ -17,16 +19,29 @@ module UI
     end
 
     main_menu do
-      item('n', 'notices', -> { "#{notices.all.size} to read" }) { notice_list }
+      item('d', 'daily challenge', -> { Day.date(Day.number).strftime('%m-%d') }) { list(:daily) }
+      item('e', 'endless shift') { list(:endless) }
+      item('l', 'link my game') { link_game }
+      item('a', 'about the game') { page('ABOUT THE GAME', Wording::ABOUT.flat_map { |l| l.empty? ? [''] : wrap(l).map { |w| " #{w}" } }) }
       log_off
     end
 
     private
 
-    def notice_list
-      each_pick('NOTICES', notices.all, label: :title) do |notice|
-        page(notice.title.upcase, wrap(notice.body).map { |l| " #{l}" })
-      end
+    def list(mode)
+      rows    = mode == :daily ? leaderboard.top('daily', Day.number, limit: 20) : leaderboard.top('endless', limit: 20)
+      heading = mode == :daily ? "DAILY #{Day.date(Day.number).strftime('%Y-%m-%d')}" : 'ENDLESS SHIFT'
+      lines   = rows.map { |r| " #{r.account ? CY : LG}#{Wording.row(r)}#{LG}" }
+      page(heading, lines.empty? ? [" #{GR}#{Wording::EMPTY.downcase}#{LG}"] : lines)
+    end
+
+    def link_game
+      return alert(Wording::LINK[:login_needed]) unless signed_in?
+
+      code = prompt('code', hint: 'The six letters the game shows.', max: 6).to_s
+      return if code.strip.empty?
+
+      report(leaderboard.redeem(Rubbs::Common::Central::Actor.of(session), code), Wording::LINK)
     end
   end
 end

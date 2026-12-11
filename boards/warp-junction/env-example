@@ -5,10 +5,10 @@
 BBS_PORT=2323
 BBS_MAX_SESSIONS=50
 
-# The notices shown on the board
-WARP_JUNCTION_BBS_NOTICES=config/notices.yml
+# The game's rule book: the wj tool of games/warp-junction (tools/wj), built into the image
+WARP_JUNCTION_BBS_WJ=/usr/local/bin/wj
 
-# The network's Central (TTG Gate BBS): feedback and the wall live there. The secret is every board's,
+# The network's Central (TTG Gate BBS): feedback, the wall and the game's lists live there. The secret is every board's,
 # in .env on the server, never here.
 TTG_CENTRAL_URL=http://ttg-gate-bbs:8090
 RUBBS_AUTH_SECRET=

@@ -1,0 +1,19 @@
+# warp-junction-bbs on the town map of the modern face (12×4): its building, a tower over a
+# junction of two lanes, the gates lit where they cross.
+size: [12, 4]
+charset: cp437
+palette:
+  a: '#5fd7ff'
+  w: 231
+  y: 220
+  k: 238
+chars: |2
+      ▄██▄    
+    ▄█▀╬╬▀█▄  
+   ═══╬══╬═══ 
+  ▀▀▀▀▀▀▀▀▀▀▀▀
+colors: |2
+  ....aaaa....
+  ..aaayyaaa..
+  .wwwywwywww.
+  kkkkkkkkkkkk

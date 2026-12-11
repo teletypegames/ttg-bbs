@@ -149,6 +149,15 @@ boards:
     petscii: true
     enabled: true
 
+  - id: warp-junction-bbs
+    name: "Warp Junction BBS"
+    summary: "The leaderboard of Warp Junction, the hyperspace traffic game of Teletype Games for the Commodore 64: the lists of the daily challenge and the endless shift, every score played through again by the game's own rules, and the code that links your game to your account. A C64 Ultimate with its network on sends its scores here by itself. On a modern terminal or, in PETSCII, on a Commodore 64."
+    tags: ["games", "leaderboard", "retro", "C64"]
+    port: 2339
+    accent: "#5fd7ff"
+    petscii: true
+    enabled: true
+
   - id: monitor-bbs
     name: "Monitor BBS"
     summary: "Grafana's dashboards on a telnet line: the network's servers, boards and callers as charts, stats, tables and logs, with the dashboards' variables and time ranges. Only for the accounts with the grafana role. On a modern terminal or, in PETSCII, on a Commodore 64."

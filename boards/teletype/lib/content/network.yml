@@ -178,3 +178,13 @@ boards:
     accent: '#5fd75f'
     c64: light_green
     place: { modern: [22, 18], c64: [13, 12] }
+  - id: warp-junction-bbs
+    name: Warp Junction BBS
+    port: 2339
+    building: the junction tower
+    about: the lists of Warp Junction, the C64 traffic game - link your game to your account
+    short: JUNCTION
+    words: THE LISTS
+    accent: '#5fd7ff'
+    c64: light_blue
+    place: { modern: [41, 19], c64: [23, 13] }

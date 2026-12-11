@@ -1,0 +1,16 @@
+# warp-junction-bbs on the town map of the C64 face (3×3): its building, a tower over a
+# junction, the gate lit where the lanes cross.
+size: [3, 3]
+charset: petscii-upper
+palette:
+  a: light_blue
+  w: white
+  y: yellow
+chars: |2
+  ╱▔╲
+  ─┼─
+  ▀▀▀
+colors: |2
+  aaa
+  wyw
+  aaa
