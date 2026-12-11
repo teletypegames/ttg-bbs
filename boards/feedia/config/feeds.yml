@@ -6,6 +6,16 @@
   group: Teletype Games
   about: Our own blog, written on the TTG Blog BBS telnet board.
 
+- name: TTG News
+  url: https://teletypegames.org/api/relay/feeds/all.atom
+  group: Teletype Games
+  about: Everything new at Teletype Games in one stream - releases, new software, blog posts, art and videos.
+
+- name: TTG Releases
+  url: https://teletypegames.org/api/feeds/news/releases.atom
+  group: Teletype Games
+  about: Every new release in the WarpEngine catalog of teletypegames.org, newest first.
+
 - name: Teletype Games on Mastodon
   url: https://mastodon.social/@teletypegames.rss
   group: Fediverse
