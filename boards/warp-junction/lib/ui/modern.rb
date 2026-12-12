@@ -63,7 +63,7 @@ module UI
       window :about_game, :info do
         title 'About the game'
         width 90
-        lines { Wording::ABOUT }
+        body { Wording::ABOUT }
       end
     end
   end
