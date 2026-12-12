@@ -22,6 +22,7 @@ module UI
         own:       'OWN SERVERS',
         discovery: 'GLOBAL DISCOVERY',
         today:     'TODAY',
+        news:      'NEWS',
         trophy:    'TROPHY ROOM',
         profile:   'PROFILE'
       }.freeze

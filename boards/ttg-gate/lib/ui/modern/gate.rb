@@ -3,7 +3,7 @@
 module UI
   module Modern
     # The tabs of the modern face, rubbs' Rubbs::Modern::Kit::Tabs in the
-    # gate's look: our own boards, Global Discovery, Today, the Trophy Room
+    # gate's look: our own boards, Global Discovery, Today, News, the Trophy Room
     # and the caller's profile (ProfileTab), each keeping its place while another is shown, TAB
     # going round them. The walls of every board (TTG::Wall), the feedback box
     # (TTG::Feedback) and The Hunt (TTG::Hunt) are no tabs: W, F and H (or the
@@ -27,6 +27,7 @@ module UI
             own:       OwnServers.new(-> { bbs.directory.boards(identity: session.identity) }, today: today),
             discovery: Discovery::Home.new(ctx),
             today:     Today.new(today, ctx: ctx),
+            news:      News.new(UI.news(bbs)),
             trophy:    TrophyRoom.new(UI.trophies(bbs)),
             profile:   ProfileTab.new
           },

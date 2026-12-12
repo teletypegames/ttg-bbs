@@ -22,7 +22,8 @@ module UI
         browse:   bbs.browse,
         dials:    bbs.dials,
         today:    UI.today(session, bbs),
-        trophies: UI.trophies(bbs)
+        trophies: UI.trophies(bbs),
+        news:     UI.news(bbs)
       ).run
       goodbye(session)
     end

@@ -12,6 +12,14 @@ module UI
     -> { bbs.today(ip: ip) }
   end
 
+  # What answers the News tab's stories (Herald::Story each) on either
+  # face: TTGGateBBS#news; none for a gate without it.
+  def self.news(bbs)
+    return -> { [] } unless bbs.respond_to?(:news)
+
+    -> { bbs.news }
+  end
+
   # What answers the Trophy Room (a Trophies::Room) on either face:
   # TTGGateBBS#trophies; nothing for a gate without one.
   def self.trophies(bbs)

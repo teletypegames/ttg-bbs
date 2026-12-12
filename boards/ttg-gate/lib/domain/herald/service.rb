@@ -44,6 +44,14 @@ module Herald
     # source whose payload is read outside the Edition (the Trophy Room).
     def entry(key) = @store.get(key)
 
+    # The stories of the News tab at +at+ (Story each, the newest first),
+    # none when the relay has not answered for a week.
+    def stories(at: Time.now)
+      Array(payload(Sources::News::KEY, at)&.fetch('stories', nil)).map do |s|
+        Story.new(s['title'], s['url'], s['kind'], s['time'], s['summary'])
+      end
+    end
+
     # The Edition at +at+ for a caller of +country+ (an ISO code, lower
     # case, or +nil+), with the +network+ (a Network, or +nil+).
     def edition(country: nil, network: nil, at: Time.now)

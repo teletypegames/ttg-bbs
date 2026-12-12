@@ -12,7 +12,8 @@ Besides our own boards it is a phone book of the world's other telnet BBSes:
 answered our last call and which did not, and dials any of them (see
 [Global Discovery](#global-discovery)). And it tells what kind of day it is: the
 **Today** tab, the gate's daily page (see [Today](#today)). And what we are proud of: the
-**Trophy Room** (see [Trophy Room](#trophy-room)).
+**Trophy Room** (see [Trophy Room](#trophy-room)). And what is new at Teletype Games: the
+**News** tab, the SubspaceRelay's stories, each with the QR code of its address (see [News](#news)).
 
 It has two faces on one port, like every board of the network: a **modern** one
 for ANSI terminals, after the list of [bbsweb](https://bbsweb.teletypegames.org)
@@ -124,6 +125,7 @@ telnet localhost 2323      # bbs.rb on its own (BBS_PORT)
 | `TTG_GATE_BBS_DATA` | `data` | Discovery: the data folder |
 | `TTG_GATE_BBS_DISCOVERY_DB` | `data/discovery.sqlite3` | Discovery: the catalog |
 | `TTG_GATE_BBS_DISCOVERY_OPTOUT` | `config/discovery-optout.yml` | Discovery: the opt-out list |
+| `TTG_GATE_BBS_NEWS_URL` | `https://teletypegames.org/api/relay/feeds/all.json` | News: the SubspaceRelay stream (JSON Feed 1.1) |
 | `BBS_PORT` | `2323` | the port to listen on (rubbs); in the container the supervisor sets 2399 from `boards.yml` |
 | `BBS_MAX_SESSIONS` | `50` | callers at once (rubbs; `boards.yml` sets it in the container) |
 
@@ -166,7 +168,7 @@ dials it on `TTG_GATE_BBS_LOCAL_HOST` and shows no address.
 ## Interface
 
 **Modern:** under the logo the tabs, **Own Servers** | **Global Discovery** |
-**Today** | **Trophy Room** | **Profile**; TAB or the right arrow goes to the next, the left arrow back, and
+**Today** | **News** | **Trophy Room** | **Profile**; TAB or the right arrow goes to the next, the left arrow back, and
 each keeps its place, and after Profile TAB comes round to Own Servers. The Profile tab is the
 gate's own (`UI::Modern::ProfileTab`), in the gate's look: who the caller is, their badges and hunt,
 and a list (arrows and RETURN, or an item's letter): log in, make an account, change the password,
@@ -174,17 +176,18 @@ log out, and the places every board adds to the profile (Feedback, the Wall, The
 SysOp). Names and passwords are read on the bottom line, the passwords masked. The Wall (`W`),
 Feedback (`F`) and The Hunt (`H`) are no tabs: they take the screen, and the caller comes back to
 the tab they left. On Own Servers the arrows choose a board, RETURN or its
-number dials it, `T` opens Today, `P` the Trophy Room, `A` the profile, `Q` or Esc hangs up. Over the list one line
+number dials it, `T` opens Today, `N` News, `P` the Trophy Room, `A` the profile, `Q` or Esc hangs up. Over the list one line
 tells the day (the date, the name days, Budapest's weather). The rows show the board's colour bar,
 name, tags and port; the description and the full address of the chosen one are
 under the list. Global Discovery is described [below](#the-gate-ui).
 
 **Commodore 64:** the frame and the tabs ([above](#the-c64-face)); CRSR up
 from the top of the list reaches the tabs (on Global Discovery through its
-sub-menu), where CRSR left and right switch OWN, GLOBAL, TODAY and TROPHY as the cursor goes and
-RETURN opens YOU (the profile; `Y` or `A`); CRSR down goes back to the list. `P` opens the
-Trophy Room from anywhere (TROPHY's P is the lit letter on the bar). The bar is `TTG` and
-two cells between the tabs (rubbs `Chrome` `gap: 2`), so the five fit the 39 cells a C64 prints. `D`
+sub-menu), where CRSR left and right switch OWN, GLOBAL, TODAY, NEWS and TROPHY as the cursor goes and
+RETURN opens YOU (the profile; `Y` or `A`); CRSR down goes back to the list. `E` opens News
+(NEWS's E is the lit letter on the bar: `N` is New of GLOBAL's sub-menu) and `P` the
+Trophy Room from anywhere (TROPHY's P is the lit letter). The bar is `TTG` and
+a cell between the tabs (rubbs `Chrome` `gap: 1`), so the six fit the 39 cells a C64 prints. `D`
 turns to Global Discovery (Browse: All, All PETSCII, All ASCII and the axes), `O` back to our own boards, the number dials, `Q`
 hangs up.
 
@@ -207,6 +210,23 @@ cache): from Grafana's data sources (`/api/ds/query` with Monitor BBS's viewer t
 `TTG_GATE_BBS_GRAFANA_TOKEN`; the queries in `lib/domain/trophies/model/queries.rb`, counted as the
 dashboards count) and the catalog (`/api/software/facets`). A part that fails keeps its last
 numbers; without a token only the catalog's come. A caller never waits for Grafana.
+
+## News
+
+What is new at Teletype Games, a tab on both faces (`N` on a modern terminal, `E` on a C64): the
+newest stories of the [SubspaceRelay](https://teletypegames.org/news) stream (new releases and
+games, blog posts, Pixelia art, music, videos), a story a row with its day, kind and title, the
+lit one's summary under the list. RETURN opens the story: the **QR code** of its address, for a
+phone to open it. On a modern terminal the code is on the left, the title and the summary beside
+it, the address on a line under it. On a C64 the code (rubbs' `Rubbs::Petscii::Kit::Layout.qr`, at
+most 20 by 20 cells) is small, so the **whole address** is written beside it too, broken into lines
+(PETSCII has no underscore: `▁` stands for it; the code holds the real address). An address too
+long for a code is written alone. `←`, RUN/STOP, RETURN or `Q` goes back to the list.
+
+The stories come with the Today tab's sources (`Herald::Sources::News`, every 15 minutes, the 40
+newest from `TTG_GATE_BBS_NEWS_URL`) into the Herald cache; a caller never waits for the relay. A
+story without a title or a web address is left out; when the relay has not answered for a week the
+tab says there is no news.
 
 ## Today
 
@@ -668,7 +688,8 @@ lib/
   domain/migrations.rb                 the schemas: DISCOVERY_MIGRATIONS (the catalog), GEOIP_MIGRATIONS, HERALD_MIGRATIONS
   domain/model/board_model.rb          one board of the list
   domain/model/herald_model.rb         a row of the Today tab's cache
-  domain/herald.rb, domain/herald/     Today: the calendar, the moon, the sources, the cache, the edition of a caller
+  domain/herald.rb, domain/herald/     Today: the calendar, the moon, the sources, the cache, the edition of a caller;
+                                       News: herald/news.rb, the SubspaceRelay source and its stories
   domain/trophies.rb, domain/trophies/ Trophy Room: Grafana's queries, the source, the room of a caller
   domain/repository/board_repository.rb  config/boards.yml, read once
   domain/service/directory_service.rb  the boards a caller can dial
@@ -677,6 +698,7 @@ lib/
   ui/modern/style.rb                   the gate's look on rubbs' Rubbs::Modern::Kit: the logo, the tabs, the state marks
   ui/modern/own_servers.rb             the dialing menu of our own boards on an ANSI terminal
   ui/modern/today.rb                   the Today tab on an ANSI terminal
+  ui/modern/news.rb                    the News tab and a story's QR code on an ANSI terminal
   ui/today.rb                          what answers a caller's Today page, on either face
   ui/modern/discovery/                 Global Discovery: home, menus, lists, the board page, search, sources
   ui/sysop.rb                          the sysop's console: its place in the profile, the steps both faces share
@@ -687,7 +709,7 @@ lib/
   ui/petscii/gate/                     its places (Places), its calls (Dialing) and its find line (Input)
   ui/petscii/chrome.rb                 the gate's Rubbs::Petscii::Kit::Chrome: the tabs, the sub-menu, the hotkeys
   ui/petscii/layout.rb                 Canvas and Layout of rubbs' kit (the 40×25 grid and its drawing helpers)
-  ui/petscii/views/                    Own Servers, a list of boards, a menu, a board's page, Sources, Today, text pages
+  ui/petscii/views/                    Own Servers, a list of boards, a menu, a board's page, Sources, Today, News, text pages
   ui/colors.rb                         a board's accent on either face
   ui/dial.rb                           hands the line to a board (Rubbs::Common::Line::Gateway), by the dial rules for the catalog
   domain/discovery.rb                  requires Global Discovery

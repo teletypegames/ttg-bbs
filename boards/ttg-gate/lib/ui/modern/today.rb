@@ -25,6 +25,7 @@ module UI
       key('f', 'F') { pages.open_tab(:feedback) }
       key('h', 'H') { pages.open_tab(:hunt) }
       key('p', 'P') { pages.trophy }
+      key('n', 'N') { pages.open_tab(:news) }
       key('a', 'A') { pages.profile }
       key(:escape, 'q', 'Q') { quit }
       key(:enter) { board_of_day }
@@ -225,7 +226,7 @@ module UI
       end
 
       def hints
-        "#{DIM}RETURN board of the day  TAB tabs  H hunt  W wall  F feedback  P trophies  A profile  Q hang up#{RESET}"
+        "#{DIM}RETURN board of the day  TAB tabs  N news  H hunt  W wall  F feedback  P trophies  A profile  Q hang up#{RESET}"
       end
     end
   end

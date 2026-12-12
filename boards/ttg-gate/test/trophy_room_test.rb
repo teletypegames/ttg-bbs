@@ -169,12 +169,13 @@ class TrophyRoomTest < Minitest::Test
 
   def shown = @line.writes.each_with_object([Canvas.new]) { |w, all| all << all.last.dup.feed(w) }.last
 
-  def test_the_c64_bar_has_five_tabs_in_39_cells
+  def test_the_c64_bar_has_six_tabs_in_39_cells
     gate
     bar = shown.to_s.lines.first.chomp
-    assert_equal ' TTG  OWN  GLOBAL  TODAY  TROPHY  YOU', bar.rstrip
+    assert_equal ' TTG OWN GLOBAL TODAY NEWS TROPHY YOU', bar.rstrip
     assert_operator bar.rstrip.length, :<=, 39
-    assert_equal UI::Petscii::Chrome::KIT.colors[:key], shown.cell(0, 29).color
+    assert_equal UI::Petscii::Chrome::KIT.colors[:key], shown.cell(0, 23).color
+    assert_equal UI::Petscii::Chrome::KIT.colors[:key], shown.cell(0, 30).color
   end
 
   def test_p_opens_the_trophy_room_and_the_tabs_go_round
@@ -190,7 +191,7 @@ class TrophyRoomTest < Minitest::Test
     g.press(:left)
     assert_equal :trophy, g.tab
     g.press(:left)
-    assert_equal :today, g.tab
+    assert_equal :news, g.tab
     g.press(:right)
     assert_equal :trophy, g.tab
     assert_equal :bar, g.focus
@@ -207,7 +208,7 @@ class TrophyRoomTest < Minitest::Test
   end
 
   def test_the_c64_help_names_the_trophy_room
-    assert_includes c64(UI::Petscii::Views::TextView.help).to_s, 'P: Trophy Room  Y, A: You'
+    assert_includes c64(UI::Petscii::Views::TextView.help).to_s, 'E: News  P: Trophy Room  Y, A: You'
   end
 
   def test_the_modern_tab

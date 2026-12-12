@@ -22,6 +22,7 @@ module UI
       key('w', 'W') { pages.open_tab(:wall) }
       key('f', 'F') { pages.open_tab(:feedback) }
       key('t', 'T') { pages.open_tab(:today) }
+      key('n', 'N') { pages.open_tab(:news) }
       key('h', 'H') { pages.open_tab(:hunt) }
       key(/\A[1-9]\z/) do |k|
         board = boards[k.to_i - 1]
@@ -106,7 +107,7 @@ module UI
       end
 
       def hints(count)
-        "#{DIM}↑↓ choose  RETURN or 1-#{count} dial  TAB Discovery  T today  " \
+        "#{DIM}↑↓ choose  RETURN or 1-#{count} dial  TAB Discovery  T today  N news  " \
           "H hunt  W wall  F feedback  P trophies  A profile  Q hang up#{RESET}"
       end
     end

@@ -6,7 +6,7 @@
 # +central_port+. When the catalog cannot be opened, the gate still dials its
 # own boards and says so on the Discovery side. The Today tab (Herald) reads
 # a cache the background fills; #today makes a caller's page of it, and
-# #trophies the Trophy Room of the same cache.
+# #trophies the Trophy Room and #news the News tab of the same cache.
 class TTGGateBBS
   include Rubbs::Common::Board::Domain
 
@@ -23,6 +23,7 @@ class TTGGateBBS
   setting  :grafana_url,  'http://grafana:3000'
   setting  :grafana_token, ''
   setting  :catalog_url, 'https://teletypegames.org'
+  setting  :news_url,    Herald::Sources::News::URL
   database :accounts_db, Rubbs::Common::Auth::MIGRATIONS, name: :auth
   database :herald_db,   HERALD_MIGRATIONS, name: :herald
 
@@ -44,7 +45,8 @@ class TTGGateBBS
       catalog: catalog_url,
       store:   store
     )
-    Herald::Service.new(store: store, sources: [*Herald::Sources::ALL.map(&:new), trophies])
+    news = Herald::Sources::News.new(url: news_url)
+    Herald::Service.new(store: store, sources: [*Herald::Sources::ALL.map(&:new), trophies, news])
   end
 
   background('herald', every: 600, if: -> { herald_fetch }) { herald.refresh }
@@ -67,6 +69,10 @@ class TTGGateBBS
     boards, accounts = own_numbers(at)
     Trophies::Room.of(entry&.payload, boards: boards, accounts: accounts, updated_at: entry&.fetched_at)
   end
+
+  # The News tab's stories (Herald::Story each, the newest first): the
+  # SubspaceRelay stream the background fetched.
+  def news(at: Time.now) = herald.stories(at: at)
 
   # The Today tab's page (a Herald::Edition) for the caller from +ip+: the
   # weather of their country's capital beside Budapest's.

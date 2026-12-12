@@ -10,6 +10,7 @@ require_relative 'views/sources_view'
 require_relative 'views/text_view'
 require_relative 'views/today_view'
 require_relative 'views/trophy_view'
+require_relative 'views/news_view'
 require_relative 'views/profile_view'
 require_relative 'gate/places'
 require_relative 'gate/dialing'
@@ -24,7 +25,9 @@ module UI
     # sub-menu and the tabs, left and right switch OWN and GLOBAL as the
     # cursor goes, TODAY shows the day (UI::Petscii::Views::TodayView), YOU
     # (the profile, UI::Petscii::Views::ProfileView) opens on RETURN, TROPHY
-    # shows the Trophy Room (UI::Petscii::Views::TrophyView, P), CRSR
+    # shows the Trophy Room (UI::Petscii::Views::TrophyView, P), NEWS the
+    # newest of Teletype Games (UI::Petscii::Views::NewsView, E; RETURN a
+    # story's QR code and address, UI::Petscii::Views::StoryView), CRSR
     # down goes back. A yellow
     # sign opens its place from anywhere (a view's own keys first: B on a
     # board's page is its banner). ← or RUN/STOP goes back, Q hangs up.
@@ -70,13 +73,15 @@ module UI
       # [dials]  Discovery::DialService
       # [today]  answers the caller's Herald::Edition (or +nil+)
       # [trophies] answers the Trophies::Room (or +nil+)
-      def initialize(session, boards:, browse:, dials:, today: -> {}, trophies: -> {})
+      # [news]   answers the News tab's stories (Herald::Story each)
+      def initialize(session, boards:, browse:, dials:, today: -> {}, trophies: -> {}, news: -> { [] })
         super(session, chrome: Chrome::KIT, home: :own, input_label: INPUT_LABEL)
         @boards = boards.respond_to?(:call) ? boards : -> { boards }
         @browse = browse
         @dials  = dials
         @today  = today
         @trophies = trophies
+        @news     = news
       end
 
       # The search is an action of the sub-menu, not a section.
@@ -90,6 +95,7 @@ module UI
         return Chrome.today_line(canvas, view.respond_to?(:edition) ? view.edition : nil) if tab == :today
         return Chrome.account_line(canvas, session.identity) if tab == :account
         return Chrome.trophy_line(canvas, view.respond_to?(:room) ? view.room : nil) if tab == :trophy
+        return Chrome.news_line(canvas) if tab == :news
 
         Chrome.own_line(canvas, @boards.call.size)
       end

@@ -13,6 +13,7 @@ module UI
           when :own then own
           when :help then Views::TextView.help
           when :today then today
+          when :news then news
           when :trophy then trophy
           when :account then Views::ProfileView.new(session)
           else
@@ -41,6 +42,16 @@ module UI
             nil
           end
           Views::TodayView.new(edition, on_open: ->(listing) { push(page_view(listing.id, :today)) if @browse })
+        end
+
+        def news
+          stories = begin
+            @news.call
+          rescue StandardError => e
+            Rubbs.log('news', e)
+            []
+          end
+          Views::NewsView.new(stories, on_open: ->(story) { push(Views::StoryView.new(story)) })
         end
 
         def trophy

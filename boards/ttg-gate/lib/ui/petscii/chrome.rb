@@ -6,20 +6,22 @@ module UI
   module Petscii
     # The frame of the gate's C64 screens, rubbs' Rubbs::Petscii::Kit::Chrome
     # set up for the gate: the menu bar (TTG, then OWN, GLOBAL, TODAY,
-    # TROPHY with its P lit, and YOU, the profile; two cells between them,
-    # so the five fit the 39 cells a C64 prints), Global Discovery's sub-menu under it, the hotkeys, and the
+    # NEWS with its E lit (N is New of GLOBAL's sub-menu), TROPHY with its
+    # P lit, and YOU, the profile; a cell between them, so the six fit the
+    # 39 cells a C64 prints), Global Discovery's sub-menu under it, the hotkeys, and the
     # line under the tabs on Own Servers.
     module Chrome
       # The gate's chrome.
       KIT = Rubbs::Petscii::Kit::Chrome.new(
         title:    'TTG',
-        places:   [[:own, 'OWN'], [:discover, 'GLOBAL'], [:today, 'TODAY'], [:trophy, 'TROPHY', 3], [:account, 'YOU']],
-        gap:      2,
+        places:   [[:own, 'OWN'], [:discover, 'GLOBAL'], [:today, 'TODAY'], [:news, 'NEWS', 1], [:trophy, 'TROPHY', 3],
+                   [:account, 'YOU']],
+        gap:      1,
         menu:     [[:search, '/Find', 0], [:browse, 'Browse', 0], [:new, 'New', 0], [:random, 'Random', 0],
                    [:sources, 'Sources', 0]],
         menu_tab: :discover,
         under:    { all: :browse, software: :browse, country: :browse, network: :browse },
-        # The places of the bar (O, G, T, P for the Trophy Room, Y; D for
+        # The places of the bar (O, G, T, E for News, P for the Trophy Room, Y; D for
         # Discovery, A for the account as before), the axes of Browse (soft_w_are, _c_ountry,
         # networ_k_), U for the Sources as before, Help and Quit; the
         # sub-menu's signs are added.
@@ -32,6 +34,7 @@ module UI
           'k' => :network,
           'u' => :sources,
           't' => :today,
+          'e' => :news,
           'p' => :trophy,
           'y' => :account,
           'h' => :help,
@@ -70,6 +73,11 @@ module UI
         return KIT.line(canvas, [['Our proudest numbers', Canvas::GREY]]) unless room&.ready?
 
         KIT.line(canvas, [['Our proudest numbers, ', Canvas::GREY], ['all time', Canvas::YELLOW]])
+      end
+
+      # The line under the tabs on News: where the stories come from.
+      def news_line(canvas)
+        KIT.line(canvas, [['New at Teletype Games  ', Canvas::GREY], ['RETURN', Canvas::YELLOW], [' QR code', Canvas::GREY]])
       end
 
       # The line under the tabs on Today: the date and the name days.

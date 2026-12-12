@@ -21,6 +21,7 @@ module UI
       key('o', 'O') { pages.open_tab(:own) }
       key('d', 'D', 'g', 'G') { pages.open_tab(:discovery) }
       key('t', 'T') { pages.open_tab(:today) }
+      key('n', 'N') { pages.open_tab(:news) }
       key('w', 'W') { pages.open_tab(:wall) }
       key('f', 'F') { pages.open_tab(:feedback) }
       key('h', 'H') { pages.open_tab(:hunt) }
@@ -109,7 +110,7 @@ module UI
       end
 
       def hints
-        "#{DIM}TAB tabs  O own  T today  H hunt  W wall  F feedback  A profile  Q hang up#{RESET}"
+        "#{DIM}TAB tabs  O own  T today  N news  H hunt  W wall  F feedback  A profile  Q hang up#{RESET}"
       end
     end
   end

@@ -56,12 +56,13 @@ module Discovery
       assert_operator first.bytesize, :<=, 1300
       assert_equal Canvas::LOWERCASE, first.getbyte(0)
       screen = shown
-      assert_equal 'TTG  OWN  GLOBAL  TODAY  TROPHY  YOU', text_at(screen, 0, 1, 36)
+      assert_equal 'TTG OWN GLOBAL TODAY NEWS TROPHY YOU', text_at(screen, 0, 1, 36)
       assert((0..38).all? { |c| screen.cell(0, c).rvs })
       assert_equal Chrome::BAR, screen.cell(0, 1).color
       keys = Chrome::PLACES_BAR.map { |place| screen.cell(0, place.col + place.hotkey) }
       assert_equal [Chrome::KEY], keys.map(&:color).uniq
-      assert_equal([Chrome::LIT, Chrome::BAR, Chrome::BAR, Chrome::BAR, Chrome::BAR], Chrome::PLACES_BAR.map { |place|
+      second = [Chrome::LIT, Chrome::BAR, Chrome::BAR, Chrome::KEY, Chrome::BAR, Chrome::BAR]
+      assert_equal(second, Chrome::PLACES_BAR.map { |place|
         screen.cell(0, place.col + 1).color
       })
       assert_equal '10 boards', text_at(screen, 1, 1, 9)

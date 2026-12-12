@@ -79,7 +79,7 @@ class SysopTest < Minitest::Test
   end
 
   def test_the_tabs_go_round_to_the_profile_and_on
-    capture_io { assert_nil gate([:tab, :tab, :tab, :tab, :tab, 'q']).run }
+    capture_io { assert_nil gate([:tab, :tab, :tab, :tab, :tab, :tab, 'q']).run }
     assert_includes @line.output, 'Change password'
     assert_includes @line.output, 'SysOp'
     assert_includes shown, 'RETURN or 1-16 dial'
