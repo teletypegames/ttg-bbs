@@ -11,6 +11,9 @@ x-ttg-bbs-env: &ttg-bbs-env
   TZ: Europe/Budapest
   # The network's Central (TTG Gate BBS) and the accounts: the secret every board shares.
   RUBBS_AUTH_SECRET: "${RUBBS_AUTH_SECRET:-}"
+  # Wrong passwords, scanners' calls and crowded addresses from the internet, one line each, for the
+  # host's fail2ban (jail bbs-guard: /srv/stacks/ttg-bbs/state/guard.log). Both colours append to it.
+  BBS_GUARD_LOG: /app/state/guard.log
   ALEXANDRIA_BBS_LANGUAGES: "${ALEXANDRIA_BBS_LANGUAGES:-en,hu}"
   SERMO_LLM_URL: "http://llm:8080"
   SERMO_LLM_MODEL: qwen3.5-0.8b
