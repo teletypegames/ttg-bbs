@@ -19,7 +19,7 @@ module TTG
   module Wall
     # The wall's tables on the Central.
     MIGRATIONS = [
-      <<~SQL
+      <<~SQL,
         CREATE TABLE wall (
           id         INTEGER PRIMARY KEY,
           created_at TEXT NOT NULL,
@@ -44,6 +44,10 @@ module TTG
           until_at   TEXT NOT NULL,
           by         TEXT
         );
+      SQL
+      <<~SQL
+        ALTER TABLE wall ADD COLUMN origin TEXT;
+        CREATE UNIQUE INDEX wall_origin ON wall (origin);
       SQL
     ].freeze
 
@@ -86,6 +90,10 @@ module TTG
     # [unhide]     (sysop) +id+
     # [bar]        (sysop) +id+, +hours+: the guest's line off the walls
     # [import]     +rows+ from before the wall, from the board itself
+    # [fediverse]  (the host) +board+, +name+, +text+, +origin+, +reply_to+
+    #              (an origin), +created_at+: a note from the fediverse
+    # [fediverse_withdraw] (the host) +origin+: its author deleted it
+    # [hidden]     (the host) +ids+: which of them are hidden now
     class Service < Rubbs::Common::Central::Service
       path     '/wall'
       database :wall, MIGRATIONS
@@ -108,6 +116,12 @@ module TTG
         }) }
       }
 
+      op(:fediverse, actor: false) do |_, **fields|
+        host { store.fediverse(**fields.slice(:board, :name, :text, :origin, :reply_to, :created_at)) }
+      end
+      op(:fediverse_withdraw, actor: false) { |_, origin: '', **| host { store.fediverse_withdraw(origin) } }
+      op(:hidden, actor: false) { |_, ids: [], **| host { store.hidden(ids) } }
+
       # A service on the Central's +context+.
       def initialize(context)
         super
@@ -116,6 +130,10 @@ module TTG
 
       # The Store.
       attr_reader :store
+
+      private
+
+      def host = asker == TTG::Fediverse::HOST ? yield : :forbidden
     end
 
     # The walls of the network on this board (a

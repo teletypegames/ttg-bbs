@@ -12,7 +12,9 @@ module UI
   module Modern
     ABOUT = 'TTG Mail BBS — letters between the accounts of the Teletype Games BBS network, powered by rubbs. ' \
             'Log in with your account (You › Profile), then open your Mailbox (F2): write to any account, ' \
-            'read and answer your letters, block a writer. The flag of the pillar box goes up for new letters.'
+            'read and answer your letters, block a writer. The flag of the pillar box goes up for new letters. ' \
+            'Fediverse (F4): an address of your own on Mastodon and the rest of the fediverse — post, follow, ' \
+            'and read the mentions and messages that reach you.'
 
     APP = Rubbs::Modern::Application.define do
       theme :synchronet
@@ -20,8 +22,9 @@ module UI
 
       command(:mailbox, '&Mailbox…', key: 'F2', hint: 'Mailbox') { mailbox }
       command(:wall, 'The &wall…', key: 'F3', hint: 'Wall') { wall }
+      command(:fediverse, '&Fediverse…', key: 'F4', hint: 'Fediverse') { fediverse }
       command(:feedback, 'Write to the &sysops…', key: 'F7', hint: 'Sysops') { feedback }
-      menu 'Mail', :mailbox, :wall, :feedback, :separator, :log_off
+      menu 'Mail', :mailbox, :fediverse, :wall, :feedback, :separator, :log_off
       menu 'You', :profile
       help about: ABOUT
 

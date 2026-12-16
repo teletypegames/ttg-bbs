@@ -13,7 +13,7 @@ module UI
         list_width { [24, cols - 46].max }
         items      { works }
         label      :title
-        detail     { |work, width| [bright(work.title), "#{accent(work.handle)} · #{work.date}", '', *preview(work, width)] }
+        detail     { |work, width| [bright(work.title), byline(work), '', *preview(work, width)] }
         meta       { |work| "##{work.id}" }
         on_pick    { |work| view_work(work) }
         height(-6)
@@ -23,6 +23,11 @@ module UI
       end
 
       helpers do
+        def byline(work)
+          seen = reactions.of(work, exhibition.all)
+          ["#{accent(work.handle)} · #{work.date}", (seen.short unless seen.none?)].compact.join(' · ')
+        end
+
         def preview(work, width)
           shown = [width - 1, CanvasModel::COLS].min
           return work.petscii.then { |p| PetsciiModel::ROWS.times.map { |y| ArtLines.petscii(p, y, 0, shown) } } if work.petscii?

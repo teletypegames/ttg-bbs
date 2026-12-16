@@ -3,8 +3,8 @@
 module UI
   # The board on a Commodore 64: PETSCII on a 40×25 screen. The masthead is TTG MAIL in reversed
   # blocks (rubbs' BlockFont) over the line of the pillar box (the flag is up when the caller has new
-  # letters), then a cursor menu: the mailbox (ttg-common TTG::PrivateMessage), the wall, a word to
-  # the sysops, the profile.
+  # letters), then a cursor menu: the mailbox (ttg-common TTG::PrivateMessage), the fediverse
+  # (TTG::Fediverse), the wall, a word to the sysops, the profile.
   class Petscii < Rubbs::Petscii::Face
     # The colours of the five rows of the TTG MAIL lettering, the red of the pillar box going to white.
     LOGO_COLORS = [RD, RD, OR, YE, WH].freeze
@@ -21,6 +21,7 @@ module UI
 
     main_menu do
       item('m', 'mailbox', -> { mailbox_note }) { TTG::PrivateMessage.open(session) }
+      item('v', 'fediverse', 'mastodon and the others') { TTG::Fediverse.open(session) }
       item('w', 'the wall', 'talk with the other callers') { TTG::Wall.open(session) }
       item('f', 'write to the sysops', 'a bug, an idea, a word') { TTG::Feedback.open(session) }
       item('p', 'profile', -> { signed_in? ? identity.name : 'log in: mail is for accounts' }) { open_profile }

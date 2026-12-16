@@ -12,6 +12,8 @@ module UI
 
       def wall = with_line { TTG::Wall.open(@session) }
 
+      def fediverse = with_line { TTG::Fediverse.open(@session) }
+
       def feedback = with_line { TTG::Feedback.open(@session) }
 
       # The caller's DeskModel.

@@ -12,16 +12,26 @@ It has two faces on one port, like every board of the network:
   door, the red pillar box whose **flag goes up** and shows the count when there are new letters, a
   **pigeon** flying a letter across the night sky a step a second, and the street's line saying what
   is new; under it two columns, **Your post** (the newest letters, a ★ for a new one) and **On the
-  wall** (the newest notes). A menubar: Mail (Mailbox F2, The wall F3, Write to the sysops F7), You
+  wall** (the newest notes). A menubar: Mail (Mailbox F2, Fediverse F4, The wall F3, Write to the sysops F7), You
   (Profile); each screen on the whole line;
 - a **Commodore 64** one in PETSCII, 40×25: **TTG MAIL** in reversed blocks, red going to white, over
-  a line about the pillar box (*flag up! 2 new letters*), then a cursor menu — `M` mailbox, `W`
+  a line about the pillar box (*flag up! 2 new letters*), then a cursor menu — `M` mailbox, `V` fediverse, `W`
   the wall, `F` write to the sysops, `P` profile.
 
 A letter is read on its **sheet**: a frame with the network's red stamp in the corner, the writer,
 the reader and the day, the subject and the letter under a rule and the **TTG MAIL postmark** at the
 bottom; a sent one runs into the pillar box in a little film (ttg-common 0.12
 `TTG::PrivateMessage::Stationery`).
+
+## The fediverse
+
+**Fediverse** (F4, `V` on a C64) is ttg-common's `TTG::Fediverse`: an account takes an address of its
+own, `name@bbs.teletypegames.org`, that Mastodon and the rest of the fediverse can follow; then it
+reads the mentions, replies and messages that reached it, answers them, writes a post (to everyone, to
+its followers, or only to the ones it mentions), follows, unfollows and blocks, sees whom it follows,
+says yes or no to the arcade (`@arcade@teletypegames.org` telling its badges, hunts and records), and
+switches the address off. teletypegames.org does the fediverse side and takes the requests within a
+minute. The same screen is *Fediverse* in the profile on every board.
 
 ## The mailbox
 

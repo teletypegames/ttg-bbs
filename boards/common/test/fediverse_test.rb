@@ -1,0 +1,115 @@
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'tmpdir'
+
+class FediverseTest < Minitest::Test
+  Actor = Rubbs::Common::Central::Actor
+
+  def setup
+    @dir   = Dir.mktmpdir
+    @db    = open_db('fediverse', TTG::Fediverse::MIGRATIONS)
+    @store = TTG::Fediverse::Store.new(@db)
+    @ada   = Actor.new(id: 7, name: 'Ada')
+  end
+
+  def teardown = FileUtils.remove_entry(@dir)
+
+  def open_db(name, migrations) = Rubbs::Common::Storage::Database.open(File.join(@dir, "#{name}.sqlite3"), migrations)
+
+  def test_an_account_gets_an_address_of_its_own
+    assert_equal({ handle: 'ada' }, @store.enable(@ada))
+    assert_equal :handle_taken, @store.enable(Actor.new(id: 8, name: 'Bob'), handle: 'ada')
+    assert_equal :bad_handle, @store.enable(Actor.new(id: 8, name: 'Bob'), handle: '!!!!' * 10)
+    assert_equal({ handle: 'ada_l' }, @store.enable(@ada, handle: 'Ada L'))
+    person = @store.me(@ada)[:person]
+    assert_equal({ handle: 'ada_l', followers: 0, enabled: true, arcade: false }, person)
+    assert_equal :ok, @store.disable(@ada)
+    refute @store.me(@ada)[:person][:enabled]
+  end
+
+  def test_requests_wait_for_the_host_until_answered
+    assert_equal :off, @store.ask(@ada, kind: 'post', text: 'hi')
+    @store.enable(@ada)
+    assert_equal :empty, @store.ask(@ada, kind: 'post', text: '  ')
+    assert_equal :bad_target, @store.ask(@ada, kind: 'follow', target: 'nobody')
+    post = @store.ask(@ada, kind: 'post', text: 'Hello fediverse', visibility: 'nonsense')[:id]
+    follow = @store.ask(@ada, kind: 'follow', target: '@Bob@Mastodon.Social')[:id]
+    pending = @store.pending
+    assert_equal([{ account_id: 7, name: 'Ada', handle: 'ada', enabled: true }], pending[:people].map { |p|
+      p.except(:updated_at)
+    })
+    assert_equal([%w[post public], ['follow', nil]], pending[:requests].map { |r| [r[:kind], r[:visibility]] })
+    assert_equal 'bob@mastodon.social', pending[:requests].last[:target]
+    @store.answer(post, result: 'ok')
+    assert_equal([follow], @store.pending[:requests].map { |r| r[:id] })
+    assert_equal([follow], @store.pending(after: post)[:requests].map { |r| r[:id] })
+  end
+
+  def test_posts_reach_an_account_once_and_are_answered
+    assert_equal :unknown, @store.deliver(account_id: 7, object_uri: 'https://x/1', text: 'hi', author: 'bob@x')
+    @store.enable(@ada)
+    id = @store.deliver(account_id: 7, object_uri: 'https://x/1', text: 'hi', author: 'bob@x', kind: 'direct')[:id]
+    assert_equal({ id: id }, @store.deliver(account_id: 7, object_uri: 'https://x/1', text: 'hi', author: 'bob@x'))
+    assert_equal 1, @store.me(@ada)[:unread]
+    assert_equal :ok, @store.read(@ada, id)
+    assert_equal :unknown_post, @store.read(Actor.new(id: 8, name: 'Bob'), id)
+    reply = @store.ask(@ada, kind: 'post', text: 'hi back', reply_to: id, visibility: 'direct')[:id]
+    assert_equal 'https://x/1', @store.pending[:requests].find { |r| r[:id] == reply }[:target]
+    assert_equal :unknown_post, @store.ask(@ada, kind: 'post', text: 'x', reply_to: 999)
+    assert_equal({ count: 1 }, @store.withdraw('https://x/1'))
+    assert_empty @store.inbox(@ada)[:posts]
+  end
+
+  def test_the_host_keeps_follows_and_counts
+    @store.enable(@ada)
+    @store.follows(account_id: 7, follows: [{ 'handle' => 'bob@x', 'state' => 'accepted' }], followers: 3)
+    assert_equal [{ handle: 'bob@x', state: 'accepted' }], @store.following(@ada)[:follows]
+    assert_equal 3, @store.following(@ada)[:followers]
+    @store.store_counts([{ 'path' => '/pixelia/art/1', 'likes' => 2, 'boosts' => 1, 'replies' => 0 }])
+    assert_equal({ '/pixelia/art/1' => { likes: 2, boosts: 1, replies: 0 } }, @store.counts(['/pixelia/art/1', '/nope'])[:counts])
+  end
+
+  def test_events_are_told_only_of_accounts_that_said_yes
+    badges = open_db('badges', Rubbs::Common::Badges::Service.database.last)
+    events = TTG::Fediverse::Events.new(@db, { badges: badges })
+    first = events.since(nil)
+    assert_empty first[:events]
+    badges[:badge_awards].insert(account_id: 7, badge: 'snowman', tier: '', name: 'Ada', board: 'ttg-gate', awarded_at: 100)
+    badges[:badge_awards].insert(account_id: 8, badge: 'snowman', tier: '', name: 'Bob', board: 'ttg-gate', awarded_at: 101)
+    assert_empty TTG::Fediverse::Events.new(@db, { badges: badges }).since(first[:after])[:events]
+    @store.arcade(@ada, on: true)
+    answer = TTG::Fediverse::Events.new(@db, { badges: badges }).since(first[:after])
+    assert_equal(['Ada won the snowman badge on ttg-gate'], answer[:events].map { |e| "#{e[:name]} #{e[:text]}" })
+    assert_equal 101, answer[:after]['badges']
+  end
+end
+
+class WallFediverseTest < Minitest::Test
+  def setup
+    @dir   = Dir.mktmpdir
+    db     = Rubbs::Common::Storage::Database.open(File.join(@dir, 'wall.sqlite3'), TTG::Wall::MIGRATIONS)
+    @store = TTG::Wall::Store.new(db)
+  end
+
+  def teardown = FileUtils.remove_entry(@dir)
+
+  def test_a_fediverse_post_is_a_note_once_and_can_go
+    ada = Rubbs::Common::Central::Actor.new(id: 7, name: 'Ada')
+    own = @store.post(ada, board: 'teletype-bbs', text: 'hello')[:id]
+    first = @store.fediverse(
+      board:    'teletype-bbs',
+      name:     '@bob@x.social',
+      text:     'hi Ada',
+      origin:   'https://x/1',
+      reply_to: "wall:#{own}"
+    )
+    assert_equal first, @store.fediverse(board: 'teletype-bbs', name: '@bob@x.social', text: 'hi Ada', origin: 'https://x/1')
+    second = @store.fediverse(board: 'teletype-bbs', name: '@cy@y', text: 'and me', origin: 'https://y/2', reply_to: 'https://x/1')
+    notes = @store.recent(board: 'teletype-bbs')[:notes]
+    assert_equal([nil, own, first[:id]], notes.map { |n| n[:reply_to] })
+    assert_equal ['https://y/2', 'fediverse'], notes.last.values_at(:origin, :face)
+    assert_equal :ok, @store.fediverse_withdraw('https://x/1')
+    assert_equal({ ids: [first[:id]] }, @store.hidden([own, first[:id], second[:id]]))
+  end
+end

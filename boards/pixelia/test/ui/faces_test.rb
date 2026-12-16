@@ -26,7 +26,8 @@ class FacesTest < Minitest::Test
       per_hour: 10,
       notify:   ->(work, actor) { @notes << [work.title, actor&.name] }
     )
-    @board = Board.new({ gallery: nil, canvas: canvas, exhibition: exhibition })
+    reactions = ReactionsService.new(counts: ->(_) { {} })
+    @board = Board.new({ gallery: nil, canvas: canvas, exhibition: exhibition, reactions: reactions })
   end
 
   def test_the_c64_menu_logs_off

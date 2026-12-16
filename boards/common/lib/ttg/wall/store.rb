@@ -127,7 +127,58 @@ module TTG
         rows.size
       end
 
+      # A note from the fediverse on the wall of +board+: +name+ the author's
+      # <tt>@user@server</tt>, +origin+ the post's address (the same post twice
+      # is one note), +reply_to+ the address of the post it answers (a note of
+      # this wall from the fediverse, or the host's copy of a note: +wall:<id>+).
+      # +{ id: }+, or +:empty+.
+      def fediverse(board:, name:, text:, origin:, reply_to: nil, created_at: nil)
+        text = Rubbs::Common::Text.clean(text.to_s).strip[0, MAX]
+        return :empty if text.empty? || origin.to_s.empty?
+
+        found = @db[:wall].where(origin: origin.to_s).get(:id) and return { id: found }
+
+        @db[:wall].insert(
+          created_at: created_at.to_s.empty? ? now : created_at.to_s,
+          board:      board.to_s,
+          name:       Rubbs::Common::Text.line(name)[0, 60],
+          guest:      0,
+          sysop:      0,
+          text:       text,
+          face:       'fediverse',
+          origin:     origin.to_s,
+          reply_to:   answered(board, reply_to)
+        ).then { |id| { id: id } }
+      end
+
+      # The note from the fediverse +origin+ hidden, its author deleted it: +:ok+ or +:unknown_note+.
+      def fediverse_withdraw(origin)
+        return :unknown_note if origin.to_s.empty?
+
+        changed = @db[:wall].where(origin: origin.to_s, hidden_at: nil).update(
+          hidden_at: now,
+          hidden_by: 'fediverse',
+          reason:    'deleted'
+        )
+        changed.positive? ? :ok : :unknown_note
+      end
+
+      # Which of the notes +ids+ are hidden (or gone): +{ ids: }+.
+      def hidden(ids)
+        ids = Array(ids).map(&:to_i).first(500)
+        visible_ids = visible.where(id: ids).select_map(:id)
+        { ids: ids - visible_ids }
+      end
+
       private
+
+      def answered(board, reply_to)
+        return nil if reply_to.to_s.empty?
+
+        own = reply_to.to_s[/\Awall:(\d+)\z/, 1]
+        scope = visible.where(board: board.to_s)
+        own ? scope.where(id: own.to_i).get(:id) : scope.where(origin: reply_to.to_s).get(:id)
+      end
 
       def imported(row)
         account = @accounts&.find(row[:name].to_s)
@@ -149,7 +200,7 @@ module TTG
       def present(rows, hidden: false)
         names = @db[:wall].where(id: rows.filter_map { |r| r[:reply_to] }).to_h { |r| [r[:id], r[:name]] }
         rows.map do |r|
-          note = r.slice(:id, :created_at, :board, :name, :text, :reply_to, :face)
+          note = r.slice(:id, :created_at, :board, :name, :text, :reply_to, :face, :origin)
           note.merge(
             guest:      r[:guest] == 1,
             sysop:      r[:sysop] == 1,

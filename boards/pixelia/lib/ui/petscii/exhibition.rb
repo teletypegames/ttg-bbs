@@ -16,7 +16,7 @@ module UI
           -> { exhibition.all },
           empty: 'nothing on the exhibition yet: paint on the canvas and save it.',
           right: -> { "#{exhibition.all.size} works" },
-          label: ->(w) { "#{w.title} #{GR}#{w.handle}#{LG}" }
+          label: ->(w) { "#{w.title} #{GR}#{w.handle} #{reactions.of(w, exhibition.all).short(petscii: true)}#{LG}".rstrip }
         ) { |work| work.petscii? ? show_petscii(work) : show_work(work) }
       end
 

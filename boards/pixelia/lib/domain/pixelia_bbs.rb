@@ -4,7 +4,9 @@
 # 16colo.rs and the disk cache, the shared canvas and the Exhibition. Both faces
 # (lib/ui/modern, lib/ui/petscii) work on one instance of it, so a C64 and an
 # ANSI terminal paint on the same canvas. An upload to the Exhibition is
-# noted for the sysops on the network's feedback box (UploadNoteService).
+# noted for the sysops on the network's feedback box (UploadNoteService); the
+# fediverse's likes, boosts and replies of each work come from the Central
+# (ReactionsService).
 class PixeliaBBS
   include Rubbs::Common::Board::Domain
 
@@ -35,6 +37,7 @@ class PixeliaBBS
     )
   end
   service(:canvas) { CanvasService.new(canvas_repository, rate: paint_rate) }
+  service(:reactions) { ReactionsService.new }
   service(:exhibition) do
     ExhibitionService.new(
       WorkRepository.new(File.join(data, 'works')),
