@@ -9,3 +9,6 @@ BBS_MAX_SESSIONS=100
 # there. The secret is every board's, in .env on the server, never here.
 TTG_CENTRAL_URL=http://ttg-gate-bbs:8090
 RUBBS_AUTH_SECRET=
+
+# The domain of the accounts' fediverse addresses (name@domain), as the teletypegames.org host serves it.
+TTG_FEDIVERSE_DOMAIN=bbs.teletypegames.org
