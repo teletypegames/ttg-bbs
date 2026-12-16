@@ -198,13 +198,14 @@ module TTG
       def scope(board) = board.to_s.empty? ? visible : visible.where(board: board.to_s)
 
       def present(rows, hidden: false)
-        names = @db[:wall].where(id: rows.filter_map { |r| r[:reply_to] }).to_h { |r| [r[:id], r[:name]] }
+        answered = @db[:wall].where(id: rows.filter_map { |r| r[:reply_to] }).to_h { |r| [r[:id], r] }
         rows.map do |r|
           note = r.slice(:id, :created_at, :board, :name, :text, :reply_to, :face, :origin)
           note.merge(
-            guest:      r[:guest] == 1,
-            sysop:      r[:sysop] == 1,
-            reply_name: names[r[:reply_to]],
+            guest:        r[:guest] == 1,
+            sysop:        r[:sysop] == 1,
+            reply_name:   answered.dig(r[:reply_to], :name),
+            reply_origin: answered.dig(r[:reply_to], :origin),
             **(hidden ? r.slice(:hidden_at, :hidden_by, :reason, :account_id) : {})
           )
         end

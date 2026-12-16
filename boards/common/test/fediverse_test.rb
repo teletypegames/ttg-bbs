@@ -108,7 +108,7 @@ class WallFediverseTest < Minitest::Test
     second = @store.fediverse(board: 'teletype-bbs', name: '@cy@y', text: 'and me', origin: 'https://y/2', reply_to: 'https://x/1')
     notes = @store.recent(board: 'teletype-bbs')[:notes]
     assert_equal([nil, own, first[:id]], notes.map { |n| n[:reply_to] })
-    assert_equal ['https://y/2', 'fediverse'], notes.last.values_at(:origin, :face)
+    assert_equal ['https://y/2', 'fediverse', 'https://x/1'], notes.last.values_at(:origin, :face, :reply_origin)
     assert_equal :ok, @store.fediverse_withdraw('https://x/1')
     assert_equal({ ids: [first[:id]] }, @store.hidden([own, first[:id], second[:id]]))
   end
