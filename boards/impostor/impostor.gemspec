@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Lets another rubbs BBS mount the debrief terminal as a door:
-#   gem 'impostor', git: 'https://git.teletypegames.org/bbs/impostor-bbs.git'
+#   gem 'impostor', git: 'https://git.teletypegames.org/bbs/ttg-bbs.git', glob: 'boards/impostor/*.gemspec'
 #   require 'impostor'   # => Impostor::Modern.flow(sessions:), Impostor::Petscii.flow(sessions:)
 Gem::Specification.new do |s|
   s.name     = 'impostor'

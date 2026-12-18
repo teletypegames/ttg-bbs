@@ -8,9 +8,11 @@ rubbs itself: a logo, a house text, a list of the network's boards.
 ## Using it
 
 ```ruby
-# Gemfile
-gem 'bbs', git: 'https://git.teletypegames.org/engines/rubbs.git'
-gem 'ttg-common', git: 'https://git.teletypegames.org/bbs/common.git'
+# Gemfile of ttg-bbs
+gem 'rubbs', git: 'https://git.teletypegames.org/engines/rubbs.git'
+gem 'ttg-common', path: 'boards/common'
+# outside ttg-bbs:
+# gem 'ttg-common', git: 'https://git.teletypegames.org/bbs/ttg-bbs.git', glob: 'boards/common/*.gemspec'
 ```
 
 ```ruby
