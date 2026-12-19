@@ -37,6 +37,14 @@ class ReadingServiceTest < Minitest::Test
     assert_equal 1, ReadModel.count_of(854)
   end
 
+  def test_an_rfc_opens_when_the_reads_cannot_be_written
+    @databases[:main].drop_table(:reads)
+    doc = @reading.open(RfcModel.stub(854), seen: Set.new)
+    assert_equal ['TELNET PROTOCOL SPECIFICATION', 'page two'], doc.lines
+    assert_equal 0, ReadModel.count_of(854)
+    assert_empty ReadModel.top(20)
+  end
+
   def test_a_text_on_disk_is_not_fetched
     @texts.store(1, "Host Software\n")
     assert_equal ['Host Software'], @reading.open(RfcModel.stub(1)).lines
