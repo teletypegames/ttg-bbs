@@ -62,4 +62,11 @@ class PixeliaBBS
     canvas_repository.start
     super
   end
+
+  # Writes what the canvas got since the writer's last round: the board's
+  # process ends with exit!, which runs no at_exit block.
+  def stop
+    canvas_repository.flush
+    super
+  end
 end
