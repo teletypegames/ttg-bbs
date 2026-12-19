@@ -23,4 +23,17 @@ class ReactionsServiceTest < Minitest::Test
     service.of(b, [a, b])
     assert_equal [%w[/pixelia/art/a /pixelia/art/b]] * 2, asked
   end
+
+  def test_many_works_are_asked_in_slices_of_a_hundred
+    asked = []
+    counts = lambda do |paths|
+      asked << paths.size
+      paths.to_h { |path| [path, { 'likes' => 1, 'boosts' => 0, 'replies' => 0 }] }
+    end
+    service = ReactionsService.new(counts: counts)
+    works = Array.new(250) { |index| Work.new(index.to_s) }
+    assert_equal '♥1', service.of(works.first, works).short
+    assert_equal '♥1', service.of(works.last, works).short
+    assert_equal [100, 100, 50], asked
+  end
 end

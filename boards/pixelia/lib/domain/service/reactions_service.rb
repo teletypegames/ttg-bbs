@@ -3,8 +3,12 @@
 # The fediverse's reactions to the Exhibition's works: the likes, boosts and
 # replies of @pixelia@teletypegames.org's post of each, as the host keeps
 # them on the Central (ttg-common TTG::Fediverse), asked at most every +ttl+
-# seconds for all the works at once.
+# seconds for all the works at once, +SLICE+ paths a request (the most the
+# Central answers).
 class ReactionsService
+  # The most paths one request asks for.
+  SLICE = 100
+
   # Reactions of a work: +likes+, +boosts+, +replies+.
   Reactions = Data.define(:likes, :boosts, :replies) do
     # Whether there are none.
@@ -38,7 +42,7 @@ class ReactionsService
   private
 
   def refresh(works)
-    answer = @counts.call(works.map { |w| path(w) })
+    answer = works.map { |w| path(w) }.each_slice(SLICE).reduce({}) { |all, paths| all.merge(@counts.call(paths)) }
     @cache = works.to_h { |w| [w.id, reactions(answer[path(w)])] }
     @at = @clock.call
   end
