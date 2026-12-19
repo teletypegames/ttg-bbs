@@ -29,7 +29,7 @@ module Discovery
 
         ZipReader.read(file, source.member) or raise FetchError, "#{source.id}: no member like #{source.member.source}"
       end
-    rescue ArgumentError => e
+    rescue ArgumentError, URI::InvalidURIError => e
       raise FetchError, "#{source.id}: #{e.message}"
     end
 

@@ -59,6 +59,16 @@ module Discovery
       assert_equal 'nodes', ZipReader.read(StringIO.new(archive), /\AFSXNET/)
     end
 
+    def test_a_broken_link_on_the_page_is_a_fetch_error
+      source = Struct.new(:id, :url, :link, :member).new('monthly', 'https://lists.example/files/', /monthly/, nil)
+      get = lambda do |_url, to:, **|
+        to.write('<a href="monthly list 2026-12.zip">December</a>')
+        Rubbs::Common::Web::HTTP::Response.new(status: 200, body: nil, headers: {})
+      end
+      error = assert_raises(SourceFetcher::FetchError) { Rubbs::Common::Web::HTTP.stub(:get, get) { SourceFetcher.new.fetch(source) } }
+      assert_match(/\Amonthly: /, error.message)
+    end
+
     def test_an_answer_over_the_cap_is_a_fetch_error
       get = ->(url, **) { raise Rubbs::Common::Web::HTTP::TooLarge, "GET #{url}: the body is over 33554432 bytes" }
       error = assert_raises(SourceFetcher::FetchError) { Rubbs::Common::Web::HTTP.stub(:get, get) { SourceFetcher.new.get(URI('https://x.example/l')) } }
