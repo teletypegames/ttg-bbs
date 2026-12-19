@@ -11,9 +11,9 @@ module UI
         every(10) { redraw }
 
         key(:up) { @index = [@index - 1, 0].max }
-        key(:down) { @index = (@index + 1).clamp(0, [notes.size - 1, 0].max) }
-        key('h', 'H') { guarded { hide(notes[@index]) } }
-        key('b', 'B') { guarded { bar(notes[@index]) } }
+        key(:down) { @index = (@index + 1).clamp(0, [on_screen.size - 1, 0].max) }
+        key('h', 'H') { guarded { hide(on_screen[@index]) } }
+        key('b', 'B') { guarded { bar(on_screen[@index]) } }
 
         def initialize(accounts)
           super
@@ -27,7 +27,7 @@ module UI
         def notes = UI::Sysop.walls(session, :moderation, limit: 100)['notes'] || []
 
         def body
-          list = notes
+          list = @on_screen = notes
           @index = @index.clamp(0, [list.size - 1, 0].max)
           rows = if list.empty?
                    ["#{DIM}Nothing on the walls.#{RESET}"]

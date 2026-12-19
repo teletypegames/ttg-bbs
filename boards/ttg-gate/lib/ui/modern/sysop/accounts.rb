@@ -34,10 +34,10 @@ module UI
 
         def list = @accounts.accounts(@query)
 
-        def last = [list.size - 1, 0].max
+        def last = [on_screen.size - 1, 0].max
 
         def body
-          entries = list
+          entries = @on_screen = list
           @index  = @index.clamp(0, [entries.size - 1, 0].max)
           rows = entries.empty? ? ["#{TEXT}No account here.#{RESET}"] : window(entries, @index, per_page) { |e, lit| row(e, lit) }
           [crumbs('ACCOUNTS', counts(entries)), *rows, '', rule, *detail(entries[@index]),
@@ -78,7 +78,7 @@ module UI
 
         # Runs +step+ on the chosen account.
         def act(step)
-          @entry = list[@index] or return
+          @entry = on_screen[@index] or return
 
           @notice = nil
           send(step)
@@ -93,7 +93,7 @@ module UI
         def roles_hint = "Roles: #{TTG::Auth::ROLES.keys.join(' ')}"
 
         def grant
-          role = read_line('Grant role:', max: 30, hint: roles_hint)&.strip&.downcase
+          role = read_line("Grant #{name} the role:", max: 30, hint: roles_hint)&.strip&.downcase
           return if role.nil? || role.empty?
           return say("#{role} is not a role of the network.", RED) unless TTG::Auth::ROLES.key?(role)
 
@@ -102,7 +102,7 @@ module UI
         end
 
         def revoke
-          role = read_line('Revoke role:', max: 30, hint: "Has: #{@entry.roles.join(' ')}")&.strip&.downcase
+          role = read_line("Revoke from #{name} the role:", max: 30, hint: "Has: #{@entry.roles.join(' ')}")&.strip&.downcase
           return if role.nil? || role.empty?
           return say('Your own sysop role stays.', RED) if own? && role == UI::Sysop::ROLE
           return say("#{name} has no #{role} role.", DIM) unless @entry.roles.include?(role)

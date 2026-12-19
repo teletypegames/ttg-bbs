@@ -74,6 +74,22 @@ class SysopTest < Minitest::Test
     assert_includes @line.output, 'Spammer: member revoked, 1 call(s) hung up.'
   end
 
+  def test_a_grant_goes_to_the_account_on_the_screen
+    capture_io { @accounts.register('Aaron', 'secret1') }
+    directory = @accounts.method(:accounts)
+    asked = 0
+    drawn = lambda do |query|
+      asked += 1
+      list = directory.call(query)
+      asked == 1 ? list.reject { |entry| entry.name == 'Aaron' } : list
+    end
+    keys = ['a', 's', :tab, 'g', *'blogger'.chars, :enter, 'q', 'b', 'q']
+    @accounts.stub(:accounts, drawn) { capture_io { assert_nil gate(keys).run } }
+    assert_includes @accounts.entry('spammer').roles, 'blogger'
+    refute_includes @accounts.entry('aaron').roles, 'blogger'
+    assert_includes @line.output, 'Grant Spammer the role:'
+  end
+
   def test_the_calls_and_a_hang_up
     own   = Call.new('test', 'Tasi', '10.0.0.1', 'telnet', :modern, Time.now - 60, nil)
     other = Call.new('x', nil, '203.0.113.7', 'bbs-web', :petscii, Time.now - 600, '› Feedia BBS')

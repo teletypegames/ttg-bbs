@@ -11,12 +11,12 @@ module UI
         every(10) { redraw }
 
         key(:up) { @index = [@index - 1, 0].max }
-        key(:down) { @index = (@index + 1).clamp(0, [items.size - 1, 0].max) }
-        key(:enter) { guarded { read(items[@index]) } }
-        key('d', 'D') { guarded { mark(items[@index], 'done') } }
-        key('s', 'S') { guarded { mark(items[@index], 'spam') } }
-        key('u', 'U') { guarded { mark(items[@index], 'new') } }
-        key('x', 'X') { guarded { delete(items[@index]) } }
+        key(:down) { @index = (@index + 1).clamp(0, [on_screen.size - 1, 0].max) }
+        key(:enter) { guarded { read(on_screen[@index]) } }
+        key('d', 'D') { guarded { mark(on_screen[@index], 'done') } }
+        key('s', 'S') { guarded { mark(on_screen[@index], 'spam') } }
+        key('u', 'U') { guarded { mark(on_screen[@index], 'new') } }
+        key('x', 'X') { guarded { delete(on_screen[@index]) } }
 
         def initialize(accounts)
           super
@@ -30,7 +30,7 @@ module UI
         def items = UI::Sysop.feedback(session, :list, limit: 100)['items'] || []
 
         def body
-          list = items
+          list = @on_screen = items
           @index = @index.clamp(0, [list.size - 1, 0].max)
           rows = list.empty? ? ["#{DIM}No feedback.#{RESET}"] : window(list, @index, per_page) { |item, lit| row(item, lit) }
           [crumbs('FEEDBACK', "#{list.count { |i| i['state'] == 'new' }} new of #{list.size}"), *rows, '', rule,
@@ -73,7 +73,7 @@ module UI
         end
 
         def delete(item)
-          return unless item && yes?("Delete feedback ##{item['id']}?")
+          return unless item && yes?("Delete feedback ##{item['id']} of #{UI::Sysop.sender(item)}?")
 
           UI::Sysop.feedback(session, :delete, id: item['id'])
           @notice = "#{look.accent}##{item['id']} deleted.#{RESET}"

@@ -58,6 +58,10 @@ module UI
 
         def sysop = session.identity.name
 
+        # The rows of the list as they were last drawn: what a key acts on,
+        # not a newer answer that may have moved them.
+        def on_screen = @on_screen || []
+
         def refused = [crumbs('NO ENTRY'), rule, '', "#{RED}The console is for a sysop.#{RESET}", '', "#{DIM}Q back#{RESET}"]
 
         # Runs the block when the caller is still a sysop.

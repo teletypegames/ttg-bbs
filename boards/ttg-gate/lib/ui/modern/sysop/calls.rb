@@ -12,8 +12,8 @@ module UI
         every(2) { redraw }
 
         key(:up) { @index = [@index - 1, 0].max }
-        key(:down) { @index = (@index + 1).clamp(0, [calls.size - 1, 0].max) }
-        key(:enter, 'h', 'H') { guarded { hang_up(calls[@index]) } }
+        key(:down) { @index = (@index + 1).clamp(0, [on_screen.size - 1, 0].max) }
+        key(:enter, 'h', 'H') { guarded { hang_up(on_screen[@index]) } }
 
         def initialize(accounts)
           super
@@ -27,7 +27,7 @@ module UI
         def calls = Rubbs.calls
 
         def body
-          list = calls
+          list = @on_screen = calls
           @index = @index.clamp(0, [list.size - 1, 0].max)
           rows = list.empty? ? ["#{DIM}Nobody is on.#{RESET}"] : window(list, @index, per_page) { |call, lit| row(call, lit) }
           [crumbs('CALLS', "#{list.size} on the gate"), *rows, '', rule, *detail(list[@index]),
