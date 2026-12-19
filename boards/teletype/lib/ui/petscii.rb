@@ -128,7 +128,9 @@ module UI
     # The main menu as the clubhouse (Clubhouse::MainMenu); the key taken.
     def clubhouse_menu
       menu = Clubhouse::MainMenu.new(session, the_scene, node: online.node(session_id)&.number, name: name)
-      @lit = menu.run(lit: @lit) || @lit
+      key  = menu.run(lit: @lit)
+      @lit = key || @lit
+      key
     end
 
     # The clubhouse as this caller sees it: a sysop's mailbox counts the new

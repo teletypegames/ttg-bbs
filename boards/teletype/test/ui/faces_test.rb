@@ -93,6 +93,13 @@ class FacesTest < Minitest::Test
     assert_match(/thanks for calling, kali/i, session.output.scrub)
   end
 
+  def test_going_back_from_the_clubhouse_menu_opens_no_room
+    c64 = UI::Petscii.new(Rubbs::Test::Session.new(keys: [:escape], petscii: true, identity: @kali), @context, @bbs)
+    c64.instance_variable_set(:@lit, 'd')
+    assert_nil c64.send(:clubhouse_menu)
+    assert_equal 'd', c64.instance_variable_get(:@lit)
+  end
+
   # The start of a call the splash let in: UI::Login's answer.
   def enter(session, listed: true)
     UI::Login.call(Runner.new(session, { session_id: 's2' }), @bbs, listed: listed)
