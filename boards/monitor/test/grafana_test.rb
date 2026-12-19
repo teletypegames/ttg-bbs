@@ -223,6 +223,18 @@ class BuildTest < Minitest::Test
     end
   end
 
+  def test_a_chart_whose_series_are_all_hidden_draws_no_data_with_a_series_in_focus
+    hide = {
+      'matcher'    => { 'id' => 'byName', 'options' => 'user' },
+      'properties' => [{ 'id' => 'custom.hideFrom', 'value' => { 'viz' => true } }]
+    }
+    panel = Grafana::Panel.of({ 'type' => 'timeseries', 'title' => 'P', 'fieldConfig' => { 'overrides' => [hide] } }, nil)
+    chart = Grafana::Build.visual(panel, Grafana::Result.new(frames: [series], errors: []), from: 0, to: 4000)
+    assert_equal [:chart, []], [chart.kind, chart.series]
+    lines = UI::Render.new(chart, width: 40, height: 8, face: :modern, from: 0, to: 4000, focus: 1).lines
+    assert_includes lines.first.map(&:first).join, 'No data'
+  end
+
   def test_a_sparkline_and_a_mapping_skip_what_is_not_finite
     assert_equal 2, UI::Charts.spark([1.0, Float::INFINITY, -Float::INFINITY, Float::NAN, 2.0], 10, :modern).length
     mapping = { 'type' => 'value', 'options' => { '1' => { 'text' => 'UP' } } }

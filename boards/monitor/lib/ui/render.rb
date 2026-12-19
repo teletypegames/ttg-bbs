@@ -56,7 +56,7 @@ module UI
     # Lines over time: the value axis at the left, the plot, the time under
     # it, then the legend as far as there is room.
     def chart
-      series = @focus ? [@visual.series[@focus % @visual.series.size]] : @visual.series
+      series = @focus && @visual.series.any? ? [@visual.series[@focus % @visual.series.size]] : @visual.series
       return Paint.wrap('No data', @width).map { |l| Paint.run(l, :dim) } if series.empty?
 
       legend = legend_lines(series)
