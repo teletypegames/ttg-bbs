@@ -17,8 +17,10 @@ module TTG
       RETRY = 60
       # Seconds a kept feedback is tried for.
       KEEP = 7 * 86_400
-      # The answers that mean "not now": the feedback stays.
-      LATER = %w[unavailable limited].freeze
+      # The answers that mean "not now": the feedback stays and the tries stop.
+      LATER = %w[unavailable].freeze
+      # The answers that mean "not this one yet": the feedback stays and the next is tried.
+      HELD = %w[limited].freeze
 
       @lock = Mutex.new
 
@@ -53,7 +55,8 @@ module TTG
       # The kept files, oldest first.
       def self.pending = Dir.glob(File.join(dir, '*.json'))
 
-      # Sends what is kept, oldest first, until the Central says "not now".
+      # Sends what is kept, oldest first, until the Central says "not now";
+      # one the Central holds back (its sender's limit) waits for the next try.
       # Returns the number the Central took.
       def self.deliver(now: Time.now)
         sent = 0
@@ -67,17 +70,19 @@ module TTG
       end
 
       # Sends the feedback kept in +path+: +:sent+, +:later+ (the Central
-      # says "not now", it stays) or +:dropped+ (too old, broken, or refused
-      # for good).
+      # says "not now", it stays), +:held+ (the Central holds this one back,
+      # it stays) or +:dropped+ (too old, broken, or refused for good; logged).
       def self.deliver_one(path, now)
         item = JSON.parse(File.read(path))
         return drop(path, 'too old') || :dropped if now - Time.iso8601(item['at']) > KEEP
 
-        answer = Feedback.box.call(:submit, actor_of(item['actor']), **fields_of(item), at: item['at'])
-        return :later if LATER.include?(answer['result'])
+        result = Feedback.box.call(:submit, actor_of(item['actor']), **fields_of(item), at: item['at'])['result']
+        return :later if LATER.include?(result)
+        return :held if HELD.include?(result)
+        return drop(path, "refused: #{result}") || :dropped unless result == 'ok'
 
         File.delete(path)
-        answer['result'] == 'ok' ? :sent : :dropped
+        :sent
       rescue JSON::ParserError, ArgumentError, SystemCallError => e
         drop(path, "#{e.class}: #{e.message}") || :dropped
       end

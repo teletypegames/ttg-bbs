@@ -114,6 +114,25 @@ class FeedbackTest < Minitest::Test
     assert_equal({ %w[test-bbs bug] => 1, %w[test-bbs feedback] => 1 }, stats[:boards])
   end
 
+  def test_a_held_back_feedback_does_not_hold_up_the_rest
+    TTG::Feedback::Outbox.dir = File.join(@data, 'outbox')
+    FileUtils.mkdir_p(TTG::Feedback::Outbox.dir)
+    output = quietly do
+      3.times { TTG::Feedback.box.call(:submit, guest('Joe'), body: 'x') }
+      { '1' => guest('Joe'), '2' => guest('ada', key: 'line:7'), '3' => ada }.each { |name, sender| kept(name, sender) }
+      assert_equal 1, TTG::Feedback::Outbox.deliver
+    end
+    assert_equal(['1.json'], TTG::Feedback::Outbox.pending.map { |path| File.basename(path) })
+    assert_match(/dropped 2.json: refused: name_taken/, output.join)
+  ensure
+    TTG::Feedback::Outbox.dir = nil
+  end
+
+  def kept(name, sender)
+    path = File.join(TTG::Feedback::Outbox.dir, "#{name}.json")
+    File.write(path, JSON.generate('actor' => sender.to_h, 'fields' => { body: "kept #{name}" }, 'at' => Time.now.utc.iso8601))
+  end
+
   def test_an_old_box_is_brought_in
     quietly do
       rows = [{ name: 'Joe', subject: 'Old', body: 'From before', created_at: '2026-10-01T10:00:00Z', kind: 'feed' }]
