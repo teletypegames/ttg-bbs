@@ -39,7 +39,7 @@ module Impostor
   end
 
   # Whether +code+ is the personal code of the player +name+.
-  def self.verified?(name, code) = CodeGenerator.decrypt(code) == name.to_s[0, CodeGenerator::NAME_LEN]
+  def self.verified?(name, code) = CodeGenerator.encrypt(name.to_s[0, CodeGenerator::NAME_LEN]) == code.to_s.upcase
 
   # The steps that ask for the player's name and code and refuse a wrong one.
   def self.identification(sessions)
