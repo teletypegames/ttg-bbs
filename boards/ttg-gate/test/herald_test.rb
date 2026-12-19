@@ -164,6 +164,15 @@ class HeraldTest < Minitest::Test
     assert_includes line.output, 'SATURDAY, 7 NOVEMBER 2026'
   end
 
+  def test_ours_of_the_day_comes_round_to_every_board
+    gate = TTGGateBBS.allocate
+    [15, 16, 20].each do |size|
+      boards = Array.new(size) { |index| "board #{index}" }
+      shown = Array.new(size) { |day| gate.send(:ours_of_day, boards, NOON + (day * 86_400)).last }
+      assert_equal boards.sort, shown.sort, "#{size} boards"
+    end
+  end
+
   def test_the_c64_pages
     view = UI::Petscii::Views::TodayView.new(edition, on_open: ->(_) {})
     texts = 4.times.map do |i|

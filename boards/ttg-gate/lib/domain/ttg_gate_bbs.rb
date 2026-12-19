@@ -129,11 +129,14 @@ class TTGGateBBS
   end
 
   # One of our own boards, a different one each day, with its number in
-  # Own Servers: the quieter boards get their turn on the Today page.
+  # Own Servers: the quieter boards get their turn on the Today page. The
+  # days step through the list by the first number from 5 that shares no
+  # divisor with its length, so every board comes round.
   def ours_of_day(boards, at)
     return if boards.empty?
 
-    index = (Herald.local(at).to_date.jd * 5) % boards.size
+    step  = (5..).find { |candidate| candidate.gcd(boards.size) == 1 }
+    index = (Herald.local(at).to_date.jd * step) % boards.size
     [index + 1, boards[index]]
   end
 
