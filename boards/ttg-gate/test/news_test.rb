@@ -28,7 +28,9 @@ class NewsTest < Minitest::Test
         '_relay'         => { 'kind' => 'post' }
       },
       { 'title' => '', 'url' => 'https://teletypegames.org/x' },
-      { 'title' => 'No address', 'url' => 'javascript:alert(1)' }
+      { 'title' => 'No address', 'url' => 'javascript:alert(1)' },
+      { 'title' => 'A trap', 'url' => "https://example.org/\e[2J\e]0;owned\a" },
+      { 'title' => 'A C1 trap', 'url' => "https://example.org/\u009b2J" }
     ]
   }.freeze
 

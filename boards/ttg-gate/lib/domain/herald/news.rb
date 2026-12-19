@@ -55,7 +55,7 @@ module Herald
       def story(item)
         title = plain(item['title'])
         url   = item['url'].to_s
-        return if title.empty? || !url.match?(%r{\Ahttps?://\S+\z})
+        return if title.empty? || !url.match?(%r{\Ahttps?://[\x21-\x7E]+\z})
 
         {
           'title'   => title,
