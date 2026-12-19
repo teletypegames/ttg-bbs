@@ -7,9 +7,11 @@ require 'socket'
 module Discovery
   # One call to a board (TTG_DISCOVERY.md §5.1): DNS (A, then AAAA), a TCP
   # connection in at most 10 s, the telnet answers of TelnetNegotiator, then
-  # reading for at most 8 s or 4 KB. When 4 s pass without a byte of banner,
-  # one CR goes out (many boards wait for ENTER); nothing else is ever sent,
-  # and it never logs in. Returns a ProbeResultModel; a name that resolves to
+  # reading for at most 8 s or 4 KB of banner (64 KB with the telnet
+  # commands). When 4 s pass without a byte of banner, one CR goes out (many
+  # boards wait for ENTER); nothing else is ever sent, and it never logs in.
+  # What goes out never blocks past the end of the call: a board that does
+  # not read ends it. Returns a ProbeResultModel; a name that resolves to
   # no public address (Address.callable?) is a dns_fail, and is not called.
   #
   # With +c64+ the call is a Commodore 64's (TTG_DISCOVERY.md §5.1): the same
@@ -22,6 +24,7 @@ module Discovery
     READ_TIMEOUT    = 8
     NUDGE_AFTER     = 4
     MAX_BANNER      = 4096
+    MAX_RECEIVED    = 64 * 1024
     DNS_TIMEOUT     = 5
     C64_FIRST       = 20
     C64_TOTAL       = 25
@@ -117,8 +120,9 @@ module Discovery
     end
 
     # The reading of a board's line: until +total+ seconds, or +first+
-    # seconds when no byte came, or MAX_BANNER bytes; one CR after
-    # +nudge_after+ silent seconds.
+    # seconds when no byte came, or MAX_BANNER bytes of banner, or
+    # MAX_RECEIVED bytes in all; one CR after +nudge_after+ silent seconds.
+    # A write waits for the socket until +total+ at most, then ends it.
     class Conversation
       def initialize(socket, telnet, first:, total:, nudge_after:, clock:)
         @socket      = socket
@@ -129,8 +133,10 @@ module Discovery
         @clock       = clock
         @start       = clock.call
         @banner      = +''.b
+        @received    = 0
         @nudged      = false
         @eof         = false
+        @stuck       = false
       end
 
       # [result (ok, silent or closed), banner, telnet options].
@@ -146,7 +152,7 @@ module Discovery
       # The seconds to wait for the next bytes, nudging once when it is time;
       # nil when the reading is over.
       def wait_time
-        return if @eof
+        return if over?
 
         elapsed = @clock.call - @start
         limit = @banner.empty? ? @first : @total
@@ -157,17 +163,21 @@ module Discovery
         [wait, 0.05].max
       end
 
+      def over? = @eof || @stuck || @received >= MAX_RECEIVED
+
       def nudge
         @nudged = true
-        @socket.write("\r")
+        send_bytes("\r")
       rescue Errno::ECONNRESET, Errno::EPIPE
         @eof = true
       end
 
       def read
-        data, reply = @telnet.feed(@socket.read_nonblock(4096))
-        @socket.write(reply) unless reply.empty?
+        bytes = @socket.read_nonblock(4096)
+        @received += bytes.bytesize
+        data, reply = @telnet.feed(bytes)
         @banner << data
+        send_bytes(reply)
       rescue IO::WaitReadable
         nil
       rescue EOFError, Errno::ECONNRESET, Errno::EPIPE
@@ -175,6 +185,21 @@ module Discovery
       rescue Errno::ECONNREFUSED
         @refused = @eof = true
       end
+
+      # Writes +bytes+ without blocking past the end of the call; a board
+      # that has not read them by then ends it.
+      def send_bytes(bytes)
+        until bytes.empty?
+          written = @socket.write_nonblock(bytes, exception: false)
+          if written == :wait_writable
+            return @stuck = true unless @socket.wait_writable(left)
+          else
+            bytes = bytes.byteslice(written..)
+          end
+        end
+      end
+
+      def left = [@total - (@clock.call - @start), 0].max
 
       # A refusal shows here when the system reports a connection as made
       # and its refusal at the first read (macOS does, on a local port).

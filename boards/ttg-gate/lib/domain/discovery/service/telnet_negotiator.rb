@@ -10,6 +10,8 @@ module Discovery
   # With +c64+ it plays a Commodore 64 behind a WiFi modem, which knows no
   # telnet: every DO gets WONT and every WILL gets DONT, TTYPE and NAWS too,
   # so the board learns no terminal type and no window size.
+  #
+  # Of a subnegotiation only the first SUB_MAX bytes are kept.
   class TelnetNegotiator
     IAC  = 255
     DONT = 254
@@ -25,6 +27,7 @@ module Discovery
     TERMINAL = 'ANSI'
     COLUMNS  = 80
     ROWS     = 25
+    SUB_MAX  = 64
     VERBS = { DO => 'DO', DONT => 'DONT', WILL => 'WILL', WONT => 'WONT' }.freeze
     NAMES = {
       0   => 'BINARY',
@@ -74,7 +77,7 @@ module Discovery
           end
         when :iac then iac(c, data)
         when :option then option(c, reply)
-        when :sb then @sub << c if (@state = c == IAC ? :sb_iac : :sb) == :sb
+        when :sb then keep(c) if (@state = c == IAC ? :sb_iac : :sb) == :sb
         when :sb_iac then sb_iac(c, reply)
         end
       end
@@ -119,13 +122,15 @@ module Discovery
                end
     end
 
+    def keep(c) = (@sub << c if @sub.bytesize < SUB_MAX)
+
     def sb_iac(c, reply)
       if c == SE
         @state = :data
         ttype = !@c64 && @sub.bytes.first(2) == [TTYPE, TTYPE_SEND]
         reply << [IAC, SB, TTYPE, TTYPE_IS].pack('C*') << TERMINAL << [IAC, SE].pack('C*') if ttype
       else
-        @sub << c if c == IAC
+        keep(c) if c == IAC
         @state = :sb
       end
     end

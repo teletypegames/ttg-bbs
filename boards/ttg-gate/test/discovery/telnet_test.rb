@@ -79,6 +79,66 @@ module Discovery
       assert_equal ['WILL ECHO', 'WONT ECHO', 'DONT TTYPE'], telnet.options
     end
 
+    def test_a_subnegotiation_without_its_end_is_kept_short
+      telnet = N.new
+      telnet.feed(bytes(N::IAC, N::SB, N::TTYPE, *Array.new(10_000, 7)))
+      assert_equal N::SUB_MAX, telnet.instance_variable_get(:@sub).bytesize
+    end
+
+    # A board's end of the line for a Conversation: each read gets +chunk+,
+    # the writes go nowhere once +writable+ bytes are taken.
+    class FloodingSocket
+      attr_reader :reads, :written, :waits
+
+      def initialize(chunk, writable: Float::INFINITY)
+        @chunk    = chunk
+        @writable = writable
+        @reads    = 0
+        @written  = 0
+        @waits    = []
+      end
+
+      def wait_readable(_seconds) = self
+
+      def read_nonblock(_size)
+        @reads += 1
+        @chunk
+      end
+
+      def write_nonblock(bytes, exception:)
+        return :wait_writable if exception == false && @written >= @writable
+
+        @written += bytes.bytesize
+        bytes.bytesize
+      end
+
+      def wait_writable(seconds)
+        @waits << seconds
+        nil
+      end
+    end
+
+    def conversation(socket, total: 30)
+      clock = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }
+      TelnetProbe::Conversation.new(socket, N.new, first: total, total: total, nudge_after: total, clock: clock)
+    end
+
+    def test_telnet_commands_count_towards_the_cap_of_a_call
+      socket = FloodingSocket.new(bytes(N::IAC, N::SB, N::TTYPE, *Array.new(4093, 0)))
+      result, banner, = conversation(socket, total: 3).run
+      assert_equal TelnetProbe::MAX_RECEIVED / 4096, socket.reads
+      assert_equal ['silent', ''.b], [result, banner]
+    end
+
+    def test_a_board_that_does_not_read_ends_the_call
+      ask = bytes(N::IAC, N::SB, N::TTYPE, N::TTYPE_SEND, N::IAC, N::SE)
+      socket = FloodingSocket.new(ask * 100, writable: 1000)
+      result, = conversation(socket, total: 3).run
+      assert_equal 'silent', result
+      assert_equal 1, socket.waits.size
+      assert_operator socket.waits.first, :<=, 3
+    end
+
     # A board on a local port: +script+ gets the client socket.
     def board(&script)
       server = TCPServer.new('127.0.0.1', 0)
