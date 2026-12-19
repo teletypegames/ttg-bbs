@@ -34,19 +34,27 @@ class LogonTest < Minitest::Test
     TTG::PrivateMessage.mail.call(:write, actor(from), to: 'Ada', subject: subject, body: 'hello')
   end
 
+  def news(identity)
+    session = line(identity)
+    TTG::PrivateMessage.news(session).tap { |news| TTG::PrivateMessage.told(session, news[:newest]) }[:count]
+  end
+
   def test_the_new_letters_are_told_once
-    assert_equal 0, TTG::PrivateMessage.news(line(@ada))
+    assert_equal 0, news(@ada)
     write_to_ada('one')
-    assert_equal 1, TTG::PrivateMessage.news(line(@ada))
-    assert_equal 0, TTG::PrivateMessage.news(line(@ada))
+    assert_equal 1, TTG::PrivateMessage.news(line(@ada))[:count], 'not told until said so'
+    assert_equal 1, news(@ada)
+    assert_equal 0, news(@ada)
     write_to_ada('two', from: @accounts.register('Cyd', 'secret3'))
-    assert_equal 2, TTG::PrivateMessage.news(line(@ada))
+    assert_equal 2, news(@ada)
   end
 
   def test_the_bulletin_comes_once_a_day_and_not_to_a_guest
-    assert_equal 2, TTG::Bulletin.today(line(@ada)).size
-    assert_empty TTG::Bulletin.today(line(@ada))
-    assert_empty TTG::Bulletin.today(line(Rubbs::Common::Auth::Identity.guest))
+    today = TTG::Bulletin.today(line(@ada))
+    assert_equal 2, TTG::Bulletin.today(line(@ada))[:lines].size, 'not seen until said so'
+    TTG::Bulletin.seen(line(@ada), today[:day])
+    assert_empty TTG::Bulletin.today(line(@ada))[:lines]
+    assert_empty TTG::Bulletin.today(line(Rubbs::Common::Auth::Identity.guest))[:lines]
   end
 
   def test_a_sign_in_leaves_one_notice_of_the_day_and_the_letters
@@ -59,6 +67,18 @@ class LogonTest < Minitest::Test
     assert_includes text, '1 unread letter: M in your profile'
     assert_equal ['Today on the network'], session.take_notices.map(&:title)
     assert_nil TTG::Logon.greet(line(@ada)), 'nothing new the second time'
+  end
+
+  def test_a_notice_too_late_for_the_sign_in_is_not_taken_as_seen
+    write_to_ada('one')
+    lines = TTG::Bulletin.lines
+    TTG::Bulletin.source = ->(_at) { sleep(TTG::Logon::WAIT + 0.5) && lines }
+    assert_nil TTG::Logon.greet(line(@ada))
+    sleep 1
+    TTG::Bulletin.source = ->(_at) { lines }
+    text = TTG::Logon.greet(line(@ada))
+    assert_includes text, 'Name day Virgil'
+    assert_includes text, '1 unread letter'
   end
 
   def test_feedback_is_kept_while_the_central_is_away_and_sent_with_its_time

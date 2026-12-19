@@ -8,7 +8,8 @@ module TTG
   # Service; the gate gives it its lines with ::source.
   #
   #   TTG::Bulletin.source = ->(at) { [gate.today(at: at).summary] }   # on the gate
-  #   TTG::Bulletin.today(session)                                     # => ["Fri 27 Nov · …"], once a day
+  #   TTG::Bulletin.today(session)                                     # => { lines: ["Fri 27 Nov · …"], day: "2026-11-27" }
+  #   TTG::Bulletin.seen(session, '2026-11-27')                         # not again that day
   module Bulletin
     # The table of who saw the bulletin when, on the Central.
     MIGRATIONS = [
@@ -43,13 +44,20 @@ module TTG
     # The bulletin on this board (a Rubbs::Common::Central::Proxy of Service).
     def self.board = Rubbs.central(Service)
 
-    # The lines for the caller on +session+ the first time today it is asked
-    # for an account (an empty Array after that, for a guest, and when the
-    # Central does not answer).
+    # The lines for the caller on +session+ until they saw them today
+    # (::seen), and the day: +{ lines:, day: }+; no lines for a guest and
+    # when the Central does not answer.
     def self.today(session)
-      return [] unless session.identity.signed_in?
+      return { lines: [], day: nil } unless session.identity.signed_in?
 
-      Array(board.call(:today, Rubbs::Common::Central::Actor.of(session))['lines']).map(&:to_s)
+      answer = board.call(:today, Rubbs::Common::Central::Actor.of(session))
+      { lines: Array(answer['lines']).map(&:to_s), day: answer['day'] }
+    end
+
+    # The caller on +session+ saw the lines of +day+ (from ::today). Returns +nil+.
+    def self.seen(session, day)
+      board.call(:seen, Rubbs::Common::Central::Actor.of(session), day: day) if session.identity.signed_in? && day
+      nil
     end
   end
 end

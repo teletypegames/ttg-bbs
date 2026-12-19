@@ -94,14 +94,21 @@ module TTG
       mail.call(:unread, Rubbs::Common::Central::Actor.of(session))['count'].to_i
     end
 
-    # The letters to tell the caller on +session+ of when they sign in: the
-    # unread ones when one came since the last time they were told (and they
-    # are told now), else 0. 0 for a guest, and when the Central does not
-    # answer.
+    # The letters to tell the caller on +session+ of when they sign in:
+    # +{ count:, newest: }+, the unread ones when one came since the last
+    # time they were told (::told), else 0, and the id of the newest. 0 for a
+    # guest, and when the Central does not answer.
     def self.news(session)
-      return 0 unless session.identity.signed_in?
+      return { count: 0, newest: nil } unless session.identity.signed_in?
 
-      mail.call(:notify, Rubbs::Common::Central::Actor.of(session))['news'].to_i
+      answer = mail.call(:notify, Rubbs::Common::Central::Actor.of(session))
+      { count: answer['news'].to_i, newest: answer['newest'] }
+    end
+
+    # The caller on +session+ was told of the letters up to +newest+ (from ::news). Returns +nil+.
+    def self.told(session, newest)
+      mail.call(:told, Rubbs::Common::Central::Actor.of(session), last_id: newest) if session.identity.signed_in? && newest
+      nil
     end
 
     # +given+ as a TTG::Narrative on DEFAULTS.

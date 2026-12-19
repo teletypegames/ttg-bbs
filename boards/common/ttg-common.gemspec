@@ -7,7 +7,7 @@
 #   require 'ttg/common'
 Gem::Specification.new do |s|
   s.name     = 'ttg-common'
-  s.version  = '0.18.1'
+  s.version  = '0.18.2'
   s.summary  = 'The shared parts of the Teletype Games BBS boards, on rubbs'
   s.authors  = ['Teletype Games']
   s.license  = 'MIT'

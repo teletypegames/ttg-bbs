@@ -64,16 +64,22 @@ module TTG
       # The unread letters to +actor+: +{ count: }+.
       def unread(actor) = { count: unread_letters(actor).count }
 
-      # What to tell +actor+ of at a sign-in: +{ news: }+, the count of the
-      # unread letters when the newest of them came after the last time,
-      # else 0; that newest is remembered as told.
+      # What to tell +actor+ of at a sign-in: +{ news:, newest: }+, the count
+      # of the unread letters when the newest of them came after the last
+      # one #told, else 0, and the id of that newest.
       def notify(actor)
-        newest = unread_letters(actor).max(:id) or return { news: 0 }
+        newest = unread_letters(actor).max(:id) or return { news: 0, newest: nil }
         told = @db[:message_notices].where(account_id: actor.id).get(:last_id).to_i
-        return { news: 0 } if newest <= told
+        return { news: 0, newest: newest } if newest <= told
 
-        @db[:message_notices].insert_conflict(:replace).insert(account_id: actor.id, last_id: newest)
-        { news: unread_letters(actor).count }
+        { news: unread_letters(actor).count, newest: newest }
+      end
+
+      # +actor+ was told of the letters up to the id +last_id+ (#notify): +:ok+.
+      def told(actor, last_id)
+        last_id = [last_id.to_i, @db[:message_notices].where(account_id: actor.id).get(:last_id).to_i].max
+        @db[:message_notices].insert_conflict(:replace).insert(account_id: actor.id, last_id: last_id)
+        :ok
       end
 
       # +actor+ takes no more letters from +name+ (+:ok+, +:unknown_account+),
