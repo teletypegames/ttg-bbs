@@ -50,11 +50,14 @@ module TTG
         { letter: row }
       end
 
-      # Deletes letter +id+ from +actor+'s box: +:ok+ or +:unknown+.
+      # Deletes letter +id+ from +actor+'s box (from both of them, when
+      # +actor+ wrote it to themselves): +:ok+ or +:unknown+.
       def delete(actor, id)
         row = mine(actor, id).first or return :unknown
-        column = row[:to_account_id] == actor.id ? :deleted_by_recipient : :deleted_by_sender
-        @db[:messages].where(id: row[:id]).update(column => 1)
+        flags = {}
+        flags[:deleted_by_recipient] = 1 if row[:to_account_id] == actor.id
+        flags[:deleted_by_sender]    = 1 if row[:from_account_id] == actor.id
+        @db[:messages].where(id: row[:id]).update(flags)
         :ok
       end
 

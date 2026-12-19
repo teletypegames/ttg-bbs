@@ -224,6 +224,16 @@ class PrivateMessageTest < Minitest::Test
       assert_equal 'unknown_account', TTG::PrivateMessage.mail.call(:write, ada, to: 'bob', body: 'again')['result']
     end
   end
+
+  def test_a_letter_to_oneself_goes_from_the_sent_letters
+    quietly do
+      assert_equal 'ok', TTG::PrivateMessage.mail.call(:write, ada, to: 'ada', subject: 'Note', body: 'Remember')['result']
+      letter = TTG::PrivateMessage.mail.call(:outbox, ada)['letters'].first
+      assert_equal 'ok', TTG::PrivateMessage.mail.call(:delete, ada, id: letter['id'])['result']
+      assert_empty TTG::PrivateMessage.mail.call(:outbox, ada)['letters']
+      assert_empty TTG::PrivateMessage.mail.call(:inbox, ada)['letters']
+    end
+  end
 end
 
 class MailboxTest < Minitest::Test
