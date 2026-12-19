@@ -377,5 +377,14 @@ module Discovery
       assert_equal "\x93\x05HI\r".b, BannerPreview.petscii("\x93\x05HI\r\x93NEXT".b)
       assert_equal 24, BannerPreview.ansi("x\n" * 40).count("\n")
     end
+
+    def test_banner_preview_ends_on_a_trailing_escape
+      Timeout.timeout(2) do
+        assert_equal 'hello', BannerPreview.ansi("hello\e".b)
+        assert_equal "\e[2Jhi", BannerPreview.ansi("\e[2Jhi\e".b)
+        assert_equal 'abc', BannerPreview.ansi("abc\e[".b)
+        assert_equal 'x', BannerPreview.ansi("x\e]0;t".b)
+      end
+    end
   end
 end

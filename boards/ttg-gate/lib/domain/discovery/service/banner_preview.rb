@@ -12,7 +12,7 @@ module Discovery
     # The CSI finals let through: SGR, the cursor moves and positions, erase.
     CSI_FINALS = 'mHfABCDGJKsu'
     CSI   = %r{\A\e\[([0-9;]*)([ -/]*)([@-~])}n
-    OTHER = %r{\A\e(?:\][^\a\e]*(?:\a|\e\\)?|[P_^X][^\e]*(?:\e\\)?|\[[ -?]*[ -/]*[@-~]?|.)}mn
+    OTHER = %r{\A\e(?:\][^\a\e]*(?:\a|\e\\)?|[P_^X][^\e]*(?:\e\\)?|\[[ -?]*[ -/]*[@-~]?|.?)}mn
     CLR = 0x93
     RETURN = 0x0D
 
