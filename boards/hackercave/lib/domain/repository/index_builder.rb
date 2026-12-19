@@ -18,7 +18,8 @@ class IndexBuilder
   # errata.json) and the +iens+ (an IenIndex) when given, in place of the
   # old one (RfcModel.rebuild: in one transaction, so callers read the old
   # one meanwhile). Returns the number of RFCs issued. Raises what reading
-  # the files raises; the old index stays then.
+  # the files raises (an errata.json that does not parse is left out); the
+  # old index stays then.
   def build(xml, errata: nil, iens: nil)
     RfcModel.rebuild do |fts|
       @fts  = fts
@@ -82,15 +83,21 @@ class IndexBuilder
     end
   end
 
-  # The errata of errata.json; the RFCs only.
+  # The errata of errata.json; the RFCs only. An errata.json that is not a
+  # list of errata (an error page, a cut file) is logged and left out.
   def add_errata(path)
-    JSON.parse(File.read(path)).each do |e|
+    list = JSON.parse(File.read(path))
+    raise JSON::ParserError, 'not a list of errata' unless list.is_a?(Array)
+
+    list.grep(Hash).each do |e|
       kind, number = doc_id(e['doc-id'])
       next unless kind == 'RFC' && (id = Integer(e['errata_id'], exception: false))
 
       add(ErratumModel, [id, number, *%w[errata_status_code errata_type_code section orig_text correct_text notes submit_date]
         .map { |k| errata_text(e[k]) }])
     end
+  rescue JSON::ParserError => e
+    Rubbs.log('index', "errata left out: #{e.message[0, 200]}")
   end
 
   # Keeps +row+ for +model+, written with the next SLICE.

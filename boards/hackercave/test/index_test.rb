@@ -92,6 +92,18 @@ class IndexTest < Minitest::Test
     assert_equal({ total: 0, verified: 0 }, ErratumModel.counts(854))
   end
 
+  def test_an_errata_json_that_is_not_a_list_of_errata_is_left_out
+    ['<html>503 Service Unavailable</html>', '[{"doc-id": "RFC0793", "errata_id"', '{"errata": []}'].each do |body|
+      File.write(path('errata.json'), body)
+      assert_equal 7, IndexBuilder.new.build(fixture('rfc-index.xml'), errata: path('errata.json'), iens: ien_index)
+      assert_equal 'Transmission Control Protocol', RfcModel.rfc(793).title
+      assert_equal({ total: 0, verified: 0 }, ErratumModel.counts(793))
+    end
+    File.write(path('errata.json'), '[1, "x", {"doc-id": "RFC0793", "errata_id": "7", "errata_status_code": "Verified"}]')
+    IndexBuilder.new.build(fixture('rfc-index.xml'), errata: path('errata.json'))
+    assert_equal({ total: 1, verified: 1 }, ErratumModel.counts(793))
+  end
+
   def test_formats
     index
     assert RfcModel.rfc(793).text?
