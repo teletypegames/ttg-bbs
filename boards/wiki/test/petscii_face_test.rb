@@ -14,14 +14,19 @@ class PetsciiFaceTest < Minitest::Test
 
   # The wiki service without the wiki: two pages, a refresh answering +refresh+.
   class Wiki
-    attr_reader :pages
+    attr_reader :pages, :refreshed
 
-    def initialize(refresh)
+    def initialize(refresh, empty: false)
       @refresh = refresh
       @pages   = [page('/', 'Home'), page('/dos', 'DOS'), page('/dos/gmenu', 'GMENU', private: true)]
+      @pages   = [] if empty
+      @refreshed = 0
     end
 
-    def refresh(_caller) = @refresh
+    def refresh(_caller)
+      @refreshed += 1
+      @refresh
+    end
 
     def page_markdown(page) = "# #{page.title}\n\nText of #{page.route}."
 
@@ -47,9 +52,9 @@ class PetsciiFaceTest < Minitest::Test
     accounts.find(name)
   end
 
-  def call(*keys, refresh: :refreshed, identity: nil)
+  def call(*keys, refresh: :refreshed, identity: nil, wiki: Wiki.new(refresh))
     session = Rubbs::Test::Session.new(keys: [:enter, *keys], petscii: true, identity: identity)
-    UI::Petscii.new(session, {}, Board.new(Wiki.new(refresh))).run
+    UI::Petscii.new(session, {}, Board.new(wiki)).run
     Rubbs::Modern::FrameBuffer.plain(session.output).gsub(/\s+/, ' ')
   end
 
@@ -103,5 +108,12 @@ class PetsciiFaceTest < Minitest::Test
 
   def test_a_refresh_too_soon_is_refused
     assert_includes call('r', ' ', 'q', refresh: :limited), 'The index was just refreshed.'
+  end
+
+  def test_an_empty_index_still_offers_the_refresh
+    wiki = Wiki.new(:refreshed, empty: true)
+    screen = call('r', ' ', 'q', wiki: wiki)
+    assert_includes screen, 'the wiki index is empty'
+    assert_equal 1, wiki.refreshed
   end
 end

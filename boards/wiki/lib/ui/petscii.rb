@@ -52,9 +52,19 @@ module UI
 
     # The page picked on the level of +parent+, a top-level command, or nil.
     def pick_on(parent)
+      return empty_top if parent.nil? && wiki.pages.empty?
       return pick('TTG WIKI BBS', tree[nil] || [], commands: top, right: right) { |page| label(page) } unless parent
 
       pick(parent.title.upcase, [parent, *tree[parent.route]]) { |page| label(page, own: page.equal?(parent)) }
+    end
+
+    # The top level with no page in the index: its commands still (the
+    # refresh among them). The command taken, or nil.
+    def empty_top
+      title('TTG WIKI BBS', right)
+      say('the wiki index is empty: r reads it again.', color: GR)
+      key = actions(*top.to_a, %w[q back])
+      key == 'q' ? nil : key
     end
 
     # The commands of the top level: the profile (you), the refresh and the
