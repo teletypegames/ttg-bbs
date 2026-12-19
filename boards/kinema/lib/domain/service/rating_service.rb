@@ -42,7 +42,7 @@ class RatingService
   def rate(film, identity:, stars:, caller:, review: '')
     return :account unless identity.signed_in?
 
-    stars  = Integer(stars.to_s.strip, exception: false)
+    stars  = Integer(stars.to_s.strip, 10, exception: false)
     review = clean(review)
     return :stars unless stars && STARS.cover?(stars)
     return :too_long if review.size > MAX_REVIEW

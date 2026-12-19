@@ -31,6 +31,12 @@ class RatingServiceTest < Minitest::Test
     assert_equal [8.0, 1], ratings.score(stalker)
   end
 
+  def test_stars_with_a_leading_zero_are_decimal
+    assert_equal :ok, ratings.rate(stalker, identity: account, stars: '08', caller: 'a')
+    assert_equal :ok, ratings.rate(solaris, identity: account, stars: ' 09 ', caller: 'a')
+    assert_equal [8, 9], [ratings.mine(account, stalker).stars, ratings.mine(account, solaris).stars]
+  end
+
   def test_refusals
     assert_equal :account, ratings.rate(stalker, identity: guest, stars: 9, caller: 'a')
     assert_equal :stars, ratings.rate(stalker, identity: account, stars: '11', caller: 'a')
