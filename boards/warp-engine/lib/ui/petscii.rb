@@ -49,11 +49,15 @@ module UI
     end
 
     # The Directory another board asked for (TTG::Network: <tt>directory:ID</tt>) first, then the
-    # masthead and the main menu.
+    # masthead and the main menu, also when the Directory could not be read.
     def run
       id = TTG::Network.place_of(@session.take_goto, 'directory')
       directory = id && catalog.directories.find { |d| d.id == id }
-      open_directory(directory) if directory
+      begin
+        open_directory(directory) if directory
+      rescue Rubbs::Common::Line::Abort
+        nil
+      end
       super
     end
 
