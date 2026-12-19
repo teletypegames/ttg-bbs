@@ -272,6 +272,17 @@ module Discovery
       assert ansi.handle('b')
     end
 
+    def test_the_sources_of_the_gate_get_the_catalog_numbers
+      g = gate.tap(&:start)
+      g.press('d')
+      g.press('s')
+      canvas = self.canvas
+      g.view.draw(canvas)
+      text = canvas.to_s.lines
+      assert_includes text[19], 'Boards 1359  shared 341'
+      assert_includes text[20], '39/232'
+    end
+
     def test_the_sources_have_bars_their_state_and_the_petscii_count
       browse = Browse.new([], {})
       view = UI::Petscii::Views::SourcesView.new(browse.sources, browse.stats, now: -> { NOW })

@@ -29,7 +29,7 @@ module UI
           when :software, :country, :network then facets(key)
           when *FIXED.keys then fixed(key)
           when :random then random
-          when :sources then Views::SourcesView.new(@browse.sources, @stats || {})
+          when :sources then Views::SourcesView.new(@browse.sources, @browse.stats)
           end
         end
 
