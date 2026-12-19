@@ -35,4 +35,12 @@ class HtmlTextTest < Minitest::Test
   def test_markdown_signs_in_text_are_escaped
     assert_equal '\\# not a heading', HtmlText.markdown('<p># not a heading</p>')
   end
+
+  def test_hidden_parts_go_in_linear_time
+    assert Regexp.linear_time?(HtmlText::HIDDEN)
+    assert_equal 'shown', HtmlText.markdown('<svg><style>s</style></svg>shown<iframe src="x"></iframe>')
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    HtmlText.markdown('<svg ' * 40_000)
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 2
+  end
 end

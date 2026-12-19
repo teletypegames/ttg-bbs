@@ -58,7 +58,7 @@ module HtmlText
   ).freeze
 
   BLOCK   = %r{</?(?:p|div|section|article|aside|figure|figcaption|table|tr|ul|ol|dl|dt|dd|header|footer|pre|hr)\b[^>]*>}i
-  HIDDEN  = %r{<(script|style|iframe|noscript|svg)\b.*?</\1>}im
+  HIDDEN  = %r{<(?:script\b.*?</script>|style\b.*?</style>|iframe\b.*?</iframe>|noscript\b.*?</noscript>|svg\b.*?</svg>)}im
   MARK    = "\u0001"
   # A paragraph that is only the Markdown sign of an empty heading, quote or item.
   BARE    = /\A(?:###|>|-)\s*\z/
