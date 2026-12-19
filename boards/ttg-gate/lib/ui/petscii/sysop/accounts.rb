@@ -92,7 +92,7 @@ module UI
           return tell('Your own sysop role stays.') if own? && role == UI::Sysop::ROLE
           return tell("It has no #{role} role.") unless selected.roles.include?(role)
 
-          @accounts.revoke(name, role)
+          UI::Sysop.revoke(@accounts, name, role, by: sysop)
         end
 
         def ban_or_unban

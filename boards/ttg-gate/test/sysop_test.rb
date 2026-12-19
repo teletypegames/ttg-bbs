@@ -65,6 +65,15 @@ class SysopTest < Minitest::Test
     refute @accounts.entry('tasi').banned?
   end
 
+  def test_a_revoked_role_hangs_up_the_calls_of_the_account
+    call = Call.new('x', 'Spammer', '203.0.113.7', 'telnet', :modern, Time.now - 60, nil)
+    keys = ['a', 's', :tab, '/', *'spam'.chars, :enter, 'r', *'member'.chars, :enter, 'q', 'b', 'q']
+    Rubbs.stub(:calls, [call]) { capture_io { assert_nil gate(keys).run } }
+    refute_includes @accounts.entry('spammer').roles, 'member'
+    assert call.hung
+    assert_includes @line.output, 'Spammer: member revoked, 1 call(s) hung up.'
+  end
+
   def test_the_calls_and_a_hang_up
     own   = Call.new('test', 'Tasi', '10.0.0.1', 'telnet', :modern, Time.now - 60, nil)
     other = Call.new('x', nil, '203.0.113.7', 'bbs-web', :petscii, Time.now - 600, '› Feedia BBS')

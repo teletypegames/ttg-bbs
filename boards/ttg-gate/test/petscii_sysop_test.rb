@@ -56,6 +56,14 @@ class PetsciiSysopTest < Minitest::Test
     assert_includes screen, '*Spammer'
   end
 
+  def test_a_revoke_on_a_c64_hangs_up_the_calls
+    call = Call.new('x', 'Spammer', '203.0.113.7', 'telnet', :modern, Time.now - 60, nil)
+    keys = ['a', '/', *'spam'.chars, :enter, 'r', *'member'.chars, :enter]
+    Rubbs.stub(:calls, [call]) { capture_io { assert_raises(Rubbs::Common::Line::Hangup) { console(keys) } } }
+    refute_includes @accounts.entry('spammer').roles, 'member'
+    assert call.hung
+  end
+
   def test_no_ban_of_oneself_on_a_c64
     capture_io { assert_raises(Rubbs::Common::Line::Hangup) { console(['a', :down, 'b']) } }
     assert_includes shown, 'You cannot ban yourself.'

@@ -107,8 +107,8 @@ module UI
           return say('Your own sysop role stays.', RED) if own? && role == UI::Sysop::ROLE
           return say("#{name} has no #{role} role.", DIM) unless @entry.roles.include?(role)
 
-          @accounts.revoke(name, role)
-          say("#{name}: #{role} revoked.")
+          hung = UI::Sysop.revoke(@accounts, name, role, by: sysop)
+          say("#{name}: #{role} revoked#{", #{hung} call(s) hung up" if hung.positive?}.")
         end
 
         def ban_or_unban

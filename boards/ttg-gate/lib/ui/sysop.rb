@@ -38,6 +38,14 @@ module UI
       hang_up_calls(name, by: by)
     end
 
+    # Revokes +role+ of the account +name+ in +accounts+ and hangs up its
+    # calls on the gate, whose identity still holds the role; how many calls
+    # it had.
+    def self.revoke(accounts, name, role, by:)
+      accounts.revoke(name, role)
+      hang_up_calls(name, by: by)
+    end
+
     # A new random password for +name+ in +accounts+; the password.
     def self.new_password(accounts, name, by:)
       password = SecureRandom.alphanumeric(12)
