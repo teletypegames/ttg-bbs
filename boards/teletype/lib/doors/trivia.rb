@@ -77,7 +77,7 @@ module Trivia
       @games   = games
       @site    = site
       @scores  = scores
-      @name    = ctx[:username] || 'Anonymous'
+      @name    = session.identity.name || MemberService::ANONYMOUS
     end
 
     def run
