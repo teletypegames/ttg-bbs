@@ -58,7 +58,7 @@ module UI
 
     # An entry on pages, then: L its links, R a random one, Q back.
     def jargon_entry(entry)
-      while entry
+      while jargon.read(entry)
         page(entry.headword.upcase[0, 30], jargon_text(entry), wait: false, numbers: true)
         entry = case actions(%w[l links], %w[r random], %w[q back])
                 when 'l' then jargon_links(entry)

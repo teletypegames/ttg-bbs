@@ -45,6 +45,19 @@ class JargonTest < Minitest::Test
     assert jargon.random
   end
 
+  def test_only_an_entry_opened_counts_as_read
+    j = jargon
+    achieved = []
+    Rubbs.stub(:achieve, ->(name, **fields) { achieved << [name, fields] }) do
+      today = j.word_of_the_day
+      j.random
+      assert_empty achieved
+      assert_same today, j.read(today)
+      assert_nil j.read(nil)
+      assert_equal [[:read, { kind: 'jargon', ref: today.id.to_s }]], achieved
+    end
+  end
+
   def test_a_new_file_is_built_in_place_of_the_old
     jargon
     File.write(path('jargon.txt'), File.binread(fixture('jargon.txt')).sub(':kluge:', ':kludge:'))

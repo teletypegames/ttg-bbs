@@ -40,9 +40,13 @@ class JargonService
 
   def letter(letter) = JargonEntryModel.letter(letter)
 
-  def entry(id)
-    Rubbs.achieve(:read, kind: 'jargon', ref: id.to_s)
-    JargonEntryModel.entry(id)
+  def entry(id) = JargonEntryModel.entry(id)
+
+  # Counts +entry+ as read by the caller it is opened for (the reading
+  # badges) and returns it; nil when there is none.
+  def read(entry)
+    Rubbs.achieve(:read, kind: 'jargon', ref: entry.id.to_s) if entry
+    entry
   end
 
   # The entries +entry+ links to that the lexicon has.

@@ -3,6 +3,7 @@
 require 'rubbs'
 require 'domain'
 require 'minitest/autorun'
+require 'minitest/mock'
 require 'tmpdir'
 
 FIXTURES = File.expand_path('fixtures', __dir__)

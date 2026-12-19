@@ -51,7 +51,7 @@ module UI
       # An entry: the headword, its pronunciation, the text with its
       # {links}, and the File's credit under it.
       def open_jargon(entry, prefix = '')
-        return jargon_preparing unless entry
+        return jargon_preparing unless jargon.read(entry)
 
         show(:jargon_entry, entry: entry, heading: "#{prefix}#{entry.headword}")
       end
