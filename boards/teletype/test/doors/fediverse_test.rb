@@ -71,6 +71,10 @@ class FediverseTest < Minitest::Test
     assert_equal "New x.org/a… & more\nline\n\ntwo", MastodonRepository.plain(html)
   end
 
+  def test_an_entity_makes_no_control_character
+    assert_equal 'x[2J bell', MastodonRepository.plain('<p>x&#27;[2J &#x9b;bell&#7;</p>')
+  end
+
   def test_lists_a_hashtag_and_reads_more
     server = Server.new((1..7).map { |i| toot(i, text: "post #{i}") })
     screen = Screen.new(80)

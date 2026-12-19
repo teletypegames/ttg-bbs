@@ -58,7 +58,8 @@ class MastodonRepository
 
   # The plain text of a post's HTML: paragraphs and line breaks kept, the
   # hidden parts of a shortened link left out (an ellipsis where it was
-  # cut), the entities decoded.
+  # cut), the entities decoded and the control characters they make
+  # left out.
   def self.plain(html)
     text = html.to_s
       .gsub(%r{<span class="invisible">[^<]*</span>}i, '')
@@ -66,7 +67,7 @@ class MastodonRepository
       .gsub(%r{<br\s*/?>}i, "\n")
       .gsub(%r{</p>\s*<p[^>]*>}i, "\n\n")
       .gsub(/<[^>]*>/, '')
-    CGI.unescapeHTML(text).gsub(/[ \t]+/, ' ').strip
+    Rubbs::Common::Text.clean(CGI.unescapeHTML(text)).gsub(/[ \t]+/, ' ').strip
   end
 
   private
