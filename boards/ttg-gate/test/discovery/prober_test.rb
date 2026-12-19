@@ -100,6 +100,16 @@ module Discovery
       assert_includes TagModel.of(@ids[0]), 'ttype'
     end
 
+    def test_a_call_that_cannot_be_recorded_holds_the_board
+      prober_service = prober
+      deadline = Time.now + 2.5
+      failing = ->(*) { raise Sequel::DatabaseError, 'database is locked' }
+      prober_service.stub(:record, failing) { prober_service.run(stop: -> { Time.now > deadline }) }
+      calls = []
+      calls << @probe.calls.pop until @probe.calls.empty?
+      assert_equal %w[a.example.org:23 a.example.org:2323 b.example.org:23], calls.sort
+    end
+
     def test_run_calls_the_due_boards_once_a_host_and_skips_hidden_ones
       p = prober({ 'a.example.org' => probe('ok', at: Time.now.to_i, banner: 'x') }, concurrency: 8)
       p.run(limit: 3)

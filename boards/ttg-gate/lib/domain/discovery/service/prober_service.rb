@@ -28,6 +28,10 @@ module Discovery
   # host, and goes back to the pool of +concurrency+. A board waiting for its
   # C64-style call counts in the calls in flight but not against the pool;
   # at most C64_BACKLOG boards wait for a first one alone.
+  #
+  # A call that fails to be recorded (a locked or broken database) holds its
+  # board for StateRules::BACKOFF.first seconds, so the next tick does not
+  # call it again.
   class ProberService
     extend Forwardable
 
@@ -68,6 +72,7 @@ module Discovery
       @log         = log
       @busy        = {}
       @c64_stage   = {}
+      @held        = {}
       @mutex       = Mutex.new
     end
 
@@ -167,6 +172,14 @@ module Discovery
       @c64_queue << [row, at]
     end
 
+    def held?(id)
+      now = Time.now.to_i
+      @held.delete_if { |_, until_at| until_at <= now }
+      @held.key?(id)
+    end
+
+    def hold(id) = @mutex.synchronize { @held[id] = Time.now.to_i + StateRules::BACKOFF.first }
+
     def release(id)
       @mutex.synchronize do
         @busy.delete(id)
@@ -177,7 +190,7 @@ module Discovery
     def claim(row)
       keys = ["h:#{row[:host]}", row[:ip] && "i:#{row[:ip]}"].compact
       @mutex.synchronize do
-        next false if @busy.key?(row[:id]) || @busy.values.flatten.intersect?(keys)
+        next false if held?(row[:id]) || @busy.key?(row[:id]) || @busy.values.flatten.intersect?(keys)
 
         @busy[row[:id]] = keys
         true
@@ -196,6 +209,7 @@ module Discovery
           handed = result.success? && c64?(row[:id]) && hand_over(row, Time.now.to_i + @c64_gap)
         rescue StandardError => e
           log_error(row, e)
+          hold(row[:id])
         ensure
           release(row[:id]) unless handed
         end
@@ -212,6 +226,7 @@ module Discovery
           call_c64(row) unless @stopping
         rescue StandardError => e
           log_error(row, e)
+          hold(row[:id])
         ensure
           release(row[:id])
         end
