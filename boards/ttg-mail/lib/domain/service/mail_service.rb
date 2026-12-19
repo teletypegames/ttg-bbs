@@ -4,7 +4,7 @@
 # TTG::Wall on the Central): a caller's mailbox at a glance and the post office's desk. +letters+
 # and +walls+ give the services' proxies when asked (the Central is tied to the board after the
 # domain starts). A desk is kept CACHE seconds a caller, so a desktop that repaints every second
-# asks the Central only now and then.
+# asks the Central only now and then; older desks go when a new one is kept.
 class MailService
   # Seconds a desk is kept.
   CACHE = 20
@@ -37,11 +37,17 @@ class MailService
       return kept[1] if kept && @clock.call - kept[0] < CACHE
     end
     fresh = build(actor)
-    @mutex.synchronize { @desks[key] = [@clock.call, fresh] }
+    @mutex.synchronize { keep(key, fresh) }
     fresh
   end
 
   private
+
+  def keep(key, desk)
+    now = @clock.call
+    @desks.delete_if { |_, (kept_at, _)| now - kept_at >= CACHE }
+    @desks[key] = [now, desk]
+  end
 
   def build(actor)
     summary = summary(actor)

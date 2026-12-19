@@ -60,4 +60,15 @@ class DeskTest < Minitest::Test
     desk = MailService.new(-> { letters }).desk(Rubbs::Common::Central::Actor.new(id: 1, name: 'Ada'))
     assert_equal DeskModel.away, desk
   end
+
+  def test_old_desks_go_when_a_new_one_is_kept
+    walls = Proxy.new({ recent: { 'result' => 'ok', 'notes' => [] } }, [])
+    letters = Proxy.new({}, [])
+    now = Time.at(0)
+    service = MailService.new(-> { letters }, -> { walls }, clock: -> { now })
+    service.desk(Rubbs::Common::Central::Actor.guest(caller_key: '192.0.2.1'))
+    now = Time.at(MailService::CACHE)
+    service.desk(Rubbs::Common::Central::Actor.guest(caller_key: '192.0.2.2'))
+    assert_equal ['guest:192.0.2.2'], service.instance_variable_get(:@desks).keys
+  end
 end
