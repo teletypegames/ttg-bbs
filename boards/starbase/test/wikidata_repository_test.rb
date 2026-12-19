@@ -29,7 +29,13 @@ class WikidataRepositoryTest < Minitest::Test
           ma:     n == 1 ? 'memory-alpha:Episode_1' : nil
         )
       end + [row('E1', label: 'Episode 1', series: 'S1', ma: 'memory-alpha:Episode_1_(episode)'),
-             row('X1', label: 'Stray', series: 'S2')]
+             row('X1', label: 'Stray', series: 'S2'),
+             row('E4', label: 'Crossover', series: 'S3', sn: '2', n: '7'),
+             row('E4', label: 'Crossover', series: 'S1', ord: '17', sn: '2', n: '7', own: 'true'),
+             row('E5', label: 'Two seasons', series: 'S3', sn: '1', n: '2'),
+             row('E5', label: 'Two seasons', series: 'S1', sn: '1', n: '5', own: 'true'),
+             row('E6', label: 'Two parts', series: 'S1', sn: '1', n: '7', own: 'true'),
+             row('E6', label: 'Two parts', series: 'S1', sn: '1', n: '6', own: 'true')]
     end
 
     def day(id, date, precision = '11', venue: nil)
@@ -72,6 +78,13 @@ class WikidataRepositoryTest < Minitest::Test
   def test_a_date_known_only_to_the_year_or_a_premiere_is_no_first_airing
     film = records['episodes'].find { |e| e['se'] == SeriesModel::FILMS }
     assert_equal '1982-06-04', film['d']
+  end
+
+  def test_an_episode_of_several_rows_takes_everything_from_the_best_one
+    series = records['series'].first['id']
+    found  = ['Crossover', 'Two seasons', 'Two parts'].map { |title| records['episodes'].find { |e| e['t'] == title } }
+    expected = [['Crossover', series, 17, 2, 7], ['Two seasons', series, nil, 1, 5], ['Two parts', series, nil, 1, 6]]
+    assert_equal(expected, found.map { |e| e.values_at('t', 'se', 'o', 'sn', 'n') })
   end
 
   def test_a_film_belongs_to_the_films

@@ -26,12 +26,13 @@ class WikidataRepository
   DAY = 11
 
   ITEMS = <<~SPARQL.freeze
-    SELECT ?item ?itemLabel ?series ?ord ?sn ?n ?ma WHERE {
+    SELECT ?item ?itemLabel ?series ?ord ?sn ?n ?ma ?own WHERE {
       #{EPISODES}
       ?item p:P179 ?part . ?part ps:P179 ?series .
       OPTIONAL { ?part pq:P1545 ?ord . }
       OPTIONAL { ?item p:P4908 ?in . ?in ps:P4908 ?season .
                  OPTIONAL { ?in pq:P1545 ?n . } OPTIONAL { ?season p:P179/pq:P1545 ?sn . } }
+      BIND(BOUND(?season) && EXISTS { ?season wdt:P179 ?series } AS ?own)
       OPTIONAL { #{ALPHA} }
       #{LABELS}
     }
@@ -58,12 +59,25 @@ class WikidataRepository
 
   private
 
+  # The episodes, each with the series and numbers of one of its rows: of an
+  # item in two series, the row numbered in its series (P1545), whose season
+  # is of that series, with the most numbers; of rows alike, the first season
+  # and number, so that every refresh picks the same.
   def items
-    @client.select(ITEMS).each_with_object({}) do |row, all|
-      record = entry(all, row) or next
-      record['se'] ||= Rubbs::Common::Web::Wikidata.qid(row['series'])
-      %w[ord o sn sn n n].each_slice(2) { |var, key| record[key] ||= number(row[var]) }
+    rows = @client.select(ITEMS)
+    all  = rows.each_with_object({}) { |row, records| entry(records, row) }
+    rows.group_by { |row| Rubbs::Common::Web::Wikidata.qid(row['item']) }.each do |id, list|
+      record = all[id] or next
+      row    = list.min_by { |r| rank(r) }
+      record['se'] = Rubbs::Common::Web::Wikidata.qid(row['series'])
+      record.merge!({ 'o' => number(row['ord']), 'sn' => number(row['sn']), 'n' => number(row['n']) }.compact)
     end
+    all
+  end
+
+  def rank(row)
+    numbers = [number(row['sn']), number(row['n'])]
+    [row['ord'] ? 0 : 1, row.dig('own', 'value') == 'true' ? 0 : 1, numbers.count(nil), *numbers.map { |n| n || 0 }]
   end
 
   def film_items
