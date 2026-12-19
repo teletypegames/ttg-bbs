@@ -38,11 +38,17 @@ module Grafana
       new(match && to == 'now' ? match[1].to_i * UNITS.fetch(match[2]) : FALLBACK)
     end
 
-    # The range one preset on (+step+ 1) or back (-1) from this one.
+    # The range one preset on (+step+ 1) or back (-1) from this one: from a
+    # span that is no preset, the nearest preset wider or narrower than it,
+    # and the same range when there is none.
     def step(step)
       spans = PRESETS.values
-      index = spans.index(@span) || spans.index { |s| s >= @span } || (spans.size - 1)
-      TimeRange.new(spans[(index + step).clamp(0, spans.size - 1)])
+      index = spans.index(@span)
+      return TimeRange.new(spans[(index + step).clamp(0, spans.size - 1)]) if index
+
+      wider    = spans.select { |s| s > @span }
+      narrower = spans.select { |s| s < @span }
+      TimeRange.new((step.positive? ? wider[step - 1] || wider.last : narrower[step] || narrower.first) || @span)
     end
 
     # The name of the span (<tt>6h</tt>, <tt>90m</tt>).

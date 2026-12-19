@@ -86,6 +86,15 @@ class DashboardTest < Minitest::Test
     assert_equal %w[6h 12h 3h], [range.label, range.step(1).label, range.step(-1).label]
     assert_equal 21_600, Grafana::TimeRange.of({ 'from' => 'now/d', 'to' => 'now/d' }).span
   end
+
+  def test_a_range_that_is_no_preset_steps_to_its_nearest_presets
+    two_hours = Grafana::TimeRange.of({ 'from' => 'now-2h', 'to' => 'now' })
+    assert_equal %w[3h 1h], [two_hours.step(1).label, two_hours.step(-1).label]
+    ninety_days = Grafana::TimeRange.of({ 'from' => 'now-90d', 'to' => 'now' })
+    assert_equal [7_776_000, 2_592_000], [ninety_days.step(1).span, ninety_days.step(-1).span]
+    assert_equal '5m', Grafana::TimeRange.new(120).step(1).label
+    assert_equal '2m', Grafana::TimeRange.new(120).step(-1).label
+  end
 end
 
 class FieldDisplayTest < Minitest::Test
