@@ -91,11 +91,17 @@ module UI
 
       mode = mode.to_s.downcase
       return refuse(:closed) if mode == 'daily' && !Day.open?(map.to_i)
+      return refuse(:bad_score) unless initials.to_s.match?(/\A[A-Za-z]{3}\z/)
 
       verdict = @replays.verify(mode, map, end_frame, (flips || '-').downcase)
       return refuse(:replay) unless verdict['ok']
 
-      rank = @leaderboard.record(
+      rank = record(mode, map, initials, verdict)
+      rank.is_a?(Symbol) ? refuse(rank) : say('SCORE', verdict['score'], rank)
+    end
+
+    def record(mode, map, initials, verdict)
+      @leaderboard.record(
         token:      @token,
         mode:       mode,
         map:        map.to_i,
@@ -105,7 +111,6 @@ module UI
         frame:      verdict['frame'],
         caller_key: @caller_key
       )
-      rank.is_a?(Symbol) ? refuse(rank) : say('SCORE', verdict['score'], rank)
     end
 
     def top(mode, day)

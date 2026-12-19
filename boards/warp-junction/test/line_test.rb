@@ -55,6 +55,12 @@ class LineTest < Minitest::Test
     assert_equal 'ABC', @lists.records.first[:initials]
   end
 
+  def test_initials_that_are_not_three_letters_are_refused
+    answers = talk('HELLO -', "SUBMIT ENDLESS 3 \xC1BC 1200 780000".b, 'SUBMIT ENDLESS 3 AB 1200 780000')
+    assert_equal ['ERR BAD_SCORE', 'ERR BAD_SCORE'], answers[2..]
+    assert_empty @lists.records
+  end
+
   def test_nothing_before_hello
     assert_equal ['ERR HELLO_FIRST', 'ERR HELLO_FIRST'], talk('SUBMIT ENDLESS 3 ABC 1200 780000', 'PAIR')[1..]
   end
