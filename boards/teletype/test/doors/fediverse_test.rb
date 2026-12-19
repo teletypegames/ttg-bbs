@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'minitest/mock'
 
 # The Fediverse door: the posts of a Mastodon server as plain text, listed and
 # read on 80 and on 40 columns.
@@ -116,5 +117,19 @@ class FediverseTest < Minitest::Test
 
     Fediverse.read(screen, 9)
     assert_includes screen.text, 'No such post in the list.'
+  end
+
+  def test_a_hashtag_with_accents_is_asked_for_encoded
+    asked = nil
+    HttpJson.stub(:get, ->(url, _params) { (asked = url) && [] }) do
+      assert_empty MastodonRepository.new.tag('#árvíz', limit: 5)
+    end
+    assert_equal 'https://mastodon.social/api/v1/timelines/tag/%C3%A1rv%C3%ADz', asked
+  end
+
+  def test_an_answer_it_cannot_read_is_a_server_that_does_not_answer
+    screen = Screen.new(80)
+    Fediverse.show(screen) { |_limit, _max_id| raise JSON::ParserError, 'unexpected token' }
+    assert_includes screen.text, 'The fediverse does not answer now.'
   end
 end

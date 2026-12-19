@@ -85,7 +85,7 @@ module Fediverse
     say(io, 'A number reads one whole; MORE: older.', :dim)
   rescue MastodonRepository::BadName => e
     say(io, "No such thing here: #{e.message}", :error)
-  rescue Rubbs::Common::Web::HTTP::Error, Timeout::Error, SystemCallError
+  rescue Rubbs::Common::Web::HTTP::Error, Timeout::Error, SystemCallError, URI::Error, JSON::ParserError, KeyError, ArgumentError
     say(io, 'The fediverse does not answer now. Try again later.', :error)
   end
 

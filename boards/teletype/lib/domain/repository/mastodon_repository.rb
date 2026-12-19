@@ -37,7 +37,7 @@ class MastodonRepository
     name = name.to_s.delete_prefix('#')
     raise BadName, "##{name}" unless name.match?(TAG)
 
-    toots("/api/v1/timelines/tag/#{name}", limit: limit, max_id: max_id)
+    toots("/api/v1/timelines/tag/#{URI.encode_uri_component(name)}", limit: limit, max_id: max_id)
   end
 
   # The newest +limit+ posts of +acct+ (user or user@host), replies and
