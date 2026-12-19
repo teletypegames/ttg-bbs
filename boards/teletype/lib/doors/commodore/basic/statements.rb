@@ -99,7 +99,7 @@ module Commodore
       def st_if
         condition = expression
         tok = advance
-        raise Error, 'SYNTAX' unless tok.type == :kw && %w[THEN GOTO].include?(tok.value)
+        raise Error, 'SYNTAX' unless tok&.type == :kw && %w[THEN GOTO].include?(tok.value)
 
         if !truthy?(condition) then @pos = @toks.size
         elsif tok.value == 'GOTO' || @toks[@pos]&.type == :num then jump_to_line(line_number)
@@ -109,7 +109,7 @@ module Commodore
 
       def st_for
         var = advance
-        raise Error, 'SYNTAX' unless var.type == :var && !var.value.end_with?('$')
+        raise Error, 'SYNTAX' unless var&.type == :var && !var.value.end_with?('$')
 
         expect_op('=')
         @vars[var.value] = number(expression)
@@ -129,8 +129,15 @@ module Commodore
 
       # NEXT, NEXT I or NEXT J,I: the first loop that goes on jumps back.
       def st_next
-        names = @toks[@pos]&.type == :var ? comma_list { advance.value } : [nil]
+        names = @toks[@pos]&.type == :var ? next_names : [nil]
         names.each { |name| break if loop_again?(name) }
+      end
+
+      def next_names
+        names = comma_list { advance }
+        raise Error, 'SYNTAX' unless names.all? { |t| t&.type == :var }
+
+        names.map(&:value)
       end
 
       # Steps the loop of +name+ (the innermost one for nil); true when it
@@ -166,7 +173,7 @@ module Commodore
       end
 
       def st_let(var)
-        raise Error, 'SYNTAX' unless var.type == :var
+        raise Error, 'SYNTAX' unless var&.type == :var
 
         expect_op('=')
         assign(var.value, expression)

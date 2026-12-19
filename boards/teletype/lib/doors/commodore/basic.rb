@@ -59,6 +59,9 @@ module Commodore
         return
       end
       run_immediate(text)
+    rescue Error => e
+      @line_index = nil
+      report(e.message)
     end
 
     # Replaces the program, e.g. with a loaded directory (whose line numbers

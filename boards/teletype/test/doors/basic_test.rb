@@ -67,4 +67,14 @@ class BasicTest < Minitest::Test
   def test_sys_to_the_reset_vector
     assert_raises(Commodore::Basic::Reset) { @basic.enter('SYS 64738') }
   end
+
+  def test_a_statement_cut_short_is_a_syntax_error
+    run_lines('IF 1', 'FOR', 'LET', 'NEXT I,', 'LET X')
+    assert_equal "?SYNTAX  ERROR\n" * 5, @out
+  end
+
+  def test_a_line_number_above_63999_is_a_syntax_error
+    run_lines('10 PRINT 1', 'RUN', '70000 PRINT 1')
+    assert_equal " 1 \n?SYNTAX  ERROR\n", @out
+  end
 end
