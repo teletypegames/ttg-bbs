@@ -11,7 +11,8 @@ module Discovery
   # CSV is downloaded into data/geoip/ and turned into a small SQLite file of
   # ranges, so a lookup is one indexed query and the prober keeps no table in
   # memory. #refresh fetches a new month once it is out; until then, and when
-  # a download fails, the old file serves.
+  # a download fails, the old file serves. A file swapped in by another
+  # process (the prober's monthly refresh) is opened at the next lookup.
   class GeoipRepository
     URL = 'https://download.db-ip.com/free/dbip-country-lite-%<month>s.csv.gz'
     FILE = 'dbip-country-lite.sqlite3'
@@ -25,6 +26,7 @@ module Discovery
       @fetcher = fetcher
       @mutex   = Mutex.new
       @db      = nil
+      @opened  = nil
       @tried   = nil
     end
 
@@ -90,14 +92,25 @@ module Discovery
     private
 
     # The lookup file in use, read only, its models (GeoipV4Model,
-    # GeoipV6Model, GeoipMetaModel) bound to it; nil without one.
+    # GeoipV6Model, GeoipMetaModel) bound to it; nil without one. Opened
+    # again when the file is no longer the one opened.
     def open
+      file = file_identity
+      close if @db && file != @opened
       return @db if @db
-      return unless File.exist?(path)
+      return unless file
 
       @db = Sequel.sqlite(path, readonly: true)
+      @opened = file
       Rubbs::Common::Storage::Model.bind(geoip: @db)
       @db
+    end
+
+    def file_identity
+      stat = File.stat(path)
+      [stat.ino, stat.mtime]
+    rescue Errno::ENOENT
+      nil
     end
 
     def close

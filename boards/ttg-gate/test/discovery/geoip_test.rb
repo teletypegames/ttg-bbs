@@ -52,6 +52,15 @@ module Discovery
       assert_nil @geoip.country('nonsense')
     end
 
+    def test_a_file_swapped_in_by_another_process_is_opened_again
+      @fetcher.download(URI('https://x/2026-10')) { |gzip| @geoip.install('2026-10', gzip) }
+      reader = GeoipRepository.new(File.join(@tmp, 'geoip'), fetcher: @fetcher)
+      assert_equal '2026-10', reader.month
+      @fetcher.download(URI('https://x/2026-11')) { |gzip| @geoip.install('2026-11', gzip) }
+      assert_equal '2026-11', reader.month
+      assert_equal 'hu', reader.country('192.0.2.1')
+    end
+
     def test_monthly_refresh_falls_back_to_the_last_month
       _, err = capture_io { assert_equal '2026-11', @geoip.refresh(Time.utc(2026, 12, 1)) }
       assert_match(/geoip: DB-IP 2026-12: not out yet/, err)
