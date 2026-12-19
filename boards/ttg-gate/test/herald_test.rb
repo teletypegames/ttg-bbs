@@ -155,6 +155,15 @@ class HeraldTest < Minitest::Test
     refute_includes out, 'Ours today'
   end
 
+  def test_the_modern_page_on_a_small_terminal
+    page = edition
+    line = Rubbs::Test::Session.new(keys: %w[t q], rows: 12)
+    bbs = Struct.new(:directory, :browse, :dials, :accounts) { define_method(:today) { |**| page } }
+    boards = BoardRepository.new(File.join(Herald::ROOT, 'config/boards.yml'), host: 'localhost', public_host: 'example.org').all
+    assert_nil UI::Modern::Gate.new(line, bbs.new(DirectoryService.new(Struct.new(:all).new(boards)), nil, nil, nil)).run
+    assert_includes line.output, 'SATURDAY, 7 NOVEMBER 2026'
+  end
+
   def test_the_c64_pages
     view = UI::Petscii::Views::TodayView.new(edition, on_open: ->(_) {})
     texts = 4.times.map do |i|

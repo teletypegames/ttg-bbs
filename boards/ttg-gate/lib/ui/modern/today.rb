@@ -53,12 +53,14 @@ module UI
 
         lines << date_line(page.day)
         net  = [*network(page.network), *hunt_line]
-        body = rows - 3 - lines.size - net.size
+        body = room(lines, net)
         lines.concat(columns(left(page), right(page, body), body))
         lines.push(rule, *net, "#{DIM}#{fit(SOURCES, width)}#{RESET}", hints)
       end
 
       private
+
+      def room(lines, net) = [rows - 3 - lines.size - net.size, 0].max
 
       def edition
         now = Time.now.to_i
