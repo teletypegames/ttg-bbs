@@ -53,7 +53,7 @@ class CatalogService
 
     idx  = index
     hits = idx.folded.each_index.select { |i| idx.folded[i].include?(needle) }
-    hits.sort_by { |i| [idx.folded[i].start_with?(needle) ? 0 : 1, i] }.first(MAX_RESULTS).map { |i| games[i] }
+    hits.sort_by { |i| [idx.folded[i].start_with?(needle) ? 0 : 1, i] }.first(MAX_RESULTS).map { |i| idx.games[i] }
   end
 
   # [year, number of games], oldest first; games without a year left out.

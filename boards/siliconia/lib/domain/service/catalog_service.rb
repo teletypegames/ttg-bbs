@@ -62,9 +62,10 @@ class CatalogService
     needle = MachineModel.fold(query)
     return :too_short if needle.size < MIN_QUERY
 
-    names = by_name(needle)
-    other = index.others.each_index.select { |i| index.others[i].include?(needle) } - names
-    (names + other).first(MAX_RESULTS).map { |i| machines[i] }
+    idx   = index
+    names = by_name(idx, needle)
+    other = idx.others.each_index.select { |i| idx.others[i].include?(needle) } - names
+    (names + other).first(MAX_RESULTS).map { |i| idx.machines[i] }
   end
 
   # [kind, number of machines] in the order of MachineModel::KINDS.
@@ -151,9 +152,9 @@ class CatalogService
 
   private
 
-  # The positions of the machines whose names hold +needle+, the best matches first.
-  def by_name(needle)
-    names = index.names
+  # The positions of the machines of +idx+ whose names hold +needle+, the best matches first.
+  def by_name(idx, needle)
+    names = idx.names
     names.each_index.select { |i| names[i].any? { |n| n.include?(needle) } }.sort_by { |i| [rank(names[i], needle), i] }
   end
 

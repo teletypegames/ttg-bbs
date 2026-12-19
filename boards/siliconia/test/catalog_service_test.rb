@@ -10,6 +10,18 @@ class CatalogServiceTest < Minitest::Test
     Object.new.tap { |w| w.define_singleton_method(:records) { error ? raise(error) : records } }
   end
 
+  # A snapshot whose value is replaced by the next of +lists+ at every read.
+  def swapping(*lists)
+    Object.new.tap { |snapshot| snapshot.define_singleton_method(:value) { lists.size > 1 ? lists.shift : lists.first } }
+  end
+
+  def test_a_search_keeps_to_one_snapshot_while_a_refresh_swaps_it
+    vic, c64 = RECORDS.first(2).map { |record| MachineModel.from_record(record, {}) }
+    catalog  = CatalogService.new(swapping([c64, vic].freeze, [vic, c64].freeze), wikidata: nil, ttl: 60)
+    assert_equal %w[Q99775], catalog.search('commodore 64').map(&:id)
+    assert_equal %w[Q918232], catalog.search('6502').map(&:id)
+  end
+
   def test_the_sparse_machines_come_last
     assert_equal %w[Q1115919 Q99775 Q918232 Q832692 Q5], sample_catalog(@dir).machines.map(&:id)
   end

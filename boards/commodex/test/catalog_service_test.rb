@@ -32,6 +32,18 @@ class CatalogServiceTest < Minitest::Test
     assert_equal :too_short, service.search('z')
   end
 
+  # A snapshot whose value is replaced by the next of +lists+ at every read.
+  def swapping(*lists)
+    Object.new.tap { |snapshot| snapshot.define_singleton_method(:value) { lists.size > 1 ? lists.shift : lists.first } }
+  end
+
+  def test_a_search_keeps_to_one_snapshot_while_a_refresh_swaps_it
+    zork  = game('Q1', 'Zork')
+    elite = game('Q2', 'Elite')
+    catalog = CatalogService.new(swapping([zork, elite].freeze, [elite, zork].freeze), wikidata: nil, ttl: 60)
+    assert_equal %w[Q1], catalog.search('zork').map(&:id)
+  end
+
   def test_browse_by_year_genre_and_company
     s = service
     assert_equal [[1982, 2], [1985, 1]], s.years
