@@ -16,8 +16,8 @@
 boards:
   - id: teletype-bbs
     name: "Teletype BBS"
-    summary: "The clubhouse of the network, drawn as one: come in at the door, sign the guestbook, see who is inside. Message boards, mail, oneliners, a multi-user chat, the town map of the other boards, and the games room of the doors that live only here (SERMO, a C64 and a Plus/4, Chat of Ra, TTG Trivia). ANSI pictures on a modern terminal or, in PETSCII, on a Commodore 64."
-    tags: ["clubhouse", "boards", "chat", "doors"]
+    summary: "The clubhouse of the network, drawn as one: come in at the door, sign the guestbook, see who is inside. The wall for notes, bulletins, polls, the team's dev log, the town map of the other boards, the TTG Master at the bar, and the games room of the doors that live only here (SERMO, a C64 and a Plus/4, Chat of Ra, TTG Trivia, a Fediverse reader). ANSI pictures on a modern terminal or, in PETSCII, on a Commodore 64."
+    tags: ["clubhouse", "wall", "polls", "doors"]
     port: 2323
     accent: "#3cff7a"
     petscii: true
