@@ -34,4 +34,9 @@ class CatalogServiceTest < Minitest::Test
     assert_equal '1979 Stalker', stalker.label
     assert_equal 'Andrei Tarkovsky · science fiction, drama', stalker.note
   end
+
+  def test_a_failed_refresh_waits_an_hour_before_the_next_try
+    _name, _every, _condition, options = KinemaBBS.declared[:jobs].find { |name, *| name == 'catalog' }
+    assert_equal({ retry_after: CatalogService::CHECK, max_retry: CatalogService::CHECK }, options)
+  end
 end

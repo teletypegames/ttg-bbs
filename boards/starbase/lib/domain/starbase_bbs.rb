@@ -14,7 +14,9 @@ class StarbaseBBS
   service(:catalog) { CatalogService.new(snapshot, wikidata: WikidataRepository.new, ttl: catalog_ttl) }
   service(:library) { LibraryService.new(MemoryAlphaRepository.new) }
 
-  background('catalog', every: CatalogService::CHECK) { catalog.refresh_if_stale }
+  background('catalog', every: CatalogService::CHECK, retry_after: CatalogService::CHECK, max_retry: CatalogService::CHECK) do
+    catalog.refresh_if_stale
+  end
 
   private
 

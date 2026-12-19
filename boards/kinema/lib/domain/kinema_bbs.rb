@@ -22,7 +22,13 @@ class KinemaBBS
   service(:ratings) { RatingService.new }
 
   # Wikidata read again when the catalog is CATALOG_TTL old; never for a TTL of 0.
-  background('catalog', every: CatalogService::CHECK, if: -> { catalog_ttl.positive? }) { catalog.refresh_if_stale }
+  background(
+    'catalog',
+    every:       CatalogService::CHECK,
+    if:          -> { catalog_ttl.positive? },
+    retry_after: CatalogService::CHECK,
+    max_retry:   CatalogService::CHECK
+  ) { catalog.refresh_if_stale }
 
   private
 

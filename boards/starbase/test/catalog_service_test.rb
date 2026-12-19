@@ -33,4 +33,9 @@ class CatalogServiceTest < Minitest::Test
     assert_equal 'The Next Generation', tng.short_title
     assert_equal %w[TNG Film], catalog.series.map(&:abbreviation)
   end
+
+  def test_a_failed_refresh_waits_an_hour_before_the_next_try
+    _name, _every, _condition, options = StarbaseBBS.declared[:jobs].find { |name, *| name == 'catalog' }
+    assert_equal({ retry_after: CatalogService::CHECK, max_retry: CatalogService::CHECK }, options)
+  end
 end
