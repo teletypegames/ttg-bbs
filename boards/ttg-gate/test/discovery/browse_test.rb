@@ -111,6 +111,12 @@ module Discovery
       assert_equal '◐', ListingModel.from(id: 1, state: 'flaky').mark
     end
 
+    def test_a_page_with_only_the_software_has_one_field
+      only = { listing: nil, board: { provenance: '{}' }, state: { software: 'Mystic' }, sources: [], probes: [] }
+      fields = BoardPageModel.new(**only).fields
+      assert_equal([%w[Software Mystic]], fields.map { |field| [field.label, field.value] })
+    end
+
     def test_a_page_has_the_fields_the_strip_and_hides_an_opted_out_banner
       id = @ids['beta.example.org']
       BoardStateModel.save(id, banner: "\x93HELLO".b, encoding: 'petscii', country: 'hu')

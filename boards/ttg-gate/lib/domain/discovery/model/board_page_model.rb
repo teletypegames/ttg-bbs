@@ -41,7 +41,7 @@ module Discovery
     # country.
     def fields
       list = listed_fields
-      list.insert(1, software_field) if software_field
+      list.insert([1, list.size].min, software_field) if software_field
       list << Field.new(label: 'Country', value: state[:country].upcase, source: 'DB-IP') if state[:country]
       list << Field.new(label: 'Encoding', value: encodings, source: 'our call') if encoding || c64_encoding
       list
