@@ -72,7 +72,7 @@ module Herald
       def fetch(_now = Time.now)
         answer = get_json("#{URL}?#{query}")
         answer = [answer] unless answer.is_a?(Array)
-        @places.keys.zip(answer).to_h { |country, at| [country, place(@places[country].first, at)] }
+        @places.keys.zip(answer).to_h { |country, at| [country, place(@places[country].first, at)] }.compact
       end
 
       private
@@ -88,12 +88,15 @@ module Herald
         )
       end
 
+      # The payload of a place, nil when a temperature is not a number.
       def place(name, at)
         now = at.fetch('current')
         daily = at.fetch('daily')
         days = daily['time'].each_index.map do |i|
           [daily['weather_code'][i], daily['temperature_2m_max'][i], daily['temperature_2m_min'][i]]
         end
+        return unless [now['temperature_2m'], *days.flat_map { |day| day.drop(1) }].all?(Numeric)
+
         {
           'place' => name,
           'temp'  => now['temperature_2m'],

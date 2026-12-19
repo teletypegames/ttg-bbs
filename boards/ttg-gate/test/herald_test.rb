@@ -84,6 +84,33 @@ class HeraldTest < Minitest::Test
     assert_empty later.edition(at: NOON + (7 * 3600)).quakes
   end
 
+  # The weather source with an answer at hand.
+  class Weather < Herald::Sources::Weather
+    def initialize(answer)
+      super(places: { 'hu' => ['Budapest', 47.5, 19.04], 'de' => ['Berlin', 52.52, 13.4] })
+      @answer = answer
+    end
+
+    def get_json(_url) = @answer
+  end
+
+  def test_a_place_without_numbers_is_left_out_of_the_weather
+    daily = { 'time' => %w[2026-11-07 2026-11-08], 'weather_code' => [3, 1] }
+    answer = [
+      {
+        'current' => { 'temperature_2m' => nil, 'weather_code' => 2, 'wind_speed_10m' => 5 },
+        'daily'   => daily.merge('temperature_2m_max' => [10.1, 10.4], 'temperature_2m_min' => [3.0, 1.9])
+      },
+      {
+        'current' => { 'temperature_2m' => 4, 'weather_code' => 0, 'wind_speed_10m' => 8 },
+        'daily'   => daily.merge('temperature_2m_max' => [6, 7], 'temperature_2m_min' => [1, nil])
+      }
+    ]
+    assert_empty Weather.new(answer).fetch(NOON)
+    answer.last['daily']['temperature_2m_min'] = [1, 2]
+    assert_equal %w[de], Weather.new(answer).fetch(NOON).keys
+  end
+
   def test_on_this_day_is_fetched_again_on_a_new_day
     source = Herald::Sources::OnThisDay.new
     entry = Herald::Store::Entry.new(payload: { 'stamp' => '11-07', 'events' => [] }, fetched_at: NOON.to_i)
