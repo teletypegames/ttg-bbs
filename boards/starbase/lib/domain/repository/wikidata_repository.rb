@@ -22,6 +22,8 @@ class WikidataRepository
   ALPHA      = '?item wdt:P6262 ?ma . FILTER(STRSTARTS(?ma, "memory-alpha:"))'
   # Fewer episodes than this make no series: a stray item.
   MIN_EPISODES = 3
+  # The Wikidata time precision of a day.
+  DAY = 11
 
   ITEMS = <<~SPARQL.freeze
     SELECT ?item ?itemLabel ?series ?ord ?sn ?n ?ma WHERE {
@@ -89,12 +91,31 @@ class WikidataRepository
     end
   end
 
+  # The earliest publication date known to the day, of the best ranked
+  # statements: a date of year or month precision ("1996-01-01" for 1996) is
+  # no day to show or remember, and a premiere at one venue (a place of
+  # publication that is no country) counts only when there is no other day.
   def dates(all, items)
-    @client.select("SELECT ?item ?date WHERE { #{items} ?item wdt:P577 ?date . }").each do |row|
+    days = Hash.new { |hash, record| hash[record] = [] }
+    @client.select(dates_query(items)).each do |row|
       record = all[Rubbs::Common::Web::Wikidata.qid(row['item'])]
       day    = row.dig('date', 'value').to_s[/\A\d{4}-\d\d-\d\d/]
-      record['d'] = [record['d'], day].compact.min if record && day
+      next unless record && day && row.dig('precision', 'value').to_i >= DAY
+
+      days[record] << [row['venue'] ? 1 : 0, day]
     end
+    days.each { |record, list| record['d'] = list.min.last }
+  end
+
+  def dates_query(items)
+    <<~SPARQL
+      SELECT ?item ?date ?precision ?venue WHERE {
+        #{items}
+        ?item p:P577 ?statement . ?statement a wikibase:BestRank ; psv:P577 ?value .
+        ?value wikibase:timeValue ?date ; wikibase:timePrecision ?precision .
+        OPTIONAL { ?statement pq:P291 ?venue . FILTER NOT EXISTS { ?venue wdt:P31 wd:Q6256 } }
+      }
+    SPARQL
   end
 
   def people(all, items, key, property)

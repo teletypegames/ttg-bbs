@@ -9,9 +9,9 @@ class WikidataRepositoryTest < Minitest::Test
       case query
       when /\?sn \?n \?ma/ then episodes
       when /wd:Q11424/
-        query.include?('P577') ? [row('Q9', date: '1982-06-04T00:00:00Z')] : [film]
+        query.include?('P577') ? film_days : [film]
       when /VALUES/ then [row('S1', label: 'Star Trek: Test', start: '1987-09-28T00:00:00Z', ma: 'memory-alpha:Star_Trek:_Test')]
-      when /P577/ then [row('E1', date: '1988-01-01T00:00:00Z'), row('E1', date: '1987-10-05T00:00:00Z')]
+      when /P577/ then [day('E1', '1988-01-01'), day('E1', '1987-10-05')]
       when /P57 / then [row('E1', vLabel: 'Corey Allen')]
       else []
       end
@@ -30,6 +30,15 @@ class WikidataRepositoryTest < Minitest::Test
         )
       end + [row('E1', label: 'Episode 1', series: 'S1', ma: 'memory-alpha:Episode_1_(episode)'),
              row('X1', label: 'Stray', series: 'S2')]
+    end
+
+    def day(id, date, precision = '11', venue: nil)
+      row(id, date: "#{date}T00:00:00Z", precision: precision, venue: venue)
+    end
+
+    def film_days
+      premiere = day('Q9', '1982-06-03', venue: 'http://www.wikidata.org/entity/Q1122565')
+      [day('Q9', '1982-01-01', '9'), premiere, day('Q9', '1982-06-04')]
     end
 
     def film = row('Q9', label: 'Star Trek II: The Wrath of Khan', ma: 'memory-alpha:Star_Trek_II:_The_Wrath_of_Khan')
@@ -58,6 +67,11 @@ class WikidataRepositoryTest < Minitest::Test
     first = records['episodes'].find { |e| e['t'] == 'Episode 1' }
     assert_equal [1, 1, 1, '1987-10-05', ['Corey Allen'], 'Episode 1 (episode)'],
                  first.values_at('sn', 'n', 'o', 'd', 'dir', 'ma')
+  end
+
+  def test_a_date_known_only_to_the_year_or_a_premiere_is_no_first_airing
+    film = records['episodes'].find { |e| e['se'] == SeriesModel::FILMS }
+    assert_equal '1982-06-04', film['d']
   end
 
   def test_a_film_belongs_to_the_films
