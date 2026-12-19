@@ -68,6 +68,15 @@ class PetsciiProfileTest < Minitest::Test
     assert_includes shown, 'Change password'
   end
 
+  def test_a_long_password_logs_in_on_a_c64
+    password = ' long-password-of-24-ch '
+    capture_io { @accounts.register('Longpass', password) }
+    g = gate([*'Longpass'.chars, :enter, *password.chars, :enter])
+    g.press('y')
+    g.press(:enter)
+    assert_equal 'Longpass', @line.identity.name
+  end
+
   def test_a_sysop_finds_the_console_and_logs_out
     sysop = Rubbs::Common::Auth::Identity.new(id: 1, name: 'Tasi', roles: %w[member sysop], source: :login)
     g = gate([], identity: sysop)

@@ -17,6 +17,8 @@ module UI
         HINT = [['CRSR', true], [' Move  ', false], ['RETURN', true], [' Take  ', false], ['O', true], [' Own', false]].freeze
         # The columns a name or a password may take on the hint row.
         INPUT_MAX = 20
+        # The characters a password may take, as rubbs' own C64 login reads it.
+        PASSWORD_MAX = 200
 
         # The account's view of the caller on +session+.
         def initialize(session)
@@ -98,7 +100,8 @@ module UI
         end
 
         def ask(label, mask:, hint:)
-          text = read_line("#{label.to_s.capitalize}:", max: INPUT_MAX, mask: mask, hint: hint)&.strip
+          text = read_line("#{label.to_s.capitalize}:", max: mask ? PASSWORD_MAX : INPUT_MAX, mask: mask, hint: hint)
+          text = text&.strip unless mask
           text.nil? || text.empty? ? nil : text
         end
       end
