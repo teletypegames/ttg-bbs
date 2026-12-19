@@ -8,8 +8,8 @@ class WarpJunctionTest < Minitest::Test
 
   def setup
     @dir   = Dir.mktmpdir
-    db     = Rubbs::Common::Storage::Database.open(File.join(@dir, 'wj.sqlite3'), TTG::WarpJunction::MIGRATIONS)
-    @store = TTG::WarpJunction::Store.new(db)
+    @db    = Rubbs::Common::Storage::Database.open(File.join(@dir, 'wj.sqlite3'), TTG::WarpJunction::MIGRATIONS)
+    @store = TTG::WarpJunction::Store.new(@db)
   end
 
   def teardown = FileUtils.remove_entry(@dir)
@@ -47,6 +47,29 @@ class WarpJunctionTest < Minitest::Test
     rows = @store.top('endless')[:rows]
     assert_equal([%w[XYZ 300], %w[ABC 100]], rows.map { |r| [r[:name], r[:score].to_s] })
     assert_equal 1, @store.top('endless', 3)[:rows].first[:rank]
+  end
+
+  def test_every_player_has_a_place_however_many_games_were_played
+    keen = token
+    2100.times { |number| @db[:wj_scores].insert(row(keen, 500 + number)) }
+    late = token
+    @db[:wj_scores].insert(row(late, 100))
+    assert_equal({ rank: 2 }, score(late, 200, initials: 'LAT'))
+    assert_equal([2599, 200], @store.top('endless')[:rows].map { |r| r[:score] })
+  end
+
+  def row(tok, points)
+    {
+      created_at: '2026-01-01T00:00:00Z',
+      mode:       'endless',
+      map:        3,
+      initials:   'KEE',
+      score:      points,
+      delivered:  1,
+      frame:      1,
+      token_hash: Digest::SHA256.hexdigest(tok),
+      caller_key: 'x'
+    }
   end
 
   def test_bad_scores_are_refused

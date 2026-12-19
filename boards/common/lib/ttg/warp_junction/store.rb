@@ -76,7 +76,7 @@ module TTG
       # <tt>{ rows: }</tt> of +rank+, +name+, +account+ (whether the name is
       # an account's), +score+ and +delivered+.
       def top(mode, map = nil, limit = 10)
-        rows = best(mode.to_s, map).first(limit.to_i.clamp(1, MAX_ROWS))
+        rows = best(mode.to_s, map).limit(limit.to_i.clamp(1, MAX_ROWS)).all
         { rows: rows.each_with_index.map { |r, i| present(r, i + 1) } }
       end
 
@@ -108,14 +108,14 @@ module TTG
       def best(mode, map)
         scope = @db[:wj_scores].where(mode: mode)
         scope = scope.where(map: map.to_i) unless map.nil? || map.to_s.empty?
-        seen  = {}
-        scope.reverse(:score).order_append(:id).limit(2000).all.select { |r|
-          seen[r[:token_hash]] ? false : (seen[r[:token_hash]] = true)
-        }
+        place = Sequel.function(:row_number).over(partition: :token_hash, order: [Sequel.desc(:score), :id])
+        scope.select_append(place.as(:place)).from_self.where(place: 1).reverse(:score).order_append(:id)
       end
 
       def rank(mode, map, token_hash)
-        (best(mode, mode == 'daily' ? map : nil).index { |r| r[:token_hash] == token_hash } || 0) + 1
+        list = best(mode, mode == 'daily' ? map : nil)
+        mine = list.where(token_hash: token_hash).first or return nil
+        list.where { (score > mine[:score]) | ((score =~ mine[:score]) & (id < mine[:id])) }.count + 1
       end
 
       def present(row, rank)
