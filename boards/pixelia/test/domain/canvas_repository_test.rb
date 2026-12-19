@@ -60,6 +60,16 @@ class CanvasRepositoryTest < Minitest::Test
     assert_equal 1, Dir.children(path('archive')).size
   end
 
+  def test_a_clear_that_cannot_archive_keeps_the_flag_and_says_so
+    r = repo
+    r.put(0, 'A', 2, 0)
+    File.write(path('archive'), '')
+    File.write(path('canvas.clear'), '')
+    capture_io { r.tick }
+    assert_equal CanvasRepository::CLEAR_FAILED, File.read(path('canvas.clear'))
+    assert_equal ['A', 2, 0], r.snapshot.at(0, 0)
+  end
+
   def test_a_broken_canvas_starts_blank
     File.write(File.join(@dir, 'canvas.json'), '{"broken')
     _, err = capture_io { assert repo.snapshot.empty? }

@@ -6,7 +6,8 @@
 #   docker exec pixelia-bbs bin/canvas clear   (archives it into data/archive/, then blanks it)
 # The running board holds the canvas in memory, so a clear is a request: the
 # script leaves a flag file the board answers within a few seconds. When no
-# board answers, the script clears the file itself.
+# board answers, the script clears the file itself; when the board answers
+# that it could not archive the canvas, the script says so.
 require 'fileutils'
 require 'bundler/setup'
 require_relative '../lib/domain'
@@ -16,6 +17,13 @@ WAIT = 8
 bbs = PixeliaBBS.new
 repository = bbs.canvas_repository
 flag = File.join(File.dirname(repository.path), 'canvas.clear')
+
+# What the flag says now: nil when it is gone (the board cleared the canvas).
+def flag_answer(flag)
+  File.read(flag)
+rescue Errno::ENOENT
+  nil
+end
 
 case ARGV.first
 when 'show'
@@ -28,7 +36,11 @@ when 'clear'
 
     sleep 0.25
   end
-  if File.exist?(flag)
+  answer = flag_answer(flag)
+  if answer == CanvasRepository::CLEAR_FAILED
+    FileUtils.rm_f(flag)
+    abort 'the board could not archive the canvas, so it stays'
+  elsif answer
     FileUtils.rm_f(flag)
     archived = repository.clear
     abort 'the canvas could not be archived, so it stays' unless archived

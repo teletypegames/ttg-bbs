@@ -12,7 +12,12 @@ require 'time'
 #
 # The admin script asks for a clear by creating +clear_flag+: the thread
 # archives the canvas into +archive_dir+, blanks it and removes the flag.
+# When the archive cannot be written the flag stays and says +failed+, and
+# the thread tries again the next round.
 class CanvasRepository
+  # What +clear_flag+ holds when the board could not clear the canvas.
+  CLEAR_FAILED = 'failed'
+
   attr_reader :path
 
   def initialize(path, archive_dir:, clear_flag:, flush_seconds: 2)
@@ -87,14 +92,21 @@ class CanvasRepository
 
   # One round of the writer: the clear the admin asked for, then the file.
   def tick
-    if File.exist?(@clear_flag)
-      clear
-      FileUtils.rm_f(@clear_flag)
-    end
+    answer_clear if File.exist?(@clear_flag)
     flush
   end
 
   private
+
+  def answer_clear
+    if clear
+      FileUtils.rm_f(@clear_flag)
+    else
+      File.write(@clear_flag, CLEAR_FAILED)
+    end
+  rescue SystemCallError => e
+    Rubbs.log('canvas', "#{@clear_flag}: #{e.class}: #{e.message}")
+  end
 
   def changed!
     @version += 1
