@@ -167,12 +167,19 @@ class WikidataRepository
     record['se'] == SeriesModel::FILMS ? record['ma'] : series.any? { |s| s['id'] == record['se'] }
   end
 
-  # The article title of a Fandom article id "memory-alpha:The_Cage_(episode)".
+  # The article title of a Fandom article id "memory-alpha:The_Cage_(episode)";
+  # an id that is no valid percent-encoding is taken as it is.
   def alpha_title(binding)
     value = binding&.dig('value').to_s
     return nil unless value.start_with?('memory-alpha:')
 
-    Rubbs::Common::Text.line(URI.decode_www_form_component(value.delete_prefix('memory-alpha:')).tr('_', ' '))
+    Rubbs::Common::Text.line(decode(value.delete_prefix('memory-alpha:')).tr('_', ' '))
+  end
+
+  def decode(text)
+    URI.decode_uri_component(text)
+  rescue ArgumentError
+    text
   end
 
   # Of two Memory Alpha titles, the one of the episode or film itself, else

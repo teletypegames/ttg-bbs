@@ -78,4 +78,12 @@ class WikidataRepositoryTest < Minitest::Test
     film = records['episodes'].find { |e| e['se'] == SeriesModel::FILMS }
     assert_equal ['Star Trek II: The Wrath of Khan', '1982-06-04'], film.values_at('t', 'd')
   end
+
+  def test_a_memory_alpha_id_that_is_no_percent_encoding_is_taken_as_it_is
+    repository = WikidataRepository.new(client: Client.new)
+    titles = ['memory-alpha:100%_Pure', 'memory-alpha:A+B', 'memory-alpha:Q%27s_Day'].map do |value|
+      repository.send(:alpha_title, { 'value' => value })
+    end
+    assert_equal ['100% Pure', 'A+B', "Q's Day"], titles
+  end
 end
