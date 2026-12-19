@@ -134,10 +134,10 @@ module TTG
         id = @db[:fedi_inbox].insert(row.merge(
                                        created_at:  now,
                                        kind:        kind.to_s,
-                                       author:      author.to_s[0, 200],
-                                       author_name: author_name.to_s[0, 100],
-                                       url:         url.to_s[0, 500],
-                                       text:        text.to_s[0, 5000],
+                                       author:      Rubbs::Common::Text.line(author)[0, 200],
+                                       author_name: Rubbs::Common::Text.line(author_name)[0, 100],
+                                       url:         Rubbs::Common::Text.line(url)[0, 500],
+                                       text:        Rubbs::Common::Text.clean(text).strip[0, 5000],
                                        visibility:  visibility.to_s
                                      ))
         forget_old(account_id.to_i)
@@ -214,7 +214,9 @@ module TTG
       end
 
       def present_post(row)
-        row.slice(:id, :created_at, :kind, :author, :author_name, :url, :text, :visibility).merge(read: !row[:read_at].nil?)
+        clean = row.slice(:author, :author_name, :url).transform_values { |value| Rubbs::Common::Text.line(value) }
+        row.slice(:id, :created_at, :kind, :text, :visibility)
+          .merge(clean, text: Rubbs::Common::Text.clean(row[:text]).strip, read: !row[:read_at].nil?)
       end
 
       def forget_old(account_id)

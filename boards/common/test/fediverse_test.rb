@@ -61,6 +61,20 @@ class FediverseTest < Minitest::Test
     assert_empty @store.inbox(@ada)[:posts]
   end
 
+  def test_remote_text_reaches_the_account_without_control_characters
+    @store.enable(@ada)
+    remote = { author_name: "Bob\e[31m\nRed", url: "https://x/1\e[K" }
+    @store.deliver(account_id: 7, object_uri: 'https://x/1', text: "hi\e[2J\e]0;owned\a", author: "bob@x\e[H", **remote)
+    stored = { created_at: 'now', account_id: 7, kind: 'direct', author: "cy@y\e[2J", object_uri: 'https://y/2' }
+    @db[:fedi_inbox].insert(stored.merge(text: "old\e[2J\u202Erow"))
+    posts = @store.inbox(@ada)[:posts]
+    posts.each do |post|
+      post.values_at(:text, :author, :author_name, :url).each { |value| refute_match(/[\x00-\x09\x0B-\x1F\x7F\u202E]/, value) }
+    end
+    assert_equal(['old[2Jrow', 'hi[2J]0;owned'], posts.map { |post| post[:text] })
+    assert_equal 'Bob[31m Red', @db[:fedi_inbox].where(object_uri: 'https://x/1').get(:author_name)
+  end
+
   def test_the_host_keeps_follows_and_counts
     @store.enable(@ada)
     @store.follows(account_id: 7, follows: [{ 'handle' => 'bob@x', 'state' => 'accepted' }], followers: 3)
