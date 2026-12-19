@@ -32,13 +32,17 @@ class TextRepository
   end
 
   # Keeps +bytes+ as the text of RFC +number+; false when the disk refuses.
+  # Each writer has a temporary file of its own, so two storing the same
+  # text at once never write into one file.
   def store(number, bytes)
     FileUtils.mkdir_p(@dir)
-    File.binwrite("#{path(number)}.tmp", bytes)
-    File.rename("#{path(number)}.tmp", path(number))
+    temporary = "#{path(number)}.#{Process.pid}-#{Thread.current.object_id}.tmp"
+    File.binwrite(temporary, bytes)
+    File.rename(temporary, path(number))
     true
   rescue SystemCallError => e
     Rubbs.log('texts', "#{path(number)}: #{e.class}: #{e.message}")
+    FileUtils.rm_f(temporary) if temporary
     false
   end
 

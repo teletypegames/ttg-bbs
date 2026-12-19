@@ -51,6 +51,18 @@ class ReadingServiceTest < Minitest::Test
     assert_equal 0, @editor.fetches
   end
 
+  def test_writers_storing_the_same_text_at_once_have_a_temporary_file_each
+    written = Queue.new
+    binwrite = File.method(:binwrite)
+    File.stub(:binwrite, ->(file, bytes) { binwrite.call(file, bytes).tap { written << file } }) do
+      Array.new(4) { Thread.new { @texts.store(116, "IEN 116\n") } }.each { |thread| assert thread.value }
+    end
+    files = Array.new(written.size) { written.pop }
+    assert_equal 4, files.uniq.size
+    assert_equal ['rfc116.txt'], Dir.children(path('rfc'))
+    assert_equal "IEN 116\n", @texts.read(116)
+  end
+
   def test_no_plain_text
     assert_equal :no_text, @reading.open(RfcModel.stub(99_998))
     assert_equal :no_text, @reading.open(RfcModel.stub(99_998))
