@@ -14,10 +14,11 @@ class ReplayService
   # The most flips a replay may carry (3 bytes each).
   MAX_FLIPS = 2000
 
-  # A service running the tool at +bin+.
-  def initialize(bin)
-    @bin   = bin
-    @cache = {}
+  # A service running the tool at +bin+, stopped after +timeout+ seconds.
+  def initialize(bin, timeout: TIMEOUT)
+    @bin     = bin
+    @timeout = timeout
+    @cache   = {}
   end
 
   # The 28 bytes of map +number+ of +mode+ as 56 hex digits, or +nil+ when
@@ -46,9 +47,25 @@ class ReplayService
 
   private
 
+  # The tool's output, or nil when it failed or was still running after
+  # +timeout+ seconds (then it is killed).
   def run(*, stdin: '')
-    out, status = Open3.capture2(@bin, *, stdin_data: stdin)
-    status.success? ? out : nil
+    Open3.popen2(@bin, *) do |input, output, waiter|
+      reader = Thread.new { output.read }
+      input.write(stdin)
+      input.close
+      return stop(waiter, reader) unless waiter.join(@timeout)
+
+      waiter.value.success? ? reader.value : nil
+    end
+  rescue SystemCallError
+    nil
+  end
+
+  def stop(waiter, reader)
+    Process.kill('KILL', waiter.pid)
+    reader.kill
+    nil
   rescue SystemCallError
     nil
   end
