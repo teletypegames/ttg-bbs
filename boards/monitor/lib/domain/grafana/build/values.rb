@@ -86,9 +86,9 @@ module Grafana
       # fraction of the range: the field's min and max when set, the unit's
       # (percent) or the values' own.
       def ranged(list, style)
-        numbers = list.map(&:number).grep(Numeric)
+        numbers = list.map(&:number).grep(Numeric).select { |n| n.to_f.finite? }
         list.map do |raw|
-          number = raw.number.is_a?(Numeric) ? raw.number : nil
+          number = raw.number.is_a?(Numeric) && raw.number.to_f.finite? ? raw.number : nil
           low, high = numbers.empty? ? [0.0, 0.0] : bounds(raw.look, numbers, style)
           Visual::Value.new(
             name:     raw.name,
@@ -111,8 +111,9 @@ module Grafana
 
       # A pie's values: each one's share of the whole as its fraction.
       def pie(list)
-        total = list.map(&:number).grep(Numeric).sum
-        list.map { |v| v.with(fraction: total.positive? && v.number.is_a?(Numeric) ? v.number / total : nil) }
+        numbers = list.map(&:number).grep(Numeric).select { |n| n.to_f.finite? }
+        total = numbers.sum
+        list.map { |v| v.with(fraction: total.positive? && numbers.include?(v.number) ? v.number / total : nil) }
       end
 
       # Whether the names are shown (Grafana's text mode).

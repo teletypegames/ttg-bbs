@@ -187,4 +187,37 @@ class BuildTest < Minitest::Test
       end
     end
   end
+
+  def special(*values)
+    Grafana::Frame.of({
+      'schema' => { 'fields' => [{ 'name' => 'Time', 'type' => 'time' }, { 'name' => 'Value', 'type' => 'number' }] },
+      'data'   => {
+        'values'   => [(1..values.size).map { |i| i * 1000 }, values.map { |v| v.is_a?(Symbol) ? nil : v }],
+        'entities' => [nil, values.each_with_index.group_by(&:first).filter_map do |v, at|
+          [v.to_s, at.map(&:last)] if v.is_a?(Symbol)
+        end.to_h]
+      }
+    })
+  end
+
+  def test_nan_and_infinity_are_no_points_and_every_panel_draws
+    [special(1.0, :NaN, 3.0), special(:NaN), special(1.0, :Inf, :NegInf, 2.0), special(:Inf)].each do |frame|
+      chart = visual('timeseries', [frame])
+      assert(chart.series.flat_map(&:points).all? { |_, v| v.finite? })
+      [chart, visual('stat', [frame], 'reduceOptions' => { 'calcs' => ['last'] }), visual('gauge', [frame]),
+       visual('bargauge', [frame])].each do |v|
+        %i[modern petscii].each do |face|
+          assert_operator UI::Render.new(v, width: 40, height: 8, face: face, from: 0, to: 4000).lines.size, :<=, 8
+          UI::Summary.line(v, 40, face)
+        end
+      end
+    end
+  end
+
+  def test_a_sparkline_and_a_mapping_skip_what_is_not_finite
+    assert_equal 2, UI::Charts.spark([1.0, Float::INFINITY, -Float::INFINITY, Float::NAN, 2.0], 10, :modern).length
+    mapping = { 'type' => 'value', 'options' => { '1' => { 'text' => 'UP' } } }
+    assert_nil Grafana::Mappings.result(mapping, Float::NAN)
+    assert_nil Grafana::Mappings.result(mapping, Float::INFINITY)
+  end
 end

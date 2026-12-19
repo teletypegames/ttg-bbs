@@ -28,6 +28,16 @@ class UITest < Minitest::Test
     end
   end
 
+  # A service whose panel is a chart Render cannot draw.
+  class BrokenService < FakeService
+    def visual(*, **)
+      look = Grafana::FieldDisplay.new({}, Grafana::Field.new(name: 'cpu', type: :number, values: []))
+      points = [[1000, Float::INFINITY]]
+      series = Grafana::Visual::Series.new(name: 'cpu', color: [0, 200, 0], points: points, look: look, stats: [])
+      Grafana::Visual::Chart.new(series: [series], look: look, min: nil, max: nil, stacked: false, notes: [])
+    end
+  end
+
   # A flow runner stand-in: the session and what it was told.
   Runner = Struct.new(:session, :said) do
     def line(text, **) = said << text
@@ -44,6 +54,17 @@ class UITest < Minitest::Test
     pages.redraw
     assert_includes session.output, 'CPU used'
     assert_includes session.output, '50%'
+  end
+
+  def test_a_panel_that_cannot_be_drawn_says_so
+    session = Rubbs::Test::Session.new(cols: 100, rows: 30)
+    pages = Rubbs::Common::Screens::Pages.new(session, charset: :lower)
+    pages.start(UI::Home.new(BrokenService.new))
+    pages.press(:down)
+    pages.press(:enter)
+    sleep 0.2 until pages.page.loader.done?
+    pages.redraw
+    assert_includes session.output, 'could not be drawn'
   end
 
   def test_the_c64_face

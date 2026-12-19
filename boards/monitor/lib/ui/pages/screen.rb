@@ -81,10 +81,14 @@ module UI
       cursor(row + 1, MARGIN + col + 1)
     end
 
-    # The panel's +visual+ in a box: Render's lines.
+    # The panel's +visual+ in a box: Render's lines, or the words that it
+    # could not be drawn.
     def render(visual, rows, range, **)
       from, to = range.millis
       Render.new(visual, width: width, height: rows, face: face, from: from, to: to, **).lines
+    rescue StandardError => e
+      Rubbs.log('monitor', e)
+      Paint.wrap("This panel could not be drawn here (#{e.class}).", width, rows).map { |l| Paint.run(l, :bad) }
     end
   end
 end

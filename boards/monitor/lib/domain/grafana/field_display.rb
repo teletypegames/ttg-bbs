@@ -190,7 +190,7 @@ module Grafana
     def value_result(options, value)
       return nil if value.nil? || !options.is_a?(Hash)
 
-      key = value.is_a?(Float) && value == value.round ? value.to_i.to_s : value.to_s
+      key = value.is_a?(Float) && value.finite? && value == value.round ? value.to_i.to_s : value.to_s
       options[key]
     end
 

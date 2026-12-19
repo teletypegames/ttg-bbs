@@ -48,7 +48,7 @@ module Grafana
       def series(panel, display, time, field)
         points = time.values.each_with_index.filter_map do |at, i|
           value = field.values[i]
-          [at, value] if at && value.is_a?(Numeric)
+          [at, value] if at && value.is_a?(Numeric) && value.to_f.finite?
         end
         color = series_color(display, points)
         Visual::Series.new(

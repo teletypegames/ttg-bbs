@@ -51,7 +51,7 @@ module UI
 
     # A sparkline of +values+ in +width+ columns (the newest at the right).
     def spark(values, width, face)
-      values = values.grep(Numeric).reject { |v| v.to_f.nan? }
+      values = values.grep(Numeric).select { |v| v.to_f.finite? }
       return '' if values.empty? || width <= 0
 
       values = squeeze(values, width)
