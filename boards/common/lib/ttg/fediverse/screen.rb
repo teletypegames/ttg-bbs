@@ -125,10 +125,10 @@ module TTG
       end
 
       def home_items(person)
-        reading = @posts.empty? ? [] : [[TEXTS[:read], :read], [TEXTS[:reply], :reply]]
+        reading = @posts.empty? ? [] : [[TEXTS[:read], :read], [TEXTS[:reply], :reply, 'p']]
         reading << [TEXTS[:older], :older] if @posts.size >= page
         reading + [[TEXTS[:write], :write], [TEXTS[:follow], :follow], [TEXTS[:unfollow], :unfollow, 'u'],
-                   [TEXTS[:block], :block], [TEXTS[:following], :following, 'm'], arcade_item(person),
+                   [TEXTS[:block], :block, 'k'], [TEXTS[:following], :following, 'm'], arcade_item(person),
                    [TEXTS[:disable], :disable, 's'], [TEXTS[:back], :back]]
       end
 

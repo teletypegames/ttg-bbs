@@ -52,7 +52,7 @@ module TTG
         @screen.head(say(inbox ? :title : :sent_title), inbox ? say(:intro) : nil)
         @screen.paragraph(say(:empty), :meta) if letters.empty?
         [*letters.each_with_index.map { |entry, i| [label(entry, i), entry['id'], i < 9 ? (i + 1).to_s : false] },
-         [say(:write), :write], [say(inbox ? :sent : :inbox), :toggle], [say(:back), :back]]
+         [say(:write), :write, 'w'], [say(inbox ? :sent : :inbox), :toggle, inbox ? 's' : 'i'], [say(:back), :back, 'b']]
       end
 
       def label(entry, index)

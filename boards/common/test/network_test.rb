@@ -282,6 +282,21 @@ end
 class ScreensTest < Minitest::Test
   include CentralHelper
 
+  def test_no_two_items_of_a_menu_share_a_key
+    session   = Rubbs::Test::Session.new(keys: [])
+    mailbox   = TTG::PrivateMessage::Mailbox.new(session, TTG::PrivateMessage.narrative_of(nil))
+    fediverse = TTG::Fediverse::Screen.new(session)
+    fediverse.instance_variable_set(:@posts, [{}] * 20)
+    menus = [fediverse.send(:home_items, { 'arcade' => false })]
+    %i[inbox outbox].each do |box|
+      mailbox.instance_variable_set(:@box, box)
+      menus << mailbox.send(:list, []) << mailbox.send(:letter_items)
+    end
+    menus.each { |items| assert_equal keys(items).uniq, keys(items), items.map(&:first).inspect }
+  end
+
+  def keys(items) = items.filter_map { |label, _, key| key.nil? ? label[0]&.downcase : key || nil }
+
   def test_feedback_on_a_modern_terminal
     keys = [*'Joe'.chars, :enter, *'Hi'.chars, :enter, *'Hello'.chars, :ctrl_s, 'x']
     session = Rubbs::Test::Session.new(keys: keys)
