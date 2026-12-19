@@ -6,7 +6,8 @@ module UI
   # their bars. Left and right go to the panel before and after, up and
   # down scroll, S shows one series of a chart at a time (and all again), I
   # shows the panel's description, T and SHIFT-T step the time range, R
-  # reloads, Q goes back to the dashboard.
+  # reloads, Q goes back to the dashboard. A new load waits for the one
+  # before it, so a caller has one at work however fast the keys come.
   class PanelPage < Screen
     key(:left, ',') { turn(-1) }
     key(:right, '.') { turn(1) }
@@ -21,7 +22,10 @@ module UI
     key('T') { step_range(-1) }
     key('r', 'R') { load }
     key(:escape, :enter, 'q', 'Q') { back }
-    every(0.5) { redraw if changed? }
+    every(0.5) do
+      start_load
+      redraw if changed?
+    end
     every(5) { load if due? }
 
     # The panel at +index+ of +board+ (a UI::Board).
@@ -77,11 +81,20 @@ module UI
       end
     end
 
-    # Loads the panel as wide as the screen, behind it.
+    # Loads the panel as wide as the screen, behind it, once the load
+    # before it is over.
     def load
-      @at = Time.now
+      @at     = Time.now
+      @wanted = true
+      start_load
+    end
+
+    def start_load
+      return unless @wanted && !@loading&.alive?
+
+      @wanted = false
       wanted = panel
-      Thread.new do
+      @loading = Thread.new do
         found = @board.service.visual(@board.dashboard, wanted, @board.variables, @board.range, points: width * 2)
         @lock.synchronize do
           next unless wanted == panel

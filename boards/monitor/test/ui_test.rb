@@ -38,6 +38,45 @@ class UITest < Minitest::Test
     end
   end
 
+  # A service whose panels load only when let go, counting the loads at
+  # work at once.
+  class HeldService < FakeService
+    attr_reader :most
+
+    def initialize
+      super
+      @lock = Mutex.new
+      @free = ConditionVariable.new
+      @busy = 0
+      @most = 0
+    end
+
+    def dashboard(_uid)
+      panels = Array.new(6) { |i| { 'type' => 'stat', 'title' => "P#{i}" } }
+      Grafana::Dashboard.of({ 'dashboard' => { 'uid' => 'h', 'title' => 'VPS: Host', 'panels' => panels } })
+    end
+
+    def visual(*, **)
+      @lock.synchronize do
+        @busy += 1
+        @most = [@most, @busy].max
+        @free.wait(@lock) until @open
+        @busy -= 1
+      end
+      super
+    end
+
+    def busy = @lock.synchronize { @busy }
+
+    def hold(open)
+      @lock.synchronize do
+        @open = open
+        @most = @busy
+        @free.broadcast
+      end
+    end
+  end
+
   # A flow runner stand-in: the session and what it was told.
   Runner = Struct.new(:session, :said) do
     def line(text, **) = said << text
@@ -65,6 +104,57 @@ class UITest < Minitest::Test
     sleep 0.2 until pages.page.loader.done?
     pages.redraw
     assert_includes session.output, 'could not be drawn'
+  end
+
+  def tick(page) = page.class.timers.each { |timer| page.instance_exec(&timer.action) }
+
+  def wait_until
+    50.times { yield ? break : sleep(0.05) }
+  end
+
+  def open_board(service)
+    session = Rubbs::Test::Session.new(cols: 100, rows: 30)
+    pages = Rubbs::Common::Screens::Pages.new(session, charset: :lower)
+    pages.start(UI::Home.new(service))
+    pages.press(:enter)
+    pages
+  end
+
+  def test_keys_pressed_while_a_dashboard_loads_keep_one_load_at_work
+    service = HeldService.new
+    pages = open_board(service)
+    board = pages.page
+    wait_until { service.busy == UI::Loader::WORKERS }
+    %w[r t T r t r].each do |key|
+      pages.press(key)
+      tick(board)
+    end
+    sleep 0.2
+    assert_equal UI::Loader::WORKERS, service.most
+    service.hold(true)
+    wait_until do
+      tick(board)
+      board.loader.done? && !board.right.include?('loading')
+    end
+    assert_match(/\A12h · /, board.right)
+  end
+
+  def test_keys_pressed_while_a_panel_loads_keep_one_load_at_work
+    service = HeldService.new
+    pages = open_board(service)
+    service.hold(true)
+    wait_until { pages.page.loader.done? }
+    service.hold(false)
+    pages.press(:enter)
+    panel = pages.page
+    wait_until { service.busy == 1 }
+    5.times do
+      pages.press('r')
+      tick(panel)
+    end
+    sleep 0.2
+    assert_equal 1, service.most
+    service.hold(true)
   end
 
   def test_the_c64_face

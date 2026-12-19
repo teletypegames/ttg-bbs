@@ -5,7 +5,9 @@ module UI
   # in one line (UI::Summary), the chosen one drawn in full under the list
   # when the screen is tall enough. The panels load behind the screen
   # (UI::Loader) and come in as they are ready; the dashboard refreshes
-  # itself as often as it says (at least every REFRESH seconds).
+  # itself as often as it says (at least every REFRESH seconds). A new load
+  # waits for the one before it to leave its panels, so a caller has one
+  # Loader at work however fast the keys come.
   #
   # The arrows choose, RETURN opens a panel on the whole screen, T and
   # SHIFT-T step the time range, V sets the variables, R reloads, Q goes
@@ -28,7 +30,10 @@ module UI
     key('v', 'V') { push(VariablesPage.new(self)) if editable.any? }
     key('r', 'R') { load }
     key(:escape, :left, 'q', 'Q') { stop_and_back }
-    every(0.5) { redraw if @loader&.changed? }
+    every(0.5) do
+      start_load
+      redraw if @loader&.changed?
+    end
     every(5) { load if due? }
 
     # The dashboard (a Grafana::Dashboard), the range (a
@@ -36,7 +41,7 @@ module UI
     attr_reader :dashboard, :range, :service, :loader
 
     # The variables in effect: as the loader found them, once it has.
-    def variables = @loader&.variables_ready? ? @loader.variables : @variables
+    def variables = !@wanted && @loader&.variables_ready? ? @loader.variables : @variables
 
     # The page of the dashboard of +entry+ (a Grafana::Entry), asked of
     # +service+ (a MonitorService).
@@ -62,9 +67,8 @@ module UI
 
     # Sets the variables (from the variables page) and loads again.
     def variables=(list)
-      @loader&.stop
-      @loader    = nil
       @variables = list
+      @wanted    = true
       load
     end
 
@@ -87,7 +91,7 @@ module UI
     def right
       return '' unless @loader
 
-      state = @loader.done? ? @loader.started.strftime('%H:%M:%S') : 'loading…'
+      state = @loader.done? && !@wanted ? @loader.started.strftime('%H:%M:%S') : 'loading…'
       "#{@range.label} · #{state}"
     end
 
@@ -184,12 +188,23 @@ module UI
       self.range = @range.step(step) if @range
     end
 
-    # Loads the dashboard anew: the panels in sight first.
+    # Loads the dashboard anew: stops the load at work and begins once it
+    # has left its panels.
     def load
       return unless @dashboard
 
       @variables = variables
+      @wanted    = true
       @loader&.stop
+      start_load
+    end
+
+    # Begins the wanted load, the panels in sight first, when no other is
+    # at work.
+    def start_load
+      return unless @wanted && (@loader.nil? || @loader.done?)
+
+      @wanted = false
       shown = panels.drop(@index) + panels.take(@index)
       @loader = Loader.new(@service, @dashboard, @variables, @range, points: width).start(shown)
     end
