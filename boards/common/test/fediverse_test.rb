@@ -126,4 +126,23 @@ class WallFediverseTest < Minitest::Test
     assert_equal :ok, @store.fediverse_withdraw('https://x/1')
     assert_equal({ ids: [first[:id]] }, @store.hidden([own, first[:id], second[:id]]))
   end
+
+  def test_notes_from_the_fediverse_leave_the_guests_hourly_quota_alone
+    TTG::Wall::Store::GUESTS_HOURLY.times do |number|
+      @store.fediverse(**note("https://x/#{number}", '2099-01-01T00:00:00Z'))
+    end
+    guest = Rubbs::Common::Central::Actor.guest('Joe', caller_key: 'line-1')
+    assert_kind_of Integer, @store.post(guest, board: 'teletype-bbs', text: 'hello')[:id]
+  end
+
+  def test_a_note_from_the_fediverse_is_never_dated_in_the_future
+    @store.fediverse(**note('https://x/1', '2099-01-01T00:00:00Z'))
+    @store.fediverse(**note('https://x/2', 'yesterday-ish'))
+    @store.fediverse(**note('https://x/3', '2026-01-02T03:04:05+02:00'))
+    dates = @store.recent(board: 'teletype-bbs')[:notes].map { |note| note[:created_at] }
+    assert(dates.first(2).all? { |date| date <= Time.now.utc.iso8601 })
+    assert_equal '2026-01-02T01:04:05Z', dates.last
+  end
+
+  def note(origin, created_at) = { board: 'teletype-bbs', name: '@bob@x', text: 'hi', origin: origin, created_at: created_at }
 end

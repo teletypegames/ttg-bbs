@@ -130,7 +130,8 @@ module TTG
       # A note from the fediverse on the wall of +board+: +name+ the author's
       # <tt>@user@server</tt>, +origin+ the post's address (the same post twice
       # is one note), +reply_to+ the address of the post it answers (a note of
-      # this wall from the fediverse, or the host's copy of a note: +wall:<id>+).
+      # this wall from the fediverse, or the host's copy of a note: +wall:<id>+),
+      # +created_at+ when it was written (now, when later or unreadable).
       # +{ id: }+, or +:empty+.
       def fediverse(board:, name:, text:, origin:, reply_to: nil, created_at: nil)
         text = Rubbs::Common::Text.clean(text.to_s).strip[0, MAX]
@@ -139,7 +140,7 @@ module TTG
         found = @db[:wall].where(origin: origin.to_s).get(:id) and return { id: found }
 
         @db[:wall].insert(
-          created_at: created_at.to_s.empty? ? now : created_at.to_s,
+          created_at: published(created_at),
           board:      board.to_s,
           name:       Rubbs::Common::Text.line(name)[0, 60],
           guest:      0,
@@ -243,7 +244,14 @@ module TTG
         end
       end
 
-      def guests_this_hour = @db[:wall].where(account_id: nil).where(Sequel[:created_at] > ago(3600)).count
+      def guests_this_hour = @db[:wall].where(guest: 1).where(Sequel[:created_at] > ago(3600)).count
+
+      def published(time)
+        time = Time.iso8601(time.to_s).utc
+        time > Time.now.utc ? now : time.iso8601
+      rescue ArgumentError
+        now
+      end
 
       def barred?(key) = @db[:wall_bars].where(caller_key: key.to_s).where(Sequel[:until_at] > now).any?
 
