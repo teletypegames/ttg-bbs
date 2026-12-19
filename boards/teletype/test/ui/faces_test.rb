@@ -130,6 +130,15 @@ class FacesTest < Minitest::Test
     assert_equal 'Door: SERMO', @bbs.online.node('s1').activity
   end
 
+  def test_the_door_lobby_counts_a_c64_caller_inside
+    app = UI::Modern::APP.build(session: Rubbs::Test::Session.new(identity: @kali), session_id: 's1', context: @context)
+    c64, plus4 = @bbs.doors.values_at(1, 2)
+    @bbs.online.activity('s1', 'Door: Commodore 64 (C64)')
+    assert_equal [1, 0], [app.inside(c64), app.inside(plus4)]
+    @bbs.online.activity('s1', 'Door: Commodore 64')
+    assert_equal 1, app.inside(c64)
+  end
+
   def test_the_sysop_items_are_for_the_sysop_role_only
     member = UI::Modern::APP.build(
       session:    Rubbs::Test::Session.new(identity: account('Kali')),

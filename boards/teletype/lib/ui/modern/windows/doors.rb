@@ -22,7 +22,10 @@ module UI
         end
 
         helpers do
-          def inside(door) = online.nodes.count { |n| n.activity.to_s == "Door: #{door.title}" }
+          def inside(door)
+            activity = /\ADoor: #{Regexp.escape(door.title)}( |\z)/
+            online.nodes.count { |node| node.activity.to_s.match?(activity) }
+          end
         end
       end
     end
