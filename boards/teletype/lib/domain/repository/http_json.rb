@@ -33,16 +33,22 @@ module HttpJson
   # A Rubbs::Common::Storage::Cache of remote answers that also remembers a failure for
   # FAILURE_TTL seconds: meanwhile the last good answer stands (or the
   # failure is raised again), so a dead API is not asked on every redraw.
+  # At most +max_entries+ failures are kept, the oldest dropped first; a
+  # success forgets the failure of its key.
   class Cache
     FAILURE_TTL = 60
 
     def initialize(ttl:, max_entries: 16)
-      @values   = Rubbs::Common::Storage::Cache.new(ttl: ttl, max_entries: max_entries)
-      @failures = {}
-      @mu       = Mutex.new
+      @values      = Rubbs::Common::Storage::Cache.new(ttl: ttl, max_entries: max_entries)
+      @max_entries = max_entries
+      @failures    = {}
+      @mu          = Mutex.new
     end
 
     def fetch(key, &) = @values.fetch(key) { attempt(key, &) }
+
+    # How many failures are remembered now.
+    def failures = @mu.synchronize { @failures.size }
 
     private
 
@@ -50,10 +56,20 @@ module HttpJson
       failed = recent_failure(key)
       raise failed if failed
 
-      yield
+      yield.tap { @mu.synchronize { @failures.delete(key) } }
     rescue StandardError => e
-      @mu.synchronize { @failures[key] = [monotonic, e] } unless e.equal?(failed)
+      remember(key, e) unless e.equal?(failed)
       raise
+    end
+
+    def remember(key, error)
+      @mu.synchronize do
+        now = monotonic
+        @failures.reject! { |_key, (at, _error)| now - at >= FAILURE_TTL }
+        @failures.delete(key)
+        @failures.shift while @failures.size >= @max_entries
+        @failures[key] = [now, error]
+      end
     end
 
     def recent_failure(key)
