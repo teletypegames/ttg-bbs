@@ -95,7 +95,30 @@ class FediverseTest < Minitest::Test
     @store.arcade(@ada, on: true)
     answer = TTG::Fediverse::Events.new(@db, { badges: badges }).since(first[:after])
     assert_equal(['Ada won the snowman badge on ttg-gate'], answer[:events].map { |e| "#{e[:name]} #{e[:text]}" })
-    assert_equal 101, answer[:after]['badges']
+    assert_equal [101, 2], answer[:after]['badges']
+  end
+
+  def test_a_backlog_of_events_comes_in_turns_and_none_is_lost
+    badges = open_db('badges', Rubbs::Common::Badges::Service.database.last)
+    hunt   = open_db('hunt', Rubbs::Common::Hunt::Service.database.last)
+    @store.arcade(@ada, on: true)
+    after = TTG::Fediverse::Events.new(@db, { badges: badges, hunt: hunt }).since(nil)[:after]
+    40.times do |number|
+      badges[:badge_awards].insert(account_id: 7, badge: "b#{number}", name: 'Ada', awarded_at: 100 + (number / 3))
+    end
+    20.times { |number| hunt[:hunt_finishes].insert(hunt_row(number, 105 + number)) }
+    told = []
+    3.times do
+      answer = TTG::Fediverse::Events.new(@db, { badges: badges, hunt: hunt }).since(after)
+      told.concat(answer[:events].map { |event| event[:key] })
+      after = answer[:after].transform_keys(&:to_s)
+    end
+    assert_equal 60, told.size
+    assert_equal 60, told.uniq.size
+  end
+
+  def hunt_row(number, at)
+    { account_id: 7, name: 'Ada', hunt: "h#{number}", started_at: 1, finished_at: at, hints: 0, season: 1, ranked: 1 }
   end
 end
 

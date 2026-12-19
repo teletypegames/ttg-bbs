@@ -18,50 +18,74 @@ module TTG
       end
 
       # The events after +after+ (a Hash of +badges+, +hunt+ and +records+
-      # cursors), oldest first: +{ events:, after: }+, +after+ the cursors
-      # for the next call. A first call (no cursors) answers none and the
-      # cursors of now.
+      # cursors), oldest first, at most LIMIT: +{ events:, after: }+, +after+
+      # the cursors for the next call, past the events told and no further.
+      # A first call (no cursors) answers none and the cursors of now.
       def since(after = {})
         after  = (after || {}).transform_keys(&:to_s)
         cursor = { 'badges' => after['badges'], 'hunt' => after['hunt'], 'records' => after['records'] }
         return { events: [], after: latest } if cursor.values.all?(&:nil?)
 
-        events = badges(cursor) + hunts(cursor) + records(cursor)
-        { events: events.sort_by { |event| event[:at] }.first(LIMIT), after: cursor }
+        streams = { 'badges' => badges(cursor), 'hunt' => hunts(cursor), 'records' => records(cursor) }
+        { events: take(streams, cursor), after: cursor }
       end
 
       private
+
+      def take(streams, cursor)
+        events = []
+        in_order(streams).each do |item|
+          break if events.size >= LIMIT
+
+          cursor[item[:stream]] = item[:position]
+          events << item[:event] if item[:event]
+        end
+        events
+      end
+
+      def in_order(streams)
+        bound = streams.values.select { |items| items.size >= LIMIT }.map { |items| items.last[:at] }.min
+        items = streams.flat_map { |key, list| list.map { |item| item.merge(stream: key) } }
+        items = items.sort_by.with_index { |item, index| [item[:at], index] }
+        bound ? items.take_while { |item| item[:at] <= bound } : items
+      end
 
       def yes = @yes ||= @people[:fedi_people].where(events: 1).to_hash(:account_id, :name)
 
       def badges(cursor)
         fresh(cursor, 'badges', :badges, :badge_awards, :awarded_at).map do |row|
+          next item(row, row[:awarded_at]) unless yes.key?(row[:account_id])
+
           badge = [row[:badge], row[:tier]].reject { |part| part.to_s.empty? }.join(' ').tr('_', ' ')
-          event(
-            "badge:#{row[:account_id]}:#{row[:badge]}:#{row[:tier]}",
-            row[:awarded_at],
-            row[:account_id],
-            "won the #{badge} badge on #{row[:board]}"
-          )
+          item(row, row[:awarded_at], event(
+                                        "badge:#{row[:account_id]}:#{row[:badge]}:#{row[:tier]}",
+                                        row[:awarded_at],
+                                        row[:account_id],
+                                        "won the #{badge} badge on #{row[:board]}"
+                                      ))
         end
       end
 
       def hunts(cursor)
         fresh(cursor, 'hunt', :hunt, :hunt_finishes, :finished_at).map do |row|
+          next item(row, row[:finished_at]) unless yes.key?(row[:account_id])
+
           count = row[:hints].to_i
           hints = count.zero? ? 'without a hint' : "with #{count} hint#{'s' unless count == 1}"
-          event(
-            "hunt:#{row[:account_id]}:#{row[:hunt]}",
-            row[:finished_at],
-            row[:account_id],
-            "finished The Hunt (#{row[:hunt]}) #{hints}"
-          )
+          item(row, row[:finished_at], event(
+                                         "hunt:#{row[:account_id]}:#{row[:hunt]}",
+                                         row[:finished_at],
+                                         row[:account_id],
+                                         "finished The Hunt (#{row[:hunt]}) #{hints}"
+                                       ))
         end
       end
 
       def records(cursor)
         db = @databases[:warp_junction] or return []
-        fresh(cursor, 'records', :warp_junction, :wj_scores, :id, all: true).filter_map { |row| record(db, row) }
+        fresh(cursor, 'records', :warp_junction, :wj_scores, :id).map do |row|
+          item(row, Time.parse(row[:created_at]).to_i, record(db, row))
+        end
       end
 
       def record(db, row)
@@ -83,21 +107,31 @@ module TTG
         ).where(Sequel[:id] < row[:id]).where(Sequel[:score] >= row[:score]).none?
       end
 
-      def fresh(cursor, key, database, table, column, all: false)
+      def item(row, at, event = nil) = { at: at, position: [row[:column], row[:position]], event: event }
+
+      def fresh(cursor, key, database, table, column)
         db = @databases[database] or return []
-        rows = db[table].where(Sequel[column] > cursor[key].to_i).order(column).limit(LIMIT).all
-        cursor[key] = rows.last[column] unless rows.empty?
-        all ? rows : rows.select { |row| yes.key?(row[:account_id]) }
+        value, position = cursor[key].is_a?(Array) ? cursor[key].map(&:to_i) : [cursor[key].to_i, nil]
+        later = Sequel[column] > value
+        later = Sequel.|(later, Sequel.&({ column => value }, Sequel[:rowid] > position)) if position
+        rows = db[table].select_all(table).select_append(Sequel[column].as(:column), Sequel[:rowid].as(:position))
+        rows.where(later).order(column, :rowid).limit(LIMIT).all
       end
 
       def event(key, at, account, text) = { key: key, at: at, kind: key[/\A[a-z]+/], name: yes[account], text: text }
 
       def latest
         {
-          badges:  @databases[:badges]&.[](:badge_awards)&.max(:awarded_at).to_i,
-          hunt:    @databases[:hunt]&.[](:hunt_finishes)&.max(:finished_at).to_i,
-          records: @databases[:warp_junction]&.[](:wj_scores)&.max(:id).to_i
+          badges:  last(:badges, :badge_awards, :awarded_at),
+          hunt:    last(:hunt, :hunt_finishes, :finished_at),
+          records: last(:warp_junction, :wj_scores, :id)
         }
+      end
+
+      def last(database, table, column)
+        db  = @databases[database] or return [0, 0]
+        row = db[table].select(Sequel[column].as(:column), Sequel[:rowid].as(:position)).reverse(column, :rowid).first
+        row ? [row[:column], row[:position]] : [0, 0]
       end
     end
   end
