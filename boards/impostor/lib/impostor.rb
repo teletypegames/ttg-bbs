@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'rubbs'
+require 'ttg/common'
 require_relative 'impostor/code_generator'
 
 # The debrief terminal of Definitely not an Impostor as a rubbs flow, with

@@ -127,7 +127,8 @@ door :impostor, Impostor::Modern.flow(sessions: sessions), label: '&Impostor'
 ```
 
 The door's signatures (`sig/impostor.rbs`, `sig/impostor/`) ship with the gem, so a board that runs Steep checks its
-calls into the door. The door's debrief menu opens ttg-common's feedback and wall, so the board must load ttg-common too.
+calls into the door. The gem depends on ttg-common and loads it: the debrief menu opens ttg-common's feedback and wall (on the network's
+Central), so the host takes ttg-common from git as well (`gem 'ttg-common', git: …, glob: 'boards/common/*.gemspec'`).
 
 No board does so today: Teletype BBS lists Impostor BBS on its town map and the network list, and callers reach it on
 its own port (2324) or through TTG Gate BBS.
