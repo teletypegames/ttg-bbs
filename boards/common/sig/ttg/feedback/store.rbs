@@ -1,0 +1,100 @@
+module TTG
+  module Feedback
+    class Store
+      # What is told of every new feedback (Notifier): its row with its id.
+      interface _Notify
+        def call: (notice row) -> void
+      end
+
+      # A new feedback as it is told: its record with its +id+.
+      type notice = ::Hash[::Symbol, ::String | ::Integer | nil]
+
+      # A feedback as it is filed.
+      type record = {
+        created_at: ::String,
+        board: ::String,
+        kind: ::String,
+        subject: ::String,
+        body: ::String,
+        link: ::String?,
+        context: ::String?,
+        account_id: ::Integer?,
+        name: ::String?,
+        caller_key: ::String?,
+        face: ::String?,
+        state: ::String
+      }
+
+      # An old feedback as it is brought in: a board's values passed through.
+      type imported = {
+        created_at: ::String,
+        board: ::String,
+        kind: Rubbs::Common::json,
+        subject: ::String,
+        body: ::String,
+        link: Rubbs::Common::json,
+        context: Rubbs::Common::json,
+        name: Rubbs::Common::json,
+        state: ::String
+      }
+
+      # The longest of each part of a feedback.
+      type limits = { subject: ::Integer, body: ::Integer, link: ::Integer, context: ::Integer, kind: ::Integer }
+
+      # A row of a board's old box (#import), by name.
+      type import_row = ::Hash[::Symbol | ::String, Rubbs::Common::json]
+
+      @db: ::Sequel::Database
+
+      @notify: _Notify?
+
+      ACCOUNT_HOURLY: ::Integer
+
+      GUEST_DAILY: ::Integer
+
+      GUESTS_HOURLY: ::Integer
+
+      KEEP_DAYS: ::Integer
+
+      MAX: limits
+
+      STATES: ::Array[::String]
+
+      def initialize: (::Sequel::Database db, ?notify: _Notify?) -> void
+
+      def add: (Rubbs::Common::Central::Actor actor, board: ::_ToS, ?subject: ::_ToS, ?body: ::_ToS, ?kind: ::_ToS, ?link: ::_ToS?, ?context: ::_ToS?, ?at: ::_ToS?) -> (:empty | :bad_link | :limited | { id: ::Integer })
+
+      def list: (?state: ::_ToS?, ?before: ::_ToI?, ?limit: ::_ToI) -> { items: ::Array[::Sequel::row] }
+
+      def read: (::_ToI id, by: ::_ToS) -> (:unknown | { item: ::Sequel::row })
+
+      def mark: (::_ToI id, ::_ToS state, by: ::_ToS, ?note: ::_ToS?) -> (:ok | :unknown | :bad_state)
+
+      def delete: (::_ToI id) -> (:ok | :unknown)
+
+      def statistics: () -> { states: ::Hash[::String, ::Integer], boards: ::Hash[[::String, ::String], ::Integer] }
+
+      def counts: () -> ::Hash[::String, ::Integer]
+
+      def import: (::Array[import_row] rows) -> ::Integer
+
+      private
+
+      def written: (::_ToS? at) -> ::String?
+
+      def record: (Rubbs::Common::Central::Actor actor, ::_ToS board, kind: ::_ToS, subject: ::_ToS, body: ::String, link: ::String?, context: ::_ToS?) -> record
+
+      def imported: (::Hash[::Symbol, Rubbs::Common::json] row) -> imported
+
+      def clean_link: (::_ToS? link) -> (::String | :bad | nil)
+
+      def allowed?: (Rubbs::Common::Central::Actor actor) -> bool
+
+      def ago: (::Integer seconds) -> ::String
+
+      def forget_old_keys: () -> ::Integer
+
+      def now: () -> ::String
+    end
+  end
+end

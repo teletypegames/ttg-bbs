@@ -13,7 +13,7 @@ module TTG
       # An account's letters in a day.
       DAILY = 50
       # The longest subject and body.
-      MAX = { subject: 60, body: 4000 }.freeze
+      MAX = { subject: 60, body: 4000 }.freeze #: limits
 
       # A store in the Sequel::Database +db+, with +accounts+ (the Central's
       # Rubbs::Common::Auth::Directory) to find a recipient by name.
@@ -28,7 +28,7 @@ module TTG
       def write(actor, board:, to:, subject: '', body: '', reply_to: nil)
         return :guest if actor.guest?
 
-        body = Rubbs::Common::Text.clean(body).strip[0, MAX[:body]]
+        body = Rubbs::Common::Text.clean(body).strip[0, MAX[:body]] #: String
         return :empty if body.empty?
 
         recipient = reachable(to, actor) or return :unknown_account
@@ -54,7 +54,7 @@ module TTG
       # +actor+ wrote it to themselves): +:ok+ or +:unknown+.
       def delete(actor, id)
         row = mine(actor, id).first or return :unknown
-        flags = {}
+        flags = {} #: Hash[Symbol, Integer]
         flags[:deleted_by_recipient] = 1 if row[:to_account_id] == actor.id
         flags[:deleted_by_sender]    = 1 if row[:from_account_id] == actor.id
         @db[:messages].where(id: row[:id]).update(flags)
@@ -98,8 +98,9 @@ module TTG
       private
 
       def reachable(name, actor)
-        found = @accounts&.find(name.to_s) or return nil
-        return nil if @accounts.resolve(found.id) == :banned
+        accounts = @accounts or return nil
+        found = accounts.find(name.to_s) or return nil
+        return nil if accounts.resolve(found.id) == :banned
         return nil if @db[:message_blocks].where(account_id: found.id, blocked_id: actor.id).any?
 
         found
@@ -113,7 +114,7 @@ module TTG
           from_name:       actor.name.to_s,
           to_account_id:   recipient.id,
           to_name:         recipient.name,
-          subject:         Rubbs::Common::Text.line(subject)[0, MAX[:subject]],
+          subject:         Rubbs::Common::Text.line(subject)[0, MAX[:subject]], #: String
           body:            body,
           reply_to:        reply_to&.to_i
         }
@@ -134,7 +135,10 @@ module TTG
 
       def mine(actor, id)
         @db[:messages].where(id: id.to_i).where(
-          Sequel.|({ to_account_id: actor.id, deleted_by_recipient: 0 }, { from_account_id: actor.id, deleted_by_sender: 0 })
+          Sequel.|( # steep:ignore NoMethod
+            { to_account_id: actor.id, deleted_by_recipient: 0 },
+            { from_account_id: actor.id, deleted_by_sender: 0 }
+          )
         )
       end
 

@@ -61,7 +61,8 @@ module TTG
         end
 
         def dated(entry, left)
-          ink(:frame, '│') + ink(:text, " #{when_text(entry['created_at'])} · #{entry['board']}"[0, left - 1].ljust(left))
+          text = " #{when_text(entry['created_at'])} · #{entry['board']}"[0, left - 1] #: String
+          ink(:frame, '│') + ink(:text, text.ljust(left))
         end
 
         def stamp(mark)
@@ -71,17 +72,19 @@ module TTG
         end
 
         def field(label, value, left)
-          "#{ink(:frame, '│')} #{ink(:label, label.ljust(5))}#{ink(:text, value.to_s.ljust(left - 7)[0, left - 7])} "
+          text = value.to_s.ljust(left - 7)[0, left - 7] #: String
+          "#{ink(:frame, '│')} #{ink(:label, label.ljust(5))}#{ink(:text, text)} "
         end
 
         def rule(inner) = ink(:frame, "├#{'─' * inner}┤")
 
         def letter(entry, inner)
           subject = entry['subject'].to_s.empty? ? '…' : entry['subject'].to_s
+          shown = subject[0, inner - 2] #: String
           body = entry['body'].to_s.split("\n").flat_map do |line|
             line.strip.empty? ? [''] : Rubbs::Modern::FrameBuffer.wrap_ansi(line, inner - 2)
           end
-          [boxed(subject[0, inner - 2], :subject, inner), boxed('', :text, inner),
+          [boxed(shown, :subject, inner), boxed('', :text, inner),
            *body.map { |line| boxed(line, :text, inner) }]
         end
 

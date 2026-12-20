@@ -1,0 +1,58 @@
+module TTG
+  module Hunt
+    class Screen
+      # What the caller picks under the hunt.
+      type choice = :answer | :hint | :list | :past | :back
+
+      @session: Rubbs::Common::Line::Session
+
+      @screen: TTG::Screen
+
+      @hunt: ::String?
+
+      GUEST: ::String
+
+      def initialize: (Rubbs::Common::Line::Session session, ?hunt: ::String?) -> void
+
+      def run: () -> nil
+
+      private
+
+      def proxy: () -> (Rubbs::Common::Central::Proxy & _Proxy)
+
+      def actor: () -> Rubbs::Common::Central::Actor
+
+      def fetch: () -> state?
+
+      def act: (choice? choice, state state) -> void
+
+      def show: (state state) -> void
+
+      def heading: (state state) -> ::String
+
+      def prose: (::_ToS text, TTG::Screen::role role) -> void
+
+      def day: (::_ToI epoch) -> ::String
+
+      def clue: (state state) -> void
+
+      def fragments: (::Array[::String]? list) -> void
+
+      def finished: (state state) -> void
+
+      def next_hint: (::_ToI at) -> ::String
+
+      def span: (::_ToI seconds) -> ::String
+
+      def items: (state state) -> ::Array[TTG::Screen::item[choice]]
+
+      def answer: (::String slug) -> void
+
+      def hint: (::String slug) -> void
+
+      def list: (trail trail) -> void
+
+      def past: () -> void
+    end
+  end
+end

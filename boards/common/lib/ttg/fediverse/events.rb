@@ -33,7 +33,7 @@ module TTG
       private
 
       def take(streams, cursor)
-        events = []
+        events = [] #: Array[event]
         in_order(streams).each do |item|
           break if events.size >= LIMIT
 
@@ -45,7 +45,11 @@ module TTG
 
       def in_order(streams)
         bound = streams.values.select { |items| items.size >= LIMIT }.map { |items| items.last[:at] }.min
-        items = streams.flat_map { |key, list| list.map { |item| item.merge(stream: key) } }
+        items = streams.flat_map do |key, list|
+          list.map do |item|
+            item.merge(stream: key) #: stream_item
+          end
+        end
         items = items.sort_by.with_index { |item, index| [item[:at], index] }
         bound ? items.take_while { |item| item[:at] <= bound } : items
       end
@@ -111,9 +115,9 @@ module TTG
 
       def fresh(cursor, key, database, table, column)
         db = @databases[database] or return []
-        value, position = cursor[key].is_a?(Array) ? cursor[key].map(&:to_i) : [cursor[key].to_i, nil]
+        value, position = cursor[key].is_a?(Array) ? cursor[key].map(&:to_i) : [cursor[key].to_i, nil] #: Array[Integer?]
         later = Sequel[column] > value
-        later = Sequel.|(later, Sequel.&({ column => value }, Sequel[:rowid] > position)) if position
+        later = Sequel.|(later, Sequel.&({ column => value }, Sequel[:rowid] > position)) if position # steep:ignore NoMethod
         rows = db[table].select_all(table).select_append(Sequel[column].as(:column), Sequel[:rowid].as(:position))
         rows.where(later).order(column, :rowid).limit(LIMIT).all
       end

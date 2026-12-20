@@ -23,7 +23,7 @@ module TTG
       # Days a caller_key is kept.
       KEEP_DAYS = 90
       # The longest subject, body, link and context.
-      MAX = { subject: 60, body: 2000, link: 300, context: 200, kind: 20 }.freeze
+      MAX = { subject: 60, body: 2000, link: 300, context: 200, kind: 20 }.freeze #: limits
       # The states of a feedback, in order.
       STATES = %w[new read done spam].freeze
 
@@ -37,11 +37,11 @@ module TTG
       # Files feedback from +actor+ (a Rubbs::Common::Central::Actor) sent on
       # +board+: +{ id: }+, or +:empty+, +:bad_link+, +:limited+.
       def add(actor, board:, subject: '', body: '', kind: 'feedback', link: nil, context: nil, at: nil)
-        body = Rubbs::Common::Text.clean(body).strip[0, MAX[:body]]
+        body = Rubbs::Common::Text.clean(body).strip[0, MAX[:body]] #: String
         return :empty if body.empty?
 
         link = clean_link(link)
-        return :bad_link if link == :bad
+        return :bad_link if link.is_a?(Symbol)
         return :limited unless allowed?(actor)
 
         row = record(actor, board, kind: kind, subject: subject, body: body, link: link, context: context)
@@ -66,7 +66,8 @@ module TTG
       def read(id, by:)
         row = @db[:feedback].where(id: id.to_i).first or return :unknown
         mark(id, 'read', by: by) if row[:state] == 'new'
-        { item: @db[:feedback].where(id: id.to_i).first.except(:caller_key) }
+        item = @db[:feedback].where(id: id.to_i).first #: Sequel::row
+        { item: item.except(:caller_key) }
       end
 
       # Sets feedback +id+ to +state+ (one of STATES) with +note+: +:ok+,
@@ -74,7 +75,7 @@ module TTG
       def mark(id, state, by:, note: nil)
         return :bad_state unless STATES.include?(state.to_s)
 
-        set = { state: state.to_s, handled_by: by.to_s, handled_at: now }
+        set = { state: state.to_s, handled_by: by.to_s, handled_at: now } #: Hash[Symbol, String?]
         set[:note] = Rubbs::Common::Text.line(note)[0, 300] if note
         @db[:feedback].where(id: id.to_i).update(set).positive? ? :ok : :unknown
       end
@@ -117,13 +118,12 @@ module TTG
       end
 
       def record(actor, board, kind:, subject:, body:, link:, context:)
+        kind = Rubbs::Common::Text.line(kind)[0, MAX[:kind]] #: String
         {
           created_at: now,
           board:      board.to_s,
-          kind:       Rubbs::Common::Text.line(kind)[0, MAX[:kind]].then { |k|
-            k.empty? ? 'feedback' : k
-          },
-          subject:    Rubbs::Common::Text.line(subject)[0, MAX[:subject]],
+          kind:       kind.empty? ? 'feedback' : kind,
+          subject:    Rubbs::Common::Text.line(subject)[0, MAX[:subject]], #: String
           body:       body,
           link:       link,
           context:    context && Rubbs::Common::Text.line(context)[0, MAX[:context]],
@@ -140,7 +140,7 @@ module TTG
           created_at: row[:created_at].to_s.empty? ? now : row[:created_at].to_s,
           board:      row[:board].to_s,
           kind:       row[:kind] || 'feedback',
-          subject:    Rubbs::Common::Text.line(row[:subject])[0, MAX[:subject]],
+          subject:    Rubbs::Common::Text.line(row[:subject])[0, MAX[:subject]], #: String
           body:       Rubbs::Common::Text.clean(row[:body]).strip,
           link:       row[:link],
           context:    row[:context],

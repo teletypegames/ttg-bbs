@@ -1,0 +1,64 @@
+module TTG
+  module Hunt
+    # A hunt as the Central answers it (Rubbs::Common::Hunt::Service#summary
+    # over JSON): +opens+ and +closes+ in epoch seconds.
+    type trail = { "slug" => ::String, "title" => ::String, "intro" => ::String, "opens" => ::Integer, "closes" => ::Integer, "steps" => ::Integer, "season" => bool, "players" => ::Integer, "finished" => ::Integer }
+
+    # How a caller made it home: the +seconds+ it took, the +hints+ seen and
+    # the place on the list (+rank+, none after the hunt's week).
+    type finish = { "seconds" => ::Integer, "hints" => ::Integer, ?"rank" => ::Integer? }
+
+    # The +state+ op's answer: where the caller is in the hunt; only
+    # +result+ when there is no hunt or the Central is away.
+    type state = {
+      ?"result" => ::String,
+      ?"trail" => trail,
+      ?"steps" => ::Integer,
+      ?"step" => ::Integer,
+      ?"clue" => ::String,
+      ?"asks" => bool,
+      ?"guest" => bool,
+      ?"fragments" => ::Array[::String],
+      ?"hints" => ::Array[::String],
+      ?"next_hint_at" => ::Integer?,
+      ?"finish" => finish
+    }
+
+    # The +answer+ op's answer: +result+ (right, wrong, wait), the notices
+    # of a right one, the +seconds+ to wait.
+    type answered = { ?"result" => ::String, ?"notices" => ::Array[::String], ?"seconds" => ::Integer }
+
+    # The +hint+ op's answer: the +hint+, or when the next one comes (+at+).
+    type hinted = { ?"result" => ::String, ?"hint" => ::String, ?"at" => ::Integer }
+
+    # A caller on the list of a hunt.
+    type row = { "name" => ::String, "seconds" => ::Integer, "hints" => ::Integer }
+
+    # The +board+ op's answer: the list.
+    type listed = { ?"result" => ::String, ?"board" => ::Array[row] }
+
+    # The +trails+ op's answer: the hunts of past weeks.
+    type trails = { ?"result" => ::String, ?"past" => ::Array[trail] }
+
+    # The ops of the Central's hunt service, as its proxy answers them.
+    interface _Proxy
+      def state: (Rubbs::Common::Central::Actor actor, hunt: ::String?) -> state
+
+      def answer: (Rubbs::Common::Central::Actor actor, hunt: ::String, text: ::String) -> answered
+
+      def hint: (Rubbs::Common::Central::Actor actor, hunt: ::String) -> hinted
+
+      def board: (hunt: ::String) -> listed
+
+      def trails: () -> trails
+    end
+
+    DIR: ::String
+
+    def self.serve: () -> ::String
+
+    def self.proxy: () -> (Rubbs::Common::Central::Proxy & _Proxy)
+
+    def self.open: (Rubbs::Common::Line::Session session, ?hunt: ::String?) -> nil
+  end
+end

@@ -14,7 +14,8 @@ module Impostor
 
       result = +''
       NAME_LEN.times do |i|
-        pair = decode_pair(t[i * 2, 2])
+        chunk = t[i * 2, 2] #: String
+        pair = decode_pair(chunk)
         result << ((pair % 26) + 65).chr
       end
       result
@@ -25,14 +26,18 @@ module Impostor
       NAME_LEN.times do |i|
         c = [(text.bytes[i] || 65) - 65, 0].max
         n = c + (SALTS[i] * 26)
-        result << BASE36[(n / 36).floor] << BASE36[n % 36]
+        high = BASE36[(n / 36).floor] #: String
+        low = BASE36[n % 36] #: String
+        result << high << low
       end
       result
     end
 
     def self.decode_pair(s)
-      d1 = BASE36.index(s[0].upcase)
-      d2 = BASE36.index(s[1].upcase)
+      first = s[0] #: String
+      second = s[1] #: String
+      d1 = BASE36.index(first.upcase)
+      d2 = BASE36.index(second.upcase)
       return 0 if d1.nil? || d2.nil?
 
       (d1 * 36) + d2

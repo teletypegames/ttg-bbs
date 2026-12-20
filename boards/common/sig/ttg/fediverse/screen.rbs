@@ -1,0 +1,121 @@
+module TTG
+  module Fediverse
+    class Screen
+      # What the screen says (TEXTS).
+      type texts = {
+        title: ::String,
+        intro: ::String,
+        about: ::String,
+        enable: ::String,
+        handle: ::String,
+        address: ::String,
+        unread: ::String,
+        nothing: ::String,
+        read: ::String,
+        write: ::String,
+        reply: ::String,
+        older: ::String,
+        follow: ::String,
+        unfollow: ::String,
+        block: ::String,
+        following: ::String,
+        arcade_on: ::String,
+        arcade_off: ::String,
+        disable: ::String,
+        back: ::String,
+        post_number: ::String,
+        target: ::String,
+        text: ::String,
+        visibility: ::String,
+        public: ::String,
+        followers: ::String,
+        direct: ::String,
+        queued: ::String,
+        enabled: ::String,
+        disabled: ::String,
+        arcade_yes: ::String,
+        arcade_no: ::String,
+        no_follows: ::String,
+        guest: ::String,
+        bad_handle: ::String,
+        handle_taken: ::String,
+        bad_target: ::String,
+        empty: ::String,
+        unknown_post: ::String,
+        limited: ::String,
+        off: ::String,
+        unavailable: ::String
+      }
+
+      # The account's fediverse as the Central answers it (+person+ of +me+).
+      type person = ::Hash[::String, Rubbs::Common::json]
+
+      # A post that reached the account, as the Central answers it.
+      type post = ::Hash[::String, Rubbs::Common::json]
+
+      @screen: TTG::Screen
+
+      @session: Rubbs::Common::Line::Session
+
+      @before: Rubbs::Common::json
+
+      @posts: ::Array[post]
+
+      DOMAIN: ::String
+
+      PAGE: ::Hash[::Symbol, ::Integer]
+
+      TEXTS: texts
+
+      def initialize: (Rubbs::Common::Line::Session session) -> void
+
+      def run: () -> nil
+
+      def arcade: () -> nil
+
+      private
+
+      def actor: () -> Rubbs::Common::Central::Actor
+
+      def call: (::Symbol op, **Rubbs::Common::json fields) -> Rubbs::Common::Central::answer?
+
+      def tell_result: (Rubbs::Common::json | ::Symbol result) -> Rubbs::Common::Line::Telnet::key
+
+      def welcome: (person? person) -> (::Symbol | nil)
+
+      def home: (person person, ::Integer unread) -> (::Symbol | nil)
+
+      def home_items: (person person) -> ::Array[TTG::Screen::item[::Symbol]]
+
+      def arcade_item: (person? person) -> TTG::Screen::item[::Symbol]
+
+      def act: (::Symbol? choice, person? person) -> bool
+
+      def enable: () -> void
+
+      def disable: () -> void
+
+      def toggle_arcade: (person? person) -> void
+
+      def read: () -> void
+
+      def write: (?reply: bool) -> void
+
+      def target: (::Symbol kind) -> void
+
+      def queued: (Rubbs::Common::Central::answer? answer) -> void
+
+      def following: () -> void
+
+      def pick: () -> post?
+
+      def draw: (post post) -> void
+
+      def ago: (::_ToS time) -> ::String
+
+      def page: () -> ::Integer
+
+      def address: (::_ToS handle) -> ::String
+    end
+  end
+end

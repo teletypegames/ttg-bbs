@@ -1,0 +1,7 @@
+module Impostor
+  module Modern
+    SCREENS: String
+
+    def self.flow: (sessions: Rubbs::Common::Call::Flow::_Store) -> Rubbs::Common::Call::Flow
+  end
+end

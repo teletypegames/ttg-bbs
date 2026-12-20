@@ -1,0 +1,25 @@
+module TTG
+  module PrivateMessage
+    # A letter as the Central answers it (Store#read, Store#inbox on the wire).
+    type letter = ::Hash[::String, Rubbs::Common::json]
+
+    # What to tell a caller of at a sign-in (::news).
+    type news = { count: ::Integer, newest: Rubbs::Common::json }
+
+    MIGRATIONS: ::Array[::String]
+
+    DEFAULTS: ::Hash[::Symbol, ::String | ::Hash[::Symbol, ::String] | ::Hash[::Symbol, ::String | ::Integer]]
+
+    def self.mail: () -> Rubbs::Common::Central::Proxy
+
+    def self.open: (Rubbs::Common::Line::Session session, ?narrative: Narrative | Narrative::given | ::String | nil) -> nil
+
+    def self.unread: (Rubbs::Common::Line::Session session) -> ::Integer
+
+    def self.news: (Rubbs::Common::Line::Session session) -> news
+
+    def self.told: (Rubbs::Common::Line::Session session, Rubbs::Common::json newest) -> nil
+
+    def self.narrative_of: (Narrative | Narrative::given | ::String | nil given) -> Narrative
+  end
+end

@@ -91,7 +91,8 @@ module TTG
     def self.unread(session)
       return 0 unless session.identity.signed_in?
 
-      mail.call(:unread, Rubbs::Common::Central::Actor.of(session))['count'].to_i
+      count = mail.call(:unread, Rubbs::Common::Central::Actor.of(session))['count'] #: Integer?
+      count.to_i
     end
 
     # The letters to tell the caller on +session+ of when they sign in:
@@ -102,7 +103,8 @@ module TTG
       return { count: 0, newest: nil } unless session.identity.signed_in?
 
       answer = mail.call(:notify, Rubbs::Common::Central::Actor.of(session))
-      { count: answer['news'].to_i, newest: answer['newest'] }
+      news = answer['news'] #: Integer?
+      { count: news.to_i, newest: answer['newest'] }
     end
 
     # The caller on +session+ was told of the letters up to +newest+ (from ::news). Returns +nil+.

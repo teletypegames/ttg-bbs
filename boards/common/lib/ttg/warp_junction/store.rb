@@ -96,7 +96,7 @@ module TTG
         return :login_needed unless actor.account?
 
         code = code.to_s.upcase.delete('^A-Z0-9')
-        rows = @db[:wj_tokens].where(code: code).where { code_until > Time.now.utc.iso8601 }
+        rows = @db[:wj_tokens].where(code: code).where(Sequel[:code_until] > Time.now.utc.iso8601)
         return :unknown_code if code.empty? || rows.none?
 
         rows.update(account_id: actor.id, account: actor.name.to_s, code: nil, code_until: nil)
@@ -108,14 +108,15 @@ module TTG
       def best(mode, map)
         scope = @db[:wj_scores].where(mode: mode)
         scope = scope.where(map: map.to_i) unless map.nil? || map.to_s.empty?
-        place = Sequel.function(:row_number).over(partition: :token_hash, order: [Sequel.desc(:score), :id])
-        scope.select_append(place.as(:place)).from_self.where(place: 1).reverse(:score).order_append(:id)
+        order = [Sequel.desc(:score), :id]
+        place = Sequel.function(:row_number).over(partition: :token_hash, order: order) # steep:ignore NoMethod
+        scope.select_append(place.as(:place)).from_self.where(place: 1).reverse(:score).order_append(:id) # steep:ignore NoMethod
       end
 
       def rank(mode, map, token_hash)
         list = best(mode, mode == 'daily' ? map : nil)
         mine = list.where(token_hash: token_hash).first or return nil
-        list.where { (score > mine[:score]) | ((score =~ mine[:score]) & (id < mine[:id])) }.count + 1
+        list.where((Sequel[:score] > mine[:score]) | ((Sequel[:score] =~ mine[:score]) & (Sequel[:id] < mine[:id]))).count + 1
       end
 
       def present(row, rank)
@@ -134,7 +135,7 @@ module TTG
           (caller_key && since(:wj_scores, caller_key: caller_key.to_s) >= CALLER_HOURLY)
       end
 
-      def since(table, **where) = @db[table].where(**where).where { created_at > (Time.now.utc - 3600).iso8601 }.count
+      def since(table, **where) = @db[table].where(**where).where(Sequel[:created_at] > (Time.now.utc - 3600).iso8601).count
 
       def digest(token) = Digest::SHA256.hexdigest(token)
 

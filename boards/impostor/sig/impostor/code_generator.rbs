@@ -1,0 +1,21 @@
+module Impostor
+  # The personal code of a player name: three base-36 digit pairs, the
+  # letters of the name salted.
+  module CodeGenerator
+    SALT: Integer
+
+    BASE36: String
+
+    NAME_LEN: Integer
+
+    SALTS: Array[Integer]
+
+    def self.decrypt: (_ToS encrypted_text) -> String
+
+    def self.encrypt: (String text) -> String
+
+    private
+
+    def self.decode_pair: (String s) -> Integer
+  end
+end

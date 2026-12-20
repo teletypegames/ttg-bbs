@@ -1,0 +1,21 @@
+module TTG
+  module WarpJunction
+    BOARD: ::String
+
+    MIGRATIONS: ::Array[::String]
+
+    class Service < Rubbs::Common::Central::Service
+      @store: Store
+
+      def initialize: (Rubbs::Common::Central::Service::Context context) -> void
+
+      attr_reader store: Store
+
+      private
+
+      def own: [T] () { () -> T } -> (T | :forbidden)
+    end
+
+    def self.board: () -> Rubbs::Common::Central::Proxy
+  end
+end

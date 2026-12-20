@@ -17,7 +17,7 @@ module TTG
       name:  Rubbs::Modern::Ansi::YELLOW,
       good:  Rubbs::Modern::Ansi::BRIGHT_GREEN,
       bad:   Rubbs::Modern::Ansi::BRIGHT_RED
-    }.freeze
+    }.freeze #: Hash[role, String]
 
     # The Rubbs::Common::Line::Session it draws on.
     attr_reader :session
@@ -99,13 +99,15 @@ module TTG
     # A cursor menu of +items+, [label, value] or [label, value, key] (the
     # key is the label's first letter unless given; +nil+: none); the value
     # taken, or +nil+.
-    def menu(items)
-      items = items.map do |label, value, key|
-        key = label[0].downcase if key.nil? && !label.empty?
-        Rubbs::Common::Screens::Selector.item(plain(label), key: key == false ? nil : key, value: value)
+    def menu(items) # steep:ignore MethodBodyTypeMismatch
+      items = items.map do |item|
+        label, value, key = item
+        key = label[0].to_s.downcase if key.nil? && !label.empty?
+        Rubbs::Common::Screens::Selector.item(plain(label), key: key || nil, value: value)
       end
       width = [items.map { |item| item.label.length }.max.to_i + 6, 24].max
-      Rubbs::Common::Screens::Selector.new(@session, items, width: [width, cols].min, back: :back).run
+      selector = Rubbs::Common::Screens::Selector.new(@session, items, width: [width, cols].min, back: :back)
+      selector.run
     end
 
     # Writes +text+ in the colour of +role+ and waits for a key.

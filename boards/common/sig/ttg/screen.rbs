@@ -1,0 +1,50 @@
+module TTG
+  class Screen
+    # What a line is: its colour (COLORS).
+    type role = :title | :intro | :text | :meta | :name | :good | :bad
+
+    # An item of #menu: [label, value], or [label, value, key] (the key
+    # +nil+: the label's first letter; +false+: none).
+    type item[V] = [ ::String, V ] | [ ::String, V, ::String | false | nil ]
+
+    @session: Rubbs::Common::Line::Session
+
+    @runner: Rubbs::Common::Call::FlowRunner
+
+    COLORS: ::Hash[role, ::String]
+
+    attr_reader session: Rubbs::Common::Line::Session
+
+    def initialize: (Rubbs::Common::Line::Session session) -> void
+
+    def petscii?: () -> bool
+
+    def cols: () -> ::Integer
+
+    def head: (::_ToS title, ?::_ToS intro) -> void
+
+    def paragraph: (::_ToS text, ?role role, ?indent: ::Integer) -> void
+
+    def line: (::_ToS text, ?role role) -> void
+
+    def raw: (::String text) -> void
+
+    def film: (::Array[::String] frames, Rubbs::Common::Line::seconds seconds) -> void
+
+    def blank: () -> void
+
+    def wrap: (::String text, ::Integer width) -> ::Array[::String]
+
+    def plain: (::String text) -> ::String
+
+    def ask: (::String label) -> ::String?
+
+    def edit: (::_ToS title, ?text: ::_ToS, ?max: ::Integer?) -> ::String?
+
+    def menu: [V] (::Array[item[V]] items) -> (V | :back | nil)
+
+    def tell: (::_ToS text, ?role role) -> Rubbs::Common::Line::Telnet::key
+
+    def pause: () -> Rubbs::Common::Line::Telnet::key
+  end
+end

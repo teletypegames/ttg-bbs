@@ -1,0 +1,72 @@
+module TTG
+  module PrivateMessage
+    class Store
+      # Why a letter is not sent.
+      type refusal = :guest | :empty | :unknown_account | :too_soon | :limited
+
+      # A letter as it is stored.
+      type letter = {
+        created_at: ::String,
+        board: ::String,
+        from_account_id: ::Integer?,
+        from_name: ::String,
+        to_account_id: ::Integer?,
+        to_name: ::String?,
+        subject: ::String,
+        body: ::String,
+        reply_to: ::Integer?
+      }
+
+      # The longest subject and body.
+      type limits = { subject: ::Integer, body: ::Integer }
+
+      @db: ::Sequel::Database
+
+      @accounts: Rubbs::Common::Auth::Directory?
+
+      GAP: ::Integer
+
+      DAILY: ::Integer
+
+      MAX: limits
+
+      def initialize: (::Sequel::Database db, Rubbs::Common::Auth::Directory? accounts) -> void
+
+      def write: (Rubbs::Common::Central::Actor actor, board: ::_ToS, to: ::_ToS, ?subject: ::_ToS, ?body: ::_ToS, ?reply_to: ::_ToI?) -> (refusal | { id: ::Integer })
+
+      def inbox: (Rubbs::Common::Central::Actor actor, ?before: ::_ToI?, ?limit: ::_ToI) -> { letters: ::Array[::Sequel::row] }
+
+      def outbox: (Rubbs::Common::Central::Actor actor, ?before: ::_ToI?, ?limit: ::_ToI) -> { letters: ::Array[::Sequel::row] }
+
+      def read: (Rubbs::Common::Central::Actor actor, ::_ToI id) -> (:unknown | { letter: ::Sequel::row })
+
+      def delete: (Rubbs::Common::Central::Actor actor, ::_ToI id) -> (:unknown | :ok)
+
+      def unread: (Rubbs::Common::Central::Actor actor) -> { count: ::Integer }
+
+      def notify: (Rubbs::Common::Central::Actor actor) -> { news: ::Integer, newest: ::Integer? }
+
+      def told: (Rubbs::Common::Central::Actor actor, ::_ToI last_id) -> :ok
+
+      def block: (Rubbs::Common::Central::Actor actor, ::_ToS name, ?on: bool) -> (:unknown_account | :ok)
+
+      private
+
+      def reachable: (::_ToS name, Rubbs::Common::Central::Actor actor) -> Rubbs::Common::Auth::Identity?
+
+      def letter: (Rubbs::Common::Central::Actor actor, ::_ToS board, Rubbs::Common::Auth::Identity recipient, ::_ToS subject, ::String body, ::_ToI? reply_to) -> letter
+
+      def limit: (Rubbs::Common::Central::Actor actor) -> (:too_soon | :limited)?
+
+      def box: (::Symbol column, ::Symbol deleted, Rubbs::Common::Central::Actor actor, ::_ToI? before, ::_ToI limit) -> { letters: ::Array[::Sequel::row] }
+
+      def mine: (Rubbs::Common::Central::Actor actor, ::_ToI id) -> ::Sequel::Dataset[::Sequel::row]
+
+      def unread_letters: (Rubbs::Common::Central::Actor actor) -> ::Sequel::Dataset[::Sequel::row]
+
+      def ago: (::Integer seconds) -> ::String
+
+      def now: () -> ::String
+    end
+  end
+end

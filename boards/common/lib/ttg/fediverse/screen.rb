@@ -60,7 +60,7 @@ module TTG
         limited:      'That is all for this hour.',
         off:          'Get your address first.',
         unavailable:  'The fediverse cannot be reached now. Please try again later.'
-      }.freeze
+      }.freeze #: texts
 
       # The screen of the caller on +session+.
       def initialize(session)
@@ -75,8 +75,9 @@ module TTG
 
         loop do
           me = call(:me) or return nil
-          person = me['person']
-          choice = person && person['enabled'] ? home(person, me['unread'].to_i) : welcome(person)
+          person = me['person'] #: person?
+          unread = me['unread'] #: Integer?
+          choice = person && person['enabled'] ? home(person, unread.to_i) : welcome(person)
           return nil unless act(choice, person)
         end
       end
@@ -111,25 +112,27 @@ module TTG
         @screen.head(TEXTS[:title], TEXTS[:intro])
         @screen.paragraph(format(TEXTS[:about], example: address(@session.identity.name.to_s.downcase)), :text)
         @screen.blank
-        @screen.menu([[TEXTS[:enable], :enable], arcade_item(person), [TEXTS[:back], :back]])
+        items = [[TEXTS[:enable], :enable], arcade_item(person), [TEXTS[:back], :back]] #: Array[TTG::Screen::item[Symbol]]
+        @screen.menu(items)
       end
 
       def home(person, unread)
-        intro = format(TEXTS[:address], address: address(person['handle']), followers: person['followers'].to_i)
+        followers = person['followers'] #: Integer?
+        intro = format(TEXTS[:address], address: address(person['handle']), followers: followers.to_i)
         @screen.head(TEXTS[:title], intro)
         @screen.line(format(TEXTS[:unread], count: unread), :meta) if unread.positive?
-        @posts = call(:inbox, before: @before, limit: page)&.fetch('posts', []) || []
+        @posts = call(:inbox, before: @before, limit: page)&.fetch('posts', []) || [] #: Array[post]
         @posts.empty? ? @screen.paragraph(TEXTS[:nothing], :meta) : @posts.each { |post| draw(post) }
         @screen.blank
         @screen.menu(home_items(person))
       end
 
       def home_items(person)
-        reading = @posts.empty? ? [] : [[TEXTS[:read], :read], [TEXTS[:reply], :reply, 'p']]
+        reading = @posts.empty? ? [] : [[TEXTS[:read], :read], [TEXTS[:reply], :reply, 'p']] #: Array[TTG::Screen::item[Symbol]]
         reading << [TEXTS[:older], :older] if @posts.size >= page
-        reading + [[TEXTS[:write], :write], [TEXTS[:follow], :follow], [TEXTS[:unfollow], :unfollow, 'u'],
-                   [TEXTS[:block], :block, 'k'], [TEXTS[:following], :following, 'm'], arcade_item(person),
-                   [TEXTS[:disable], :disable, 's'], [TEXTS[:back], :back]]
+        [*reading, [TEXTS[:write], :write], [TEXTS[:follow], :follow], [TEXTS[:unfollow], :unfollow, 'u'],
+         [TEXTS[:block], :block, 'k'], [TEXTS[:following], :following, 'm'], arcade_item(person),
+         [TEXTS[:disable], :disable, 's'], [TEXTS[:back], :back]]
       end
 
       def arcade_item(person) = [person && person['arcade'] ? TEXTS[:arcade_off] : TEXTS[:arcade_on], :arcade]
@@ -176,8 +179,10 @@ module TTG
         return if reply && post.nil?
 
         text = @screen.edit(TEXTS[:text], text: post ? "@#{post['author']} " : '', max: 500) or return
-        visibility = @screen.menu([[TEXTS[:public], 'public'], [TEXTS[:followers], 'followers'],
-                                   [TEXTS[:direct], 'direct']]) or return
+        choices = [[TEXTS[:public], 'public'], [TEXTS[:followers], 'followers'], [TEXTS[:direct], 'direct']] #: Array[TTG::Screen::item[String]]
+        visibility = @screen.menu(choices)
+        return unless visibility.is_a?(String)
+
         queued(call(:ask, kind: 'post', text: text, visibility: visibility, reply_to: post&.fetch('id')))
       end
 
@@ -191,7 +196,7 @@ module TTG
       def following
         answer = call(:following) or return
         @screen.head(TEXTS[:following])
-        follows = answer['follows'] || []
+        follows = answer['follows'] || [] #: Array[Hash[String, Rubbs::Common::json]]
         if follows.empty?
           @screen.paragraph(TEXTS[:no_follows], :meta)
         else
@@ -200,13 +205,18 @@ module TTG
           }
         end
         @screen.blank
-        (answer['requests'] || []).each { |r| @screen.line("#{r['kind']} #{r['target']} · #{r['result'] || '…'}", :meta) }
+        requests = answer['requests'] || [] #: Array[Hash[String, Rubbs::Common::json]]
+        requests.each { |r| @screen.line("#{r['kind']} #{r['target']} · #{r['result'] || '…'}", :meta) }
         @screen.pause
       end
 
       def pick
         number = @screen.ask(TEXTS[:post_number])&.delete('#') or return nil
-        @posts.find { |post| post['id'].to_s == number } || (tell_result(:unknown_post) && nil)
+        found = @posts.find { |post| post['id'].to_s == number }
+        return found if found
+
+        tell_result(:unknown_post)
+        nil
       end
 
       def draw(post)

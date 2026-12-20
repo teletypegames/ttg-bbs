@@ -59,17 +59,38 @@ module TTG
       path     '/warp_junction'
       database :warp_junction, MIGRATIONS
 
-      op(:mint, actor: false) { |_, caller_key: nil, **| own { store.mint(caller_key) } }
-      op(:hello, actor: false) { |_, token: '', **| own { store.hello(token) } }
-      op(:record, actor: false) { |_, **fields| own { store.record(**fields.slice(*Store::RECORD)) } }
-      op(:top, actor: false) { |_, mode: 'endless', map: nil, limit: 10, **| store.top(mode, map, limit) }
-      op(:pair, actor: false) { |_, token: '', **| own { store.pair(token) } }
-      op(:redeem) { |actor, code: '', **| store.redeem(actor, code) }
+      op(:mint, actor: false) do |_, caller_key: nil, **|
+        # @type var caller_key: _ToS?
+        own { store.mint(caller_key) }
+      end
+      op(:hello, actor: false) do |_, token: '', **|
+        # @type var token: _ToS
+        own { store.hello(token) }
+      end
+      op(:record, actor: false) do |_, **fields|
+        # @type var fields: Hash[Symbol, Rubbs::Common::json]
+        own { store.record(**fields.slice(*Store::RECORD)) } # steep:ignore InsufficientKeywordArguments
+      end
+      op(:top, actor: false) do |_, mode: 'endless', map: nil, limit: 10, **|
+        # @type var mode: _ToS
+        # @type var map: Store::map
+        # @type var limit: _ToI
+        store.top(mode, map, limit)
+      end
+      op(:pair, actor: false) do |_, token: '', **|
+        # @type var token: _ToS
+        own { store.pair(token) }
+      end
+      op(:redeem) do |actor, code: '', **|
+        # @type var code: _ToS
+        store.redeem(actor, code)
+      end
 
       # A service on the Central's +context+.
       def initialize(context)
         super
-        @store = Store.new(database, context.accounts)
+        db     = database #: Sequel::Database
+        @store = Store.new(db, context.accounts)
       end
 
       # The Store.

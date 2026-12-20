@@ -32,9 +32,10 @@ module TTG
       # The lines of the day at +at+ (at most MAX_LINES), from ::source;
       # none without one, or when it fails.
       def lines(at = Time.now)
-        return [] unless @source
+        source = @source
+        return [] unless source
 
-        Array(@source.call(at)).map { |line| Rubbs::Common::Text.line(line.to_s) }.reject(&:empty?).first(MAX_LINES)
+        Array(source.call(at)).map { |line| Rubbs::Common::Text.line(line.to_s) }.reject(&:empty?).first(MAX_LINES)
       rescue StandardError => e
         Rubbs.log('bulletin', e, level: :warn)
         []

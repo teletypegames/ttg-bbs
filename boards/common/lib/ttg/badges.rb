@@ -20,7 +20,7 @@ module TTG
   # (Service). A caller sees theirs in the profile, Badges (Screen).
   module Badges
     # The folder of the boards (every one beside ttg-common).
-    BOARDS = File.expand_path('../../..', __dir__)
+    BOARDS = File.expand_path('../../..', __dir__.to_s)
     # Who had an account before this has the Pioneer badge.
     LAUNCH = Time.utc(2026, 11, 8)
     # What a guest is told the first time they do something a badge counts
@@ -69,12 +69,14 @@ module TTG
     # the guests' invitation, and puts Badges in the profile.
     def self.network
       require_relative 'badges/network'
-      Rubbs::Common::Badges.catalog.boards = -> { boards }
+      lister = -> { boards }
+      listing = lister #: Proc & Rubbs::Common::Badges::Catalog::_Boards
+      Rubbs::Common::Badges.catalog.boards = listing
       Rubbs::Common::Badges.guest_hint = GUEST_HINT
       Rubbs::Common::Auth::Profile.extra(:badges, 'Badges', hotkey: 'a', if: SIGNED_IN) { |session| Screen.new(session).run }
     end
 
     # Whether the caller is signed in on a board tied to the Central.
-    SIGNED_IN = ->(session) { !Rubbs.config.central.nil? && session.identity.signed_in? }
+    SIGNED_IN = ->(session) { !Rubbs.config.central.nil? && session.identity.signed_in? } #: Places::condition
   end
 end

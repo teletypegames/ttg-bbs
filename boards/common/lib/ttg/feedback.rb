@@ -99,26 +99,48 @@ module TTG
       database :feedback, MIGRATIONS
 
       op(:submit) do |actor, subject: '', body: '', kind: 'feedback', link: nil, context: nil, at: nil, **|
+        # @type var subject: _ToS
+        # @type var body: _ToS
+        # @type var kind: _ToS
+        # @type var link: _ToS?
+        # @type var context: _ToS?
+        # @type var at: _ToS?
         store.add(actor, board: asker, subject: subject, body: body, kind: kind, link: link, context: context, at: at)
       end
-      op(:list, role: :sysop) { |_, state: nil, before: nil, limit: 30, **|
+      op(:list, role: :sysop) do |_, state: nil, before: nil, limit: 30, **|
+        # @type var state: _ToS?
+        # @type var before: _ToI?
+        # @type var limit: _ToI
         store.list(state: state, before: before, limit: limit)
-      }
-      op(:read, role: :sysop) { |actor, id:, **| store.read(id, by: actor.name) }
-      op(:mark, role: :sysop) { |actor, id:, state:, note: nil, **| store.mark(id, state, by: actor.name, note: note) }
-      op(:delete, role: :sysop) { |_, id:, **| store.delete(id) }
+      end
+      op(:read, role: :sysop) do |actor, id:, **|
+        # @type var id: _ToI
+        store.read(id, by: actor.name)
+      end
+      op(:mark, role: :sysop) do |actor, id:, state:, note: nil, **|
+        # @type var id: _ToI
+        # @type var state: _ToS
+        # @type var note: _ToS?
+        store.mark(id, state, by: actor.name, note: note)
+      end
+      op(:delete, role: :sysop) do |_, id:, **|
+        # @type var id: _ToI
+        store.delete(id)
+      end
       op(:counts, role: :sysop) { |_, **| { counts: store.counts } }
-      op(:import, actor: false) { |_, rows: [], **|
+      op(:import, actor: false) do |_, rows: [], **|
+        # @type var rows: Array[Hash[String, Rubbs::Common::json]]
         { count: store.import(Array(rows).map { |row|
           { board: asker }.merge(row.transform_keys(&:to_sym))
         }) }
-      }
+      end
 
       # A service on the Central's +context+, its notifier on
       # +TTG_GATE_BBS_FEEDBACK_WEBHOOK+.
       def initialize(context)
         super
-        @store = Store.new(database, notify: Notifier.new(ENV.fetch('TTG_GATE_BBS_FEEDBACK_WEBHOOK', nil)))
+        db = database #: Sequel::Database
+        @store = Store.new(db, notify: Notifier.new(ENV.fetch('TTG_GATE_BBS_FEEDBACK_WEBHOOK', nil)))
       end
 
       # The Store.
@@ -147,7 +169,7 @@ module TTG
     def self.sender(entry)
       return 'a guest' if entry['name'].to_s.empty?
 
-      entry['account_id'] ? entry['name'] : "#{entry['name']} (guest)"
+      entry['account_id'] ? entry['name'] : "#{entry['name']} (guest)" #: String
     end
 
     # +given+ as a TTG::Narrative on DEFAULTS.

@@ -1,0 +1,13 @@
+class ImpostorBBS
+  include Rubbs::Common::Board::Domain
+
+  extend Rubbs::Common::Board::Domain::ClassMethods
+
+  # The +sessions+ path setting: the SQLite file of the calls.
+  def sessions: () -> String
+
+  # The +debriefs+ service.
+  def debriefs: () -> SessionService
+
+  def export_feedback: () -> Integer
+end

@@ -7,3 +7,7 @@ inherit_gem:
 # boards that mount it as a door; the board itself runs on 3.3.
 Gemspec/RequiredRubyVersion:
   Enabled: false
+
+# `#: Type` is an RBS inline annotation for Steep, not a comment.
+Layout/LeadingCommentSpace:
+  AllowRBSInlineAnnotation: true

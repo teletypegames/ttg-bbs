@@ -10,4 +10,9 @@ what only the TTG boards need (logo, house texts, the board list) goes here.
 - RDoc on every public module, class, constant and method, as in rubbs:
   `rdoc -C lib` must print 100.00% documented (CI checks it).
 - `bundle exec rake test` and `bundle exec rubocop` must be clean.
+- Typed in full: `sig/` mirrors `lib/` and declares every method, private ones
+  too; `bundle exec rake types` (from the repo root) must be clean. Write code
+  Steep can follow, as rubbs's CLAUDE.md says (`class X < Data.define(...)`,
+  `case`/`is_a?` to narrow, a callable tested with `respond_to?(:call)`, `#:`
+  annotations, a named `# steep:ignore <Diagnostic>` only for a Steep limit).
 - Release: version in `ttg-common.gemspec`, annotated tag `vX.Y.Z`.

@@ -46,17 +46,18 @@ module TTG
       end
 
       def act(choice, state)
-        slug = state['trail']['slug']
+        trail = state['trail'] #: trail
+        slug  = trail['slug']
         case choice
         when :answer then answer(slug)
         when :hint then hint(slug)
-        when :list then list(state['trail'])
+        when :list then list(trail)
         else past
         end
       end
 
       def show(state)
-        trail = state['trail']
+        trail = state['trail'] #: trail
         @screen.head("The Hunt: #{trail['title']}", heading(state))
         intro = state['step'] == 1 && !trail['intro'].to_s.empty?
         prose(trail['intro'], :meta) if intro
@@ -66,7 +67,7 @@ module TTG
       end
 
       def heading(state)
-        trail = state['trail']
+        trail = state['trail'] #: trail
         until_ = day(trail['closes'])
         when_  = "closed on #{until_}, off the list"
         when_  = "open until #{until_} · #{trail['players']} on the trail, #{trail['finished']} home" if trail['season']
@@ -101,7 +102,7 @@ module TTG
       end
 
       def finished(state)
-        finish = state['finish']
+        finish = state['finish'] #: finish
         fragments(state['fragments'])
         place = finish['rank'] ? ", number #{finish['rank']} on the list" : ''
         hints = finish['hints'] == 1 ? '1 hint' : "#{finish['hints']} hints"
@@ -124,7 +125,7 @@ module TTG
       end
 
       def items(state)
-        items = []
+        items = [] #: Array[TTG::Screen::item[choice]]
         playing = !state['guest'] && !state['finish']
         items << ['Answer', :answer] if playing && state['asks']
         items << ['Hint', :hint] if playing && state['next_hint_at'] && state['next_hint_at'].to_i <= Time.now.to_i
@@ -169,8 +170,13 @@ module TTG
         return @screen.tell('There are no past hunts yet.', :meta) if trails.empty?
 
         @screen.head('Past hunts', 'Every hunt can still be played; its list stays as it was when it closed.')
-        choice = @screen.menu(trails.first(9).each_with_index.map { |t, i| ["#{i + 1} #{t['title']}", t['slug'], (i + 1).to_s] })
-        @hunt = choice unless choice == :back || choice.nil?
+        entries = trails.first(9).each_with_index.map do |t, i|
+          ["#{i + 1} #{t['title']}", t['slug'], (i + 1).to_s] #: [String, String, String]
+        end
+        case (choice = @screen.menu(entries))
+        when :back, nil then nil
+        else @hunt = choice
+        end
       end
     end
   end

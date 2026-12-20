@@ -1,0 +1,13 @@
+module TTG
+  module HeraldNote
+    # A note as the gate reads it: +board+, +heading+, +title+, +text+, +until+.
+    type note = ::Hash[::String, Rubbs::Common::json]
+
+    def self.publish: (::String path, note? note) -> (:none | :same | :written)
+
+    # Parsed JSON: what the file holds.
+    def self.read: (::String path) -> untyped
+
+    def self.day_end: (?::Time at) -> ::Time
+  end
+end

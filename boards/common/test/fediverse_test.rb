@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'test_helper'
+require 'rubbs/test'
 require 'tmpdir'
 
 class FediverseTest < Minitest::Test
@@ -168,4 +169,19 @@ class WallFediverseTest < Minitest::Test
   end
 
   def note(origin, created_at) = { board: 'teletype-bbs', name: '@bob@x', text: 'hi', origin: origin, created_at: created_at }
+end
+
+class FediverseScreenTest < Minitest::Test
+  def test_leaving_the_visibility_menu_sends_no_post
+    ada     = Rubbs::Common::Auth::Identity.new(id: 7, name: 'Ada')
+    session = Rubbs::Test::Session.new(keys: [*'Hi'.chars, :ctrl_s, :escape], identity: ada)
+    screen  = TTG::Fediverse::Screen.new(session)
+    asked   = []
+    screen.define_singleton_method(:call) do |op, **fields|
+      asked << [op, fields]
+      nil
+    end
+    capture_io { screen.send(:write) }
+    assert_empty asked
+  end
 end

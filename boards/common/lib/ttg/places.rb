@@ -11,11 +11,11 @@ module TTG
   # does.
   module Places
     # Whether the board is tied to the Central (Rubbs.board's +central+).
-    CENTRAL = ->(_session) { !Rubbs.config.central.nil? }
+    CENTRAL = ->(_session) { !Rubbs.config.central.nil? } #: condition
     # Whether the caller is a sysop on a board tied to the Central.
-    SYSOP = ->(session) { CENTRAL.call(session) && session.identity.role?(:sysop) }
+    SYSOP = ->(session) { CENTRAL.call(session) && session.identity.role?(:sysop) } #: condition
     # Whether the caller has an account on a board tied to the Central.
-    ACCOUNT = ->(session) { CENTRAL.call(session) && session.identity.signed_in? }
+    ACCOUNT = ->(session) { CENTRAL.call(session) && session.identity.signed_in? } #: condition
 
     # Adds the places to the profile of every caller of this process.
     def self.offer

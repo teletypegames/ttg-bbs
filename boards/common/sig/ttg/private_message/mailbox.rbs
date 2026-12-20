@@ -1,0 +1,61 @@
+module TTG
+  module PrivateMessage
+    class Mailbox
+      # The box on the screen: the letters to the caller, or theirs.
+      type box = :inbox | :outbox
+
+      # What a line of the list leads to: a letter's id, or a step.
+      type choice = Rubbs::Common::json | ::Symbol
+
+      @screen: TTG::Screen
+
+      @session: Rubbs::Common::Line::Session
+
+      @narrative: Narrative
+
+      @box: box
+
+      PAGE: ::Hash[::Symbol, ::Integer]
+
+      def initialize: (Rubbs::Common::Line::Session session, Narrative narrative) -> void
+
+      def run: () -> nil
+
+      private
+
+      def say: (::Symbol key) -> ::String
+
+      def field_label: (::Symbol key) -> ::String
+
+      def page: () -> ::Integer
+
+      def ask: (::Symbol op, **Rubbs::Common::json fields) -> Rubbs::Common::Central::answer
+
+      def list: (::Array[letter] letters) -> ::Array[TTG::Screen::item[choice]]
+
+      def label: (letter entry, ::Integer index) -> ::String
+
+      def letter: (::Integer id) -> void
+
+      def letter_items: () -> ::Array[TTG::Screen::item[::Symbol]]
+
+      def show: (letter entry) -> void
+
+      def write: (?to: Rubbs::Common::json, ?subject: Rubbs::Common::json, ?reply_to: Rubbs::Common::json) -> void
+
+      def sent: (::String result) -> void
+
+      def deleted: (Rubbs::Common::Central::answer answer) -> void
+
+      def blocked: (Rubbs::Common::json name) -> void
+
+      def reply_subject: (Rubbs::Common::json subject) -> Rubbs::Common::json
+
+      def when_text: (::_ToS iso) -> ::String
+
+      def guest: () -> nil
+
+      def away: () -> nil
+    end
+  end
+end

@@ -90,37 +90,80 @@ module TTG
       database :fediverse, MIGRATIONS
 
       op(:me) { |actor, **| account(actor) { store.me(actor) } }
-      op(:enable) { |actor, handle: nil, **| account(actor) { store.enable(actor, handle: handle) } }
+      op(:enable) do |actor, handle: nil, **|
+        # @type var handle: _ToS?
+        account(actor) { store.enable(actor, handle: handle) }
+      end
       op(:disable) { |actor, **| account(actor) { store.disable(actor) } }
-      op(:arcade) { |actor, on: false, **| account(actor) { store.arcade(actor, on: on == true) } }
+      op(:arcade) do |actor, on: false, **|
+        # @type var on: Rubbs::Common::json
+        account(actor) { store.arcade(actor, on: on == true) }
+      end
       op(:ask) do |actor, kind: '', text: nil, target: nil, visibility: 'public', reply_to: nil, **|
+        # @type var kind: _ToS
+        # @type var text: _ToS?
+        # @type var target: _ToS?
+        # @type var visibility: _ToS?
+        # @type var reply_to: Store::post_id
         account(actor) { store.ask(actor, kind: kind, text: text, target: target, visibility: visibility, reply_to: reply_to) }
       end
-      op(:inbox) { |actor, before: nil, limit: 20, **| account(actor) { store.inbox(actor, before: before, limit: limit) } }
-      op(:read) { |actor, id: 0, **| account(actor) { store.read(actor, id) } }
+      op(:inbox) do |actor, before: nil, limit: 20, **|
+        # @type var before: _ToI?
+        # @type var limit: _ToI
+        account(actor) { store.inbox(actor, before: before, limit: limit) }
+      end
+      op(:read) do |actor, id: 0, **|
+        # @type var id: _ToI
+        account(actor) { store.read(actor, id) }
+      end
       op(:following) { |actor, **| account(actor) { store.following(actor) } }
-      op(:counts, actor: false) { |_, paths: [], **| store.counts(paths) }
+      op(:counts, actor: false) do |_, paths: [], **|
+        # @type var paths: Array[_ToS] | _ToS | nil
+        store.counts(paths)
+      end
 
-      op(:pending, actor: false) { |_, after: 0, **| host { store.pending(after: after) } }
-      op(:answer, actor: false) { |_, id: 0, result: 'ok', detail: nil, **|
+      op(:pending, actor: false) do |_, after: 0, **|
+        # @type var after: _ToI
+        host { store.pending(after: after) }
+      end
+      op(:answer, actor: false) do |_, id: 0, result: 'ok', detail: nil, **|
+        # @type var id: _ToI
+        # @type var result: _ToS
+        # @type var detail: _ToS?
         host {
           store.answer(id, result: result, detail: detail)
         }
-      }
-      op(:deliver, actor: false) do |_, **fields|
-        host { store.deliver(**fields.slice(:account_id, :object_uri, :text, :author, :kind, :author_name, :url, :visibility)) }
       end
-      op(:withdraw, actor: false) { |_, object_uri: '', **| host { store.withdraw(object_uri) } }
+      op(:deliver, actor: false) do |_, **fields|
+        # @type var fields: Hash[Symbol, Rubbs::Common::json]
+        delivered = fields.slice(:account_id, :object_uri, :text, :author, :kind, :author_name, :url, :visibility)
+        host { store.deliver(**delivered) } # steep:ignore InsufficientKeywordArguments
+      end
+      op(:withdraw, actor: false) do |_, object_uri: '', **|
+        # @type var object_uri: _ToS
+        host { store.withdraw(object_uri) }
+      end
       op(:follows, actor: false) do |_, account_id: 0, follows: [], followers: 0, **|
+        # @type var account_id: _ToI
+        # @type var follows: Array[Store::follow]?
+        # @type var followers: _ToI
         host { store.follows(account_id: account_id, follows: follows, followers: followers) }
       end
-      op(:store_counts, actor: false) { |_, rows: [], **| host { store.store_counts(rows) } }
-      op(:events, actor: false) { |_, after: nil, **| host { Events.new(database, context.databases).since(after) } }
+      op(:store_counts, actor: false) do |_, rows: [], **|
+        # @type var rows: Array[Store::count_row]?
+        host { store.store_counts(rows) }
+      end
+      op(:events, actor: false) do |_, after: nil, **|
+        # @type var after: Hash[String | Symbol, Events::cursor_value]?
+        db = database #: Sequel::Database
+        host { Events.new(db, context.databases).since(after) }
+      end
 
       # A service on the Central's +context+.
       def initialize(context)
         super
-        @store = Store.new(database)
+        db = database #: Sequel::Database
+        @store = Store.new(db)
       end
 
       # The Store.
@@ -146,6 +189,9 @@ module TTG
     # The likes, boosts and replies of the site's pages at +paths+: a Hash by
     # path of Hashes with <tt>'likes'</tt>, <tt>'boosts'</tt>, <tt>'replies'</tt>
     # (empty when the Central does not answer).
-    def self.counts(paths) = central.call(:counts, nil, paths: Array(paths))['counts'] || {}
+    def self.counts(paths)
+      counts = central.call(:counts, nil, paths: Array(paths))['counts'] #: Hash[String, Hash[String, Rubbs::Common::json]]?
+      counts || {}
+    end
   end
 end

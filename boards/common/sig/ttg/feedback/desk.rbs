@@ -1,0 +1,42 @@
+module TTG
+  module Feedback
+    class Desk
+      # What a line of the list leads to: a feedback's id, or a step.
+      type choice = Rubbs::Common::json | ::Symbol
+
+      @screen: TTG::Screen
+
+      @session: Rubbs::Common::Line::Session
+
+      @state: ::String?
+
+      PAGE: ::Hash[::Symbol, ::Integer]
+
+      MARKS: ::Array[[::String, ::String]]
+
+      def initialize: (Rubbs::Common::Line::Session session) -> void
+
+      def run: () -> nil
+
+      private
+
+      def page: () -> ::Integer
+
+      def ask: (::Symbol op, **Rubbs::Common::json fields) -> Rubbs::Common::Central::answer
+
+      def list_items: (::Array[entry] items) -> ::Array[TTG::Screen::item[choice]]
+
+      def label: (entry entry, ::Integer index) -> ::String
+
+      def item: (::Integer id) -> void
+
+      def show: (entry entry) -> void
+
+      def facts: (entry entry) -> void
+
+      def act: (entry entry) -> void
+
+      def refused: (Rubbs::Common::json result) -> nil
+    end
+  end
+end

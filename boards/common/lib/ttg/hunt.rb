@@ -18,7 +18,7 @@ module TTG
     end
 
     # The Central's hunt service.
-    def self.proxy = Rubbs.central(Rubbs::Common::Hunt::Service)
+    def self.proxy = Rubbs.central(Rubbs::Common::Hunt::Service) #: Rubbs::Common::Central::Proxy & _Proxy
 
     # Shows the caller on +session+ their hunt (+hunt+, a slug; the one in
     # season by default). Returns +nil+.

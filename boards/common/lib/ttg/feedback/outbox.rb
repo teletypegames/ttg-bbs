@@ -73,18 +73,22 @@ module TTG
       # says "not now", it stays), +:held+ (the Central holds this one back,
       # it stays) or +:dropped+ (too old, broken, or refused for good; logged).
       def self.deliver_one(path, now)
-        item = JSON.parse(File.read(path))
-        return drop(path, 'too old') || :dropped if now - Time.iso8601(item['at']) > KEEP
+        item = JSON.parse(File.read(path)) #: kept
+        if now - Time.iso8601(item['at']) > KEEP
+          return drop(path, 'too old') || :dropped #: outcome
+        end
 
         result = Feedback.box.call(:submit, actor_of(item['actor']), **fields_of(item), at: item['at'])['result']
         return :later if LATER.include?(result)
         return :held if HELD.include?(result)
-        return drop(path, "refused: #{result}") || :dropped unless result == 'ok'
+        unless result == 'ok'
+          return drop(path, "refused: #{result}") || :dropped #: outcome
+        end
 
         File.delete(path)
         :sent
       rescue JSON::ParserError, ArgumentError, SystemCallError => e
-        drop(path, "#{e.class}: #{e.message}") || :dropped
+        drop(path, "#{e.class}: #{e.message}") || :dropped #: outcome
       end
 
       # The Actor of a kept Hash.

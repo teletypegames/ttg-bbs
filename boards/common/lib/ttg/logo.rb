@@ -12,16 +12,21 @@ module TTG
   # (<tt>logo/mini-c64.yml</tt>), over the profile.
   module Logo
     # The folder of the drawings.
-    DIR = File.join(__dir__, 'logo')
+    DIR = File.join(__dir__.to_s, 'logo')
     # The file of each face's drawing.
-    FILES = { modern: 'modern.yml', petscii: 'c64.yml', mini_modern: 'mini-modern.yml', mini_petscii: 'mini-c64.yml' }.freeze
+    FILES = {
+      modern:       'modern.yml',
+      petscii:      'c64.yml',
+      mini_modern:  'mini-modern.yml',
+      mini_petscii: 'mini-c64.yml'
+    }.freeze #: Hash[face, String]
 
     # The drawing for +face+, +:modern+ or +:petscii+ (or the small mark,
     # +:mini_modern+, +:mini_petscii+): a Rubbs::Common::Art, loaded once. Raises
     # KeyError for another.
     def self.art(face)
-      @arts ||= {}
-      @arts[face] ||= Rubbs::Common::Art.load(File.join(DIR, FILES.fetch(face)))
+      arts = @arts ||= {} #: Hash[face, Rubbs::Common::Art]
+      arts[face] ||= Rubbs::Common::Art.load(File.join(DIR, FILES.fetch(face)))
     end
 
     # The logo as a Rubbs::Common::Call::Splash, for Rubbs::Common::Call::Terminal.flow: centred, PRESS ANY

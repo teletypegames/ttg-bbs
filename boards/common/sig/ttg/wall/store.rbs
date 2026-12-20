@@ -1,0 +1,95 @@
+module TTG
+  module Wall
+    class Store
+      # Why a note is not taken.
+      type refusal = :empty | :name_needed | :barred | :too_soon | :limited | :unknown_note
+
+      # What a note's id is given as: an Integer or its digits (a field of the request).
+      type id = ::_ToI
+
+      # A note as the ops answer it: its row's columns, +guest+ and +sysop+
+      # as booleans, the name and origin of the note it answers.
+      type note = ::Sequel::row
+
+      # A note from before the wall (Store#import): +board+, +name+, +text+,
+      # +created_at+ by name, as a board sends them.
+      type imported_row = ::Hash[::Symbol | ::String, Rubbs::Common::json]
+
+      @db: ::Sequel::Database
+
+      @accounts: Rubbs::Common::Auth::Directory?
+
+      ACCOUNT_GAP: ::Integer
+
+      ACCOUNT_HOURLY: ::Integer
+
+      GUEST_GAP: ::Integer
+
+      GUEST_DAILY: ::Integer
+
+      GUESTS_HOURLY: ::Integer
+
+      MAX: ::Integer
+
+      KEEP_DAYS: ::Integer
+
+      def initialize: (::Sequel::Database db, ?Rubbs::Common::Auth::Directory? accounts) -> void
+
+      def post: (Rubbs::Common::Central::Actor actor, board: ::_ToS, text: ::_ToS, ?reply_to: id?) -> (refusal | { id: ::Integer })
+
+      def recent: (?board: ::_ToS?, ?before: id?, ?limit: id) -> { notes: ::Array[note] }
+
+      def since: (?board: ::_ToS?, ?after: id) -> { notes: ::Array[note] }
+
+      def withdraw: (Rubbs::Common::Central::Actor actor, id id) -> (:ok | :unknown_note)
+
+      def hide: (id id, by: ::_ToS, ?reason: ::_ToS?) -> (:ok | :unknown_note)
+
+      def unhide: (id id) -> (:ok | :unknown_note)
+
+      def bar: (id id, hours: ::_ToF, by: ::_ToS) -> (:ok | :unknown_note)
+
+      def statistics: () -> { notes: ::Hash[[::String, bool], ::Integer], hidden: ::Integer }
+
+      def moderation: (?before: id?, ?limit: id) -> { notes: ::Array[note] }
+
+      def import: (::Array[imported_row] rows) -> ::Integer
+
+      def fediverse: (board: ::_ToS, name: ::_ToS, text: ::_ToS, origin: ::_ToS, ?reply_to: ::_ToS?, ?created_at: ::_ToS?) -> (:empty | { id: ::Integer })
+
+      def fediverse_withdraw: (::_ToS origin) -> (:ok | :unknown_note)
+
+      def hidden: (::Array[id]? ids) -> { ids: ::Array[::Integer] }
+
+      private
+
+      def answered: (::_ToS board, ::_ToS? reply_to) -> ::Integer?
+
+      def imported: (::Hash[::Symbol, Rubbs::Common::json] row) -> ::Sequel::row
+
+      def visible: () -> ::Sequel::Dataset[::Sequel::row]
+
+      def scope: (::_ToS? board) -> ::Sequel::Dataset[::Sequel::row]
+
+      def present: (::Array[::Sequel::row] rows, ?hidden: bool) -> ::Array[note]
+
+      def row: (Rubbs::Common::Central::Actor actor, ::_ToS board, ::String text, id? reply_to) -> ::Sequel::row
+
+      def limit: (Rubbs::Common::Central::Actor actor) -> (:too_soon | :limited)?
+
+      def own: (Rubbs::Common::Central::Actor actor) -> ::Sequel::Dataset[::Sequel::row]
+
+      def guests_this_hour: () -> ::Integer
+
+      def published: (::_ToS? time) -> ::String
+
+      def barred?: (::_ToS? key) -> bool
+
+      def ago: (::Integer seconds) -> ::String
+
+      def forget_old_keys: () -> ::Integer
+
+      def now: () -> ::String
+    end
+  end
+end

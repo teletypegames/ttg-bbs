@@ -1,0 +1,61 @@
+module TTG
+  module WarpJunction
+    class Store
+      # The map of a score: a number (or its text); +nil+ for every map.
+      type map = ::Integer | ::String | nil
+
+      # A row of a list (#top).
+      type entry = { rank: ::Integer, name: ::String, account: bool, score: ::Integer, delivered: ::Integer }
+
+      @db: Sequel::Database
+
+      RECORD: ::Array[::Symbol]
+
+      MODES: ::Array[::String]
+
+      MINT_HOURLY: ::Integer
+
+      TOKEN_HOURLY: ::Integer
+
+      CALLER_HOURLY: ::Integer
+
+      CODE_MINUTES: ::Integer
+
+      CODE_LETTERS: ::String
+
+      MAX_ROWS: ::Integer
+
+      def initialize: (Sequel::Database db, ?Rubbs::Common::Auth::Directory? _accounts) -> void
+
+      def mint: (::_ToS? caller_key) -> (:limited | { token: ::String })
+
+      def hello: (::_ToS? token) -> (:unknown_token | { name: ::String? })
+
+      def record: (token: ::_ToS?, mode: ::_ToS, map: map, initials: ::_ToS, score: ::_ToI, delivered: ::_ToI, frame: ::_ToI, ?caller_key: ::_ToS?) -> (:unknown_token | :bad_score | :limited | { rank: ::Integer? })
+
+      def top: (::_ToS mode, ?map map, ?::_ToI limit) -> { rows: ::Array[entry] }
+
+      def pair: (::_ToS? token) -> (:unknown_token | { code: ::String })
+
+      def redeem: (Rubbs::Common::Central::Actor actor, ::_ToS? code) -> (:login_needed | :unknown_code | :ok)
+
+      private
+
+      def best: (::String mode, map map) -> Sequel::Dataset[Sequel::row]
+
+      def rank: (::String mode, map map, ::String token_hash) -> ::Integer?
+
+      def present: (Sequel::row row, ::Integer rank) -> entry
+
+      def token_row: (::_ToS? token) -> Sequel::row?
+
+      def limited?: (::String token_hash, ::_ToS? caller_key) -> bool?
+
+      def since: (::Symbol table, **::String where) -> ::Integer
+
+      def digest: (::String token) -> ::String
+
+      def now: () -> ::String
+    end
+  end
+end

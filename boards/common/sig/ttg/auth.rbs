@@ -1,0 +1,13 @@
+module TTG
+  module Auth
+    URL: ::String
+
+    PORT: ::Integer
+
+    ROLES: ::Hash[::String, ::String]
+
+    NEW: ::Array[::String]
+  end
+
+  AUTH: Rubbs::Common::Auth::Remote
+end

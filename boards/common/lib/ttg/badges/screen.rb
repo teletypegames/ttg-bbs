@@ -9,7 +9,7 @@ module TTG
     # Hall of Badges, how many have each and who was first.
     class Screen
       # The badges on a screen: a C64 has fewer rows.
-      PAGE = { modern: 9, petscii: 5 }.freeze
+      PAGE = { modern: 9, petscii: 5 }.freeze #: Hash[Rubbs::Common::Line::Session::face, Integer]
 
       # The badges of the caller on +session+.
       def initialize(session)
@@ -34,7 +34,7 @@ module TTG
 
       private
 
-      def proxy = Rubbs.central(Rubbs::Common::Badges::Service)
+      def proxy = Rubbs.central(Rubbs::Common::Badges::Service) #: Rubbs::Common::Central::Proxy & _Proxy
 
       def actor = Rubbs::Common::Central::Actor.of(@session)
 
@@ -85,7 +85,7 @@ module TTG
       end
 
       def items(badges)
-        items = []
+        items = [] #: Array[TTG::Screen::item[choice]]
         items << ['Next', :next] if (@page + 1) * size < badges.size
         items << ['First', :first] if @page.positive?
         items << ['Hall of Badges', :hall]

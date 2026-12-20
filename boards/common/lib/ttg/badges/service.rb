@@ -30,14 +30,15 @@ module TTG
         return unless context.accounts
 
         before = LAUNCH.iso8601
-        Rubbs::Common::Auth::AccountModel.where { created_at < before }.select_map(%i[id name]).each do |id, name|
+        Rubbs::Common::Auth::AccountModel.where(Sequel[:created_at] < before).select_map(%i[id name]).each do |id, name|
           engine.grant(id, name, badge, board: 'network')
         end
       end
 
       def past(db, table, event, column)
         rows = context.databases[db]&.[](table) or return
-        return if database[:badge_events].where(name: event.to_s).any?
+        own  = database #: Sequel::Database
+        return if own[:badge_events].where(name: event.to_s).any?
 
         rows.exclude(column => nil).each do |row|
           at = Time.parse(row[:created_at].to_s)

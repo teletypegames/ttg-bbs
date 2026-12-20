@@ -40,7 +40,7 @@ module TTG
       # (default: its name), or takes it back when it had one: +{ handle: }+,
       # +:bad_handle+ or +:handle_taken+.
       def enable(actor, handle: nil)
-        handle = (handle.to_s.empty? ? actor.name.to_s : handle.to_s).downcase.gsub(/[^a-z0-9_]/, '_')[0, 30]
+        handle = (handle.to_s.empty? ? actor.name.to_s : handle.to_s).downcase.gsub(/[^a-z0-9_]/, '_')[0, 30] #: String
         return :bad_handle unless HANDLE.match?(handle)
         return :handle_taken if @db[:fedi_people].where(handle: handle).exclude(account_id: actor.id).any?
 
@@ -102,7 +102,10 @@ module TTG
       # The reactions of the site's pages at +paths+: +{ counts: { path => { likes:, boosts:, replies: } } }+.
       def counts(paths)
         rows = @db[:fedi_counts].where(path: Array(paths).map(&:to_s).first(100)).all
-        { counts: rows.to_h { |row| [row[:path], row.slice(:likes, :boosts, :replies)] } }
+        counts = rows.to_h do |row|
+          [row[:path], row.slice(:likes, :boosts, :replies)] #: [String, Sequel::row]
+        end
+        { counts: counts }
       end
 
       # For the host: the people (all of them, for their actors), the
@@ -197,7 +200,7 @@ module TTG
       end
 
       def post_row(row, actor, text, visibility, reply_to)
-        text = Rubbs::Common::Text.clean(text.to_s).strip[0, MAX]
+        text = Rubbs::Common::Text.clean(text.to_s).strip[0, MAX] #: String
         return :empty if text.empty?
 
         visibility = VISIBILITIES.include?(visibility.to_s) ? visibility.to_s : 'public'

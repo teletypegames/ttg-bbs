@@ -42,7 +42,7 @@ module TTG
       # +:name_needed+ (a guest without a name), +:barred+, +:too_soon+,
       # +:limited+, +:unknown_note+ (the note answered is not on this wall).
       def post(actor, board:, text:, reply_to: nil)
-        text = Rubbs::Common::Text.line(text)[0, MAX]
+        text = Rubbs::Common::Text.line(text)[0, MAX] #: String
         return :empty if text.empty?
         return :name_needed if actor.guest? && actor.name.to_s.empty?
         return :barred if actor.guest? && barred?(actor.caller_key)
@@ -107,7 +107,9 @@ module TTG
       # The walls in numbers, for a dashboard: +notes+ ([board, guest?] =>
       # visible notes) and +hidden+ (hidden notes).
       def statistics
-        notes = visible.group_and_count(:board, :guest).to_h { |row| [[row[:board], row[:guest] == 1], row[:count]] }
+        notes = visible.group_and_count(:board, :guest).to_h do |row|
+          [[row[:board], row[:guest] == 1], row[:count]] #: [[String, bool], Integer]
+        end
         { notes: notes, hidden: @db[:wall].exclude(hidden_at: nil).count }
       end
 
@@ -134,7 +136,7 @@ module TTG
       # +created_at+ when it was written (now, when later or unreadable).
       # +{ id: }+, or +:empty+.
       def fediverse(board:, name:, text:, origin:, reply_to: nil, created_at: nil)
-        text = Rubbs::Common::Text.clean(text.to_s).strip[0, MAX]
+        text = Rubbs::Common::Text.clean(text.to_s).strip[0, MAX] #: String
         return :empty if text.empty? || origin.to_s.empty?
 
         found = @db[:wall].where(origin: origin.to_s).get(:id) and return { id: found }

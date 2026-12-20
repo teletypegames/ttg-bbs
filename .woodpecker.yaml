@@ -30,6 +30,13 @@ steps:
       - bundle install --jobs 4 --quiet
       - bundle exec rake
 
+  # ttg-common and impostor are typed in full: lib/ against sig/ (Steepfile, strict level).
+  - name: steep
+    image: ruby:3.2
+    commands:
+      - bundle install --jobs 4 --quiet
+      - bundle exec rake types
+
   - name: rdoc-common
     image: ruby:4.0
     commands:
@@ -54,7 +61,7 @@ steps:
 
   - name: deploy
     image: git.teletypegames.org/build/deploy-ssh@sha256:fb8ecb379f8cc51f71bde135d51c786f68e303aaaa3db9cbae5e52b4241da36c
-    depends_on: [rubocop, test, rdoc-common, scenarios, check]
+    depends_on: [rubocop, test, steep, rdoc-common, scenarios, check]
     environment:
       DEPLOY_SSH_KEY:
         from_secret: deploy_ssh_key

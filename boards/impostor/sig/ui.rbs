@@ -1,0 +1,10 @@
+module UI
+  include Rubbs::Petscii::Colors
+
+  # The options of the board's goodbye (Rubbs::Common::Call::Flow#goodbye).
+  type goodbye = { clear: bool, color: String, bar: String, art: Array[String] }
+
+  LOGO: Array[String]
+
+  GOODBYE: goodbye
+end

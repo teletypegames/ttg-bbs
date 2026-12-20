@@ -1,0 +1,63 @@
+module TTG
+  module Badges
+    class Screen
+      # A badge of the caller as the Central answers it (the +mine+ op of
+      # Rubbs::Common::Badges::Service over JSON): the badge, how far the
+      # caller is (+value+ of the +goals+, [tier, goal] each) and the tiers
+      # +earned+ (an empty String for a badge without tiers).
+      type badge = { "key" => ::String, "title" => ::String, "hint" => ::String, "emblem" => ::String, "color" => ::String, "board" => ::String, "secret" => bool, "value" => ::Integer | ::Float, "goals" => ::Array[[ ::String?, ::Integer | ::Float ]], "earned" => ::Array[::String] }
+
+      # A badge in the Hall of Badges (the +hall+ op): how many callers have
+      # it and who was first.
+      type hall_row = { "key" => ::String, "title" => ::String, "hint" => ::String, "emblem" => ::String, "color" => ::String, "board" => ::String, "secret" => bool, "count" => ::Integer, "first" => ::String?, "first_at" => ::String? }
+
+      # What the caller picks under the badges.
+      type choice = :next | :first | :hall | :back
+
+      # The ops of the Central's badges service the screen asks, as its proxy answers them.
+      interface _Proxy
+        def mine: (Rubbs::Common::Central::Actor actor) -> { ?"result" => ::String, ?"badges" => ::Array[badge] }
+
+        def hall: () -> { ?"result" => ::String, ?"badges" => ::Array[hall_row] }
+      end
+
+      @session: Rubbs::Common::Line::Session
+
+      @screen: TTG::Screen
+
+      @page: ::Integer
+
+      PAGE: ::Hash[Rubbs::Common::Line::Session::face, ::Integer]
+
+      def initialize: (Rubbs::Common::Line::Session session) -> void
+
+      def run: () -> nil
+
+      private
+
+      def proxy: () -> (Rubbs::Common::Central::Proxy & _Proxy)
+
+      def actor: () -> Rubbs::Common::Central::Actor
+
+      def mine: () -> ::Array[badge]?
+
+      def size: () -> ::Integer
+
+      def ordered: (::Array[badge] badges) -> ::Array[badge]
+
+      def show: (::Array[badge] badges) -> void
+
+      def draw: (badge badge) -> void
+
+      def emblem: (badge | hall_row badge) -> ::String?
+
+      def tiers: (badge badge) -> ::String
+
+      def progress: (badge badge) -> ::String
+
+      def items: (::Array[badge] badges) -> ::Array[TTG::Screen::item[choice]]
+
+      def hall: () -> void
+    end
+  end
+end

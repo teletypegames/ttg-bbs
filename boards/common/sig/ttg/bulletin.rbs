@@ -1,0 +1,30 @@
+module TTG
+  module Bulletin
+    # Where the lines of the day come from, given as an object.
+    interface _Source
+      def call: (::Time at) -> ::Array[::_ToS]
+    end
+
+    # Where the lines of the day come from: a callable given the Time.
+    type source = ^(::Time at) -> ::Array[::_ToS] | (::Object & _Source)
+
+    # The bulletin for a caller: its lines and its day (<tt>YYYY-MM-DD</tt>, as the Central answers it).
+    type today = { lines: ::Array[::String], day: Rubbs::Common::json }
+
+    self.@source: source?
+
+    MIGRATIONS: ::Array[::String]
+
+    MAX_LINES: ::Integer
+
+    attr_writer self.source: source?
+
+    def self.lines: (?::Time at) -> ::Array[::String]
+
+    def self.board: () -> Rubbs::Common::Central::Proxy
+
+    def self.today: (Rubbs::Common::Central::Actor::_Caller session) -> today
+
+    def self.seen: (Rubbs::Common::Central::Actor::_Caller session, Rubbs::Common::json day) -> nil
+  end
+end

@@ -1,0 +1,89 @@
+module TTG
+  module Fediverse
+    class Store
+      # Why a request is not taken.
+      type refusal = :off | :bad_kind | :bad_target | :empty | :unknown_post | :limited
+
+      # The columns of a request row, before it is stored.
+      type request = ::Hash[::Symbol, ::String | ::Integer | nil]
+
+      # A follow as the host sends it: +handle+ and +state+ by name.
+      type follow = ::Hash[::Symbol | ::String, Rubbs::Common::json]
+
+      # The reactions of a page as the host sends them: +path+, +likes+,
+      # +boosts+, +replies+ by name.
+      type count_row = ::Hash[::Symbol | ::String, ::Integer | ::Float | ::String | nil]
+
+      # What a post's id is given as (a field of the request).
+      type post_id = (::Object & ::_ToI)?
+
+      @db: ::Sequel::Database
+
+      HANDLE: ::Regexp
+
+      KINDS: ::Array[::String]
+
+      VISIBILITIES: ::Array[::String]
+
+      MAX: ::Integer
+
+      HOURLY: ::Integer
+
+      KEEP: ::Integer
+
+      def initialize: (::Sequel::Database db) -> void
+
+      def me: (Rubbs::Common::Central::Actor actor) -> { person: ::Sequel::row?, unread: ::Integer }
+
+      def enable: (Rubbs::Common::Central::Actor actor, ?handle: ::_ToS?) -> (:bad_handle | :handle_taken | { handle: ::String })
+
+      def disable: (Rubbs::Common::Central::Actor actor) -> (:ok | :unknown)
+
+      def arcade: (Rubbs::Common::Central::Actor actor, on: bool) -> :ok
+
+      def ask: (Rubbs::Common::Central::Actor actor, kind: ::_ToS, ?text: ::_ToS?, ?target: ::_ToS?, ?visibility: ::_ToS?, ?reply_to: post_id) -> (refusal | { id: ::Integer })
+
+      def inbox: (Rubbs::Common::Central::Actor actor, ?before: ::_ToI?, ?limit: ::_ToI) -> { posts: ::Array[::Sequel::row] }
+
+      def read: (Rubbs::Common::Central::Actor actor, ::_ToI id) -> (:ok | :unknown_post)
+
+      def following: (Rubbs::Common::Central::Actor actor) -> { follows: ::Array[::Sequel::row], followers: ::Integer, requests: ::Array[::Sequel::row] }
+
+      def counts: (::Array[::_ToS] | ::_ToS | nil paths) -> { counts: ::Hash[::String, ::Sequel::row] }
+
+      def pending: (?after: ::_ToI) -> { people: ::Array[::Sequel::row], requests: ::Array[::Sequel::row] }
+
+      def answer: (::_ToI id, result: ::_ToS, ?detail: ::_ToS?) -> :ok
+
+      def deliver: (account_id: ::_ToI, object_uri: ::_ToS, text: ::_ToS, author: ::_ToS, ?kind: ::_ToS, ?author_name: ::_ToS?, ?url: ::_ToS?, ?visibility: ::_ToS) -> (:unknown | { id: ::Integer })
+
+      def withdraw: (::_ToS object_uri) -> { count: ::Integer }
+
+      def follows: (account_id: ::_ToI, ?follows: ::Array[follow]?, ?followers: ::_ToI) -> :ok
+
+      def store_counts: (::Array[count_row]? rows) -> { count: ::Integer }
+
+      private
+
+      def recent_requests: (::Integer? account_id) -> ::Array[::Sequel::row]
+
+      def enabled?: (::_ToI? account_id) -> bool
+
+      def request_row: (Rubbs::Common::Central::Actor actor, ::String kind, ::_ToS? text, ::_ToS? target, ::_ToS? visibility, post_id reply_to) -> (request | :bad_target | :empty | :unknown_post)
+
+      def post_row: (request row, Rubbs::Common::Central::Actor actor, ::_ToS? text, ::_ToS? visibility, post_id reply_to) -> (request | :empty | :unknown_post)
+
+      def unread: (::Integer? account_id) -> ::Integer
+
+      def present_person: (::Sequel::row row) -> ::Sequel::row
+
+      def present_post: (::Sequel::row row) -> ::Sequel::row
+
+      def forget_old: (::Integer account_id) -> ::Integer?
+
+      def ago: (::Integer seconds) -> ::String
+
+      def now: () -> ::String
+    end
+  end
+end

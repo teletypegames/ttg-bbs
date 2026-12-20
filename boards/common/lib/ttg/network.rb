@@ -25,7 +25,7 @@ module TTG
       'Q99775'   => { name: 'Commodore 64', directory: 'c64', games: true },
       'Q868568'  => { name: 'Commodore Plus/4', directory: 'plus4', games: false },
       'Q1115913' => { name: 'Commodore 16', directory: 'plus4', games: false }
-    }.freeze
+    }.freeze #: Hash[String, machine]
 
     # The QID of the Commodore 64, the machine of every Commodex game.
     C64 = 'Q99775'
@@ -52,7 +52,7 @@ module TTG
       [
         (['its games on Commodex BBS', 'commodex', nil] if machine[:games]),
         ["our #{machine[:name]} titles on WarpEngine BBS", 'warp-engine', "directory:#{machine[:directory]}"]
-      ].compact
+      ].compact #: Array[link]
     end
 
     # The links of a Commodex game: its machine on Siliconia BBS and the C64 Directory.
@@ -63,7 +63,9 @@ module TTG
 
     # The links of the WarpEngine BBS Directory +id+: its machines on Siliconia BBS.
     def self.directory_links(id)
-      MACHINES.filter_map { |qid, m| ["the #{m[:name]} on Siliconia BBS", 'siliconia', "machine:#{qid}"] if m[:directory] == id }
+      MACHINES.filter_map do |qid, m|
+        ["the #{m[:name]} on Siliconia BBS", 'siliconia', "machine:#{qid}"] if m[:directory] == id
+      end #: Array[link]
     end
 
     # The links of +links+ whose board answers (has a port).

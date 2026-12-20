@@ -13,6 +13,8 @@ plugin (tools/ttg-marketplace); what follows is this repo's own.
   `/etc/ci-deploy/ttg-bbs.conf`, ufw, Kuma, the bbs-web and gate lists.
 - `boards/common` is ttg-common (a gem by path): shared TTG parts only; general BBS machinery goes
   to rubbs (engines/rubbs). Its RDoc is 100% (CI).
-- Before a push: `bundle exec rake` and `bundle exec rake rubocop` (CI runs both).
+- Before a push: `bundle exec rake`, `bundle exec rake rubocop` and `bundle exec rake types` (CI runs all three).
+- ttg-common (`boards/common`) and impostor (`boards/impostor`) are typed in full: `sig/` mirrors `lib/`, Steep checks both
+  at the strict level (root `Steepfile`); `steep/stubs` holds check-only declarations and is not shipped.
 - A change in `boards/<name>` restarts only that board on deploy; a change of the core
   (Gemfile.lock, boards/common, bbs.rb, boards.yml, compose.yaml, Dockerfile, bin/) restarts all.

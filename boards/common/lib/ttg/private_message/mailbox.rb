@@ -30,7 +30,8 @@ module TTG
           answer = ask(@box, limit: page)
           return away unless answer['letters']
 
-          case (choice = @screen.menu(list(answer['letters'])))
+          letters = answer['letters'] #: Array[letter]
+          case (choice = @screen.menu(list(letters)))
           when Integer then letter(choice)
           when :write then write
           when :toggle then @box = @box == :inbox ? :outbox : :inbox
@@ -41,7 +42,12 @@ module TTG
 
       private
 
-      def say(key) = @narrative.text(key, petscii: @screen.petscii?)
+      def say(key) = @narrative.text(key, petscii: @screen.petscii?) #: String
+
+      def field_label(key)
+        field = @narrative.field(key) #: Narrative::field
+        field[:label] #: String
+      end
 
       def page = PAGE.fetch(@screen.petscii? ? :petscii : :modern)
 
@@ -52,17 +58,19 @@ module TTG
         @screen.head(say(inbox ? :title : :sent_title), inbox ? say(:intro) : nil)
         @screen.paragraph(say(:empty), :meta) if letters.empty?
         [*letters.each_with_index.map { |entry, i| [label(entry, i), entry['id'], i < 9 ? (i + 1).to_s : false] },
-         [say(:write), :write, 'w'], [say(inbox ? :sent : :inbox), :toggle, inbox ? 's' : 'i'], [say(:back), :back, 'b']]
+         [say(:write), :write, 'w'], [say(inbox ? :sent : :inbox), :toggle, inbox ? 's' : 'i'],
+         [say(:back), :back, 'b']] #: Array[TTG::Screen::item[choice]]
       end
 
       def label(entry, index)
         who  = @box == :inbox ? entry['from_name'] : "to #{entry['to_name']}"
         mark = @box == :inbox && entry['read_at'].nil? ? " (#{say(:unread_mark)})" : ''
-        "#{index + 1} #{who}#{mark}: #{entry['subject'].to_s.empty? ? '…' : entry['subject']}"[0, @screen.cols - 6]
+        "#{index + 1} #{who}#{mark}: #{entry['subject'].to_s.empty? ? '…' : entry['subject']}"[0, @screen.cols - 6] #: String
       end
 
       def letter(id)
-        entry = ask(:read, id: id)['letter'] or return @screen.tell(say(:unavailable), :bad)
+        entry = ask(:read, id: id)['letter'] #: letter?
+        return @screen.tell(say(:unavailable), :bad) unless entry
 
         show(entry)
         case @screen.menu(letter_items)
@@ -73,7 +81,7 @@ module TTG
       end
 
       def letter_items
-        items = []
+        items = [] #: Array[TTG::Screen::item[Symbol]]
         items << [say(:reply), :reply] if @box == :inbox
         items << [say(:delete), :delete]
         items << [say(:block), :block, 'k'] if @box == :inbox
@@ -87,11 +95,15 @@ module TTG
       end
 
       def write(to: nil, subject: nil, reply_to: nil)
-        to ||= @screen.ask(@narrative.field(:to)[:label]) or return
-        subject ||= @screen.ask(@narrative.field(:subject)[:label]).to_s
-        body = @screen.edit("#{to}: #{subject}", max: @narrative.field(:body)[:max]) or return
+        to ||= @screen.ask(field_label(:to))
+        return unless to
 
-        sent(ask(:write, to: to, subject: subject, body: body, reply_to: reply_to)['result'])
+        subject ||= @screen.ask(field_label(:subject)).to_s
+        body_field = @narrative.field(:body) #: Narrative::field
+        body = @screen.edit("#{to}: #{subject}", max: body_field[:max]) or return
+
+        result = ask(:write, to: to, subject: subject, body: body, reply_to: reply_to)['result'] #: String
+        sent(result)
       end
 
       def sent(result)

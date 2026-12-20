@@ -59,6 +59,14 @@ One module under `TTG` in its own file (`lib/ttg/<part>.rb`, its data beside it
 in `lib/ttg/<part>/`), required from `lib/ttg/common.rb`, with a test and a row
 in the table above. Everything is RDoc-documented (CI fails below 100%).
 
+## Types
+
+Every module, class, constant and method of `lib/` has an RBS signature in
+`sig/` (shipped with the gem), on rubbs's own signatures. Steep checks all of
+`lib/` at the strict level from the repo root (`bundle exec rake types`, the CI
+`steep` step); a method without a signature is an error. A change to a method's
+parameters or return changes its signature in the same commit.
+
 ## Releasing
 
 Bump `ttg-common.gemspec`, commit, tag `vX.Y.Z` (annotated) and push both; CI

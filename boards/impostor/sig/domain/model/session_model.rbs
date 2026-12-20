@@ -1,0 +1,46 @@
+class SessionModel < Data
+  # Whether a cleaned field is of the shape the board keeps.
+  type shape = ^(String text) -> bool
+
+  LIMITS: Hash[Symbol, Integer]
+
+  EMAIL: Regexp
+
+  CODE: Regexp
+
+  SHAPES: Hash[Symbol, shape]
+
+  ANY: shape
+
+  attr_reader session_id: String?
+
+  attr_reader timestamp: String?
+
+  attr_reader player_name: String?
+
+  attr_reader code: String?
+
+  attr_reader feedback: String?
+
+  attr_reader email: String?
+
+  def self.new: (String? session_id, String? timestamp, String? player_name, String? code, String? feedback, String? email) -> instance
+              | (session_id: String?, timestamp: String?, player_name: String?, code: String?, feedback: String?, email: String?) -> instance
+
+  def self.fields: (**_ToS raw) -> Hash[Symbol, String]
+
+  def self.player?: (**_ToS raw) -> bool
+
+  def self.email?: (String text) -> bool
+
+  def self.from_row: (Rubbs::Common::Storage::Store::row row) -> SessionModel
+
+  private
+
+  def self.field: (Symbol name, _ToS value) -> [Symbol, String]?
+
+  public
+
+  def initialize: (String? session_id, String? timestamp, String? player_name, String? code, String? feedback, String? email) -> void
+                | (session_id: String?, timestamp: String?, player_name: String?, code: String?, feedback: String?, email: String?) -> void
+end

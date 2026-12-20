@@ -1,0 +1,36 @@
+module TTG
+  module Feedback
+    # A feedback as the Central answers it (Store#list, Store#read on the wire).
+    type entry = ::Hash[::String, Rubbs::Common::json]
+
+    MIGRATIONS: ::Array[::String]
+
+    DEFAULTS: ::Hash[::Symbol, ::String | ::Hash[::Symbol, ::Hash[::Symbol, ::String]] | ::Hash[::Symbol, ::String | ::Integer] | ::Hash[::Symbol, ::String | bool] | ::Hash[::Symbol, ::String]]
+
+    class Notifier
+      @hook: Rubbs::Common::Web::DiscordWebhook
+
+      def initialize: (::String? url) -> void
+
+      def call: (Store::notice row) -> ::Thread?
+    end
+
+    class Service < Rubbs::Common::Central::Service
+      @store: Store
+
+      def initialize: (Rubbs::Common::Central::Service::Context context) -> void
+
+      attr_reader store: Store
+    end
+
+    def self.box: () -> Rubbs::Common::Central::Proxy
+
+    def self.open: (Rubbs::Common::Line::Session session, ?narrative: Narrative | Narrative::given | ::String | nil, ?context: ::String?, ?kind: ::Symbol?) -> nil
+
+    def self.desk: (Rubbs::Common::Line::Session session) -> nil
+
+    def self.sender: (entry entry) -> ::String
+
+    def self.narrative_of: (Narrative | Narrative::given | ::String | nil given) -> Narrative
+  end
+end

@@ -1,0 +1,31 @@
+module TTG
+  module Logon
+    # The new letters as TTG::PrivateMessage.news answers them.
+    type news = { count: ::Integer, newest: Rubbs::Common::json }
+
+    # What ::ask answers: the bulletin and the new letters.
+    type answer = [ Bulletin::today, news ]
+
+    self.@hint: ::String?
+
+    WAIT: ::Integer
+
+    NOTHING: answer
+
+    attr_accessor self.hint: ::String?
+
+    def self.offer: () -> Rubbs::Common::Auth::Logins::hook
+
+    def self.greet: (Rubbs::Common::Line::Session session) -> ::String?
+
+    def self.words: (::Array[::String] lines, ::Integer letters) -> ::String?
+
+    def self.letter_words: (::Integer count) -> ::String
+
+    def self.ask: (Rubbs::Common::Line::Session session) -> answer
+
+    def self.seen: (Rubbs::Common::Line::Session session, Bulletin::today bulletin, news news) -> nil
+
+    def self.within: [T] () { () -> T } -> T?
+  end
+end

@@ -15,7 +15,7 @@ module TTG
       PAGE = { modern: 12, petscii: 9 }.freeze
       # What a step on a feedback item does: the menu label and the state it
       # sets (D, S, U; X deletes).
-      MARKS = [%w[Done done], %w[Spam spam], ['Unread again', 'new']].freeze
+      MARKS = [%w[Done done], %w[Spam spam], ['Unread again', 'new']].freeze #: Array[[String, String]]
 
       # The desk for the caller on +session+.
       def initialize(session)
@@ -30,7 +30,8 @@ module TTG
           answer = ask(:list, state: @state, limit: page)
           return refused(answer['result']) unless answer['items']
 
-          choice = @screen.menu(list_items(answer['items']))
+          items = answer['items'] #: Array[entry]
+          choice = @screen.menu(list_items(items))
           case choice
           when Integer then item(choice)
           when :toggle then @state = @state ? nil : 'new'
@@ -46,22 +47,23 @@ module TTG
       def ask(op, **fields) = Feedback.box.call(op, Rubbs::Common::Central::Actor.of(@session), **fields)
 
       def list_items(items)
-        counts = ask(:counts)['counts'] || {}
+        counts = ask(:counts)['counts'] || {} #: Hash[String, Integer]
         which  = @state ? 'The new ones:' : 'All of them, newest first:'
         @screen.head('Feedback desk', "#{counts.fetch('new', 0)} new, #{counts.values.sum} in all. #{which}")
         @screen.paragraph('Nothing here.', :meta) if items.empty?
         [*items.each_with_index.map { |entry, i| [label(entry, i), entry['id'], i < 9 ? (i + 1).to_s : false] },
-         [@state ? 'All of them' : 'Only the new ones', :toggle], ['Back', :back]]
+         [@state ? 'All of them' : 'Only the new ones', :toggle], ['Back', :back]] #: Array[TTG::Screen::item[choice]]
       end
 
       def label(entry, index)
         board = entry['board'].to_s.delete_suffix('-bbs')
         about = entry['subject'].to_s.empty? ? entry['body'].to_s.tr("\n", ' ') : entry['subject']
-        "#{index + 1} #{board} #{entry['kind']} #{Feedback.sender(entry)}: #{about}"[0, @screen.cols - 6]
+        "#{index + 1} #{board} #{entry['kind']} #{Feedback.sender(entry)}: #{about}"[0, @screen.cols - 6] #: String
       end
 
       def item(id)
-        entry = ask(:read, id: id)['item'] or return @screen.tell('That feedback is gone.', :bad)
+        entry = ask(:read, id: id)['item'] #: entry?
+        return @screen.tell('That feedback is gone.', :bad) unless entry
 
         show(entry)
         act(entry)
@@ -83,7 +85,8 @@ module TTG
       end
 
       def act(entry)
-        choice = @screen.menu([*MARKS, ['Delete', :delete, 'x'], ['Back', :back]])
+        items = [*MARKS, ['Delete', :delete, 'x'], ['Back', :back]] #: Array[TTG::Screen::item[String | Symbol]]
+        choice = @screen.menu(items)
         case choice
         when String then ask(:mark, id: entry['id'], state: choice)
         when :delete then ask(:delete, id: entry['id'])

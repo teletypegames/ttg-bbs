@@ -1,0 +1,5 @@
+module TTG
+  module Rake
+    extend ::Rake::DSL
+  end
+end

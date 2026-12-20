@@ -11,13 +11,17 @@ module TTG
       database :bulletin, MIGRATIONS
 
       op(:today) { |actor, **| actor.guest? ? :guest : today(actor) }
-      op(:seen) { |actor, day: '', **| actor.guest? ? :guest : seen(actor, day) }
+      op(:seen) do |actor, day: '', **|
+        # @type var day: _ToS
+        actor.guest? ? :guest : seen(actor, day)
+      end
 
       # The lines of the day for +actor+ (an account) until it saw them that
       # day (#seen): +{ lines:, day: }+.
       def today(actor, at: Time.now)
         day = at.strftime('%Y-%m-%d')
-        return { lines: [], day: day } if database[:bulletin_seen].where(account_id: actor.id).get(:day) == day
+        db  = database #: Sequel::Database
+        return { lines: [], day: day } if db[:bulletin_seen].where(account_id: actor.id).get(:day) == day
 
         { lines: Bulletin.lines(at), day: day }
       end
@@ -26,7 +30,8 @@ module TTG
       def seen(actor, day)
         return :bad_day unless day.to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/)
 
-        database[:bulletin_seen].insert_conflict(:replace).insert(account_id: actor.id, day: day.to_s)
+        db = database #: Sequel::Database
+        db[:bulletin_seen].insert_conflict(:replace).insert(account_id: actor.id, day: day.to_s)
         :ok
       end
     end

@@ -10,11 +10,15 @@ class ImpostorBBS
   path :sessions, 'data/sessions.sqlite3'
 
   service(:debriefs) do
+    # @type self: ImpostorBBS
     Rubbs.log('sessions', "kept in #{sessions}")
     SessionService.new(SessionRepository.new(sessions).open!)
   end
 
-  background('feedback export') { export_feedback }
+  background('feedback export') do
+    # @type self: ImpostorBBS
+    export_feedback
+  end
 
   # Hands the feedback the board kept in its own record before the network's
   # (ttg-common TTG::Feedback, the +debrief+ kind) over to it once; a marker
@@ -26,7 +30,8 @@ class ImpostorBBS
 
     rows = debriefs.feedback_rows
     rows.each_slice(20) do |batch|
-      answer = TTG::Feedback.box.call(:import, nil, rows: batch)
+      sent = batch #: Array[untyped]
+      answer = TTG::Feedback.box.call(:import, nil, rows: sent)
       raise "the Central did not take the feedback: #{answer['result']}" unless answer['result'] == 'ok'
     end
     File.write(marker, "#{Time.now.utc.iso8601} #{rows.size}\n")

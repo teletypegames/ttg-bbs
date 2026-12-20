@@ -1,0 +1,9 @@
+module TTG
+  module Bulletin
+    class Service < Rubbs::Common::Central::Service
+      def today: (Rubbs::Common::Central::Actor actor, ?at: ::Time) -> { lines: ::Array[::String], day: ::String }
+
+      def seen: (Rubbs::Common::Central::Actor actor, ::_ToS day) -> (:bad_day | :ok)
+    end
+  end
+end

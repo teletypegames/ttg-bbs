@@ -1,0 +1,45 @@
+module TTG
+  module PrivateMessage
+    module Stationery
+      R: ::String
+
+      INK: ::Hash[::Symbol, ::String]
+
+      STAMP: ::Integer
+
+      STEPS: ::Integer
+
+      FRAME: ::Float
+
+      def self.sheet: (letter entry, ::Integer cols, ?petscii: bool) -> ::Array[::String]
+
+      def self.film: (::Integer cols, ?petscii: bool) -> ::Array[::String]
+
+      private
+
+      def self.top: (::Integer left) -> ::String
+
+      def self.head: (letter entry, ::Integer left, bool petscii) -> ::Array[::String]
+
+      def self.dated: (letter entry, ::Integer left) -> ::String
+
+      def self.stamp: (::String mark) -> ::Array[::String]
+
+      def self.field: (::String label, ::_ToS value, ::Integer left) -> ::String
+
+      def self.rule: (::Integer inner) -> ::String
+
+      def self.letter: (letter entry, ::Integer inner) -> ::Array[::String]
+
+      def self.boxed: (::String text, ::Symbol role, ::Integer inner) -> ::String
+
+      def self.bottom: (letter entry, ::Integer inner) -> ::String
+
+      def self.ink: (::Symbol role, ::String text) -> ::String
+
+      def self.when_text: (::_ToS iso) -> ::String
+
+      def self.postmark_day: (::_ToS iso) -> ::String
+    end
+  end
+end

@@ -1,0 +1,22 @@
+module TTG
+  module Logo
+    # The drawings: the logo and the small mark, on either face.
+    type face = :modern | :petscii | :mini_modern | :mini_petscii
+
+    self.@arts: ::Hash[face, Rubbs::Common::Art]?
+
+    self.@splash: Rubbs::Common::Call::Splash?
+
+    self.@profile: Rubbs::Common::Auth::Profile::Look?
+
+    DIR: ::String
+
+    FILES: ::Hash[face, ::String]
+
+    def self.art: (face face) -> Rubbs::Common::Art
+
+    def self.splash: () -> Rubbs::Common::Call::Splash
+
+    def self.profile: () -> Rubbs::Common::Auth::Profile::Look
+  end
+end

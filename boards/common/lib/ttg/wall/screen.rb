@@ -36,14 +36,19 @@ module TTG
 
       private
 
-      def say(key) = @narrative.text(key, petscii: @screen.petscii?)
+      def say(key) = @narrative.text(key, petscii: @screen.petscii?) #: String
+
+      def field_label(key)
+        field = @narrative.field(key) #: Narrative::field
+        field[:label] #: String
+      end
 
       def show
         @screen.head(say(:title), say(:intro))
         answer = Wall.walls.call(:recent, nil, **Wall.board_field(@board), before: @before, limit: page)
         return @screen.tell(say(:unavailable), :bad) && nil unless answer['notes']
 
-        notes = answer['notes']
+        notes = answer['notes'] #: Array[note]
         notes.empty? ? @screen.paragraph(say(:empty), :meta) : notes.each { |note| draw(note) }
         @screen.blank
         notes
@@ -53,7 +58,7 @@ module TTG
 
       def draw(note)
         name = note['guest'] ? "#{note['name']} (#{say(:guest)})" : note['name'].to_s
-        meta = ["##{note['id']}", name, ago(note['created_at'])]
+        meta = ["##{note['id']}", name, ago(note['created_at'])] #: Array[_ToS]
         meta << note['board'] if @board.nil?
         meta << format(say(:answer), name: note['reply_name']) if note['reply_name']
         @screen.line(meta.join(' · '), note['sysop'] ? :title : :name)
@@ -61,7 +66,7 @@ module TTG
       end
 
       def menu_items(notes)
-        items = [[say(:write), :write]]
+        items = [[say(:write), :write]] #: Array[TTG::Screen::item[Symbol]]
         items << [say(:reply), :reply] unless notes.empty?
         items << [say(:older), :older] if notes.size >= page
         items << [say(:newer), :newer] if @before
@@ -69,19 +74,20 @@ module TTG
       end
 
       def write(reply: false)
-        reply_to = reply ? @screen.ask(@narrative.field(:reply_to)[:label])&.delete('#') : nil
+        reply_to = reply ? @screen.ask(field_label(:reply_to))&.delete('#') : nil
         return if reply && reply_to.nil?
 
         name = guest_name or return
-        text = @screen.ask(@narrative.field(:text)[:label]) or return
-        result = Wall.walls.call(:post, Rubbs::Common::Central::Actor.of(@session, name: name), text: text, reply_to: reply_to)
-        done(result['result'])
+        text = @screen.ask(field_label(:text)) or return
+        answer = Wall.walls.call(:post, Rubbs::Common::Central::Actor.of(@session, name: name), text: text, reply_to: reply_to)
+        result = answer['result'] #: String
+        done(result)
       end
 
       def guest_name
         return '' if @session.identity.signed_in?
 
-        @guest_name ||= @screen.ask(@narrative.field(:guest_name)[:label])
+        @guest_name ||= @screen.ask(field_label(:guest_name))
       end
 
       def done(result)

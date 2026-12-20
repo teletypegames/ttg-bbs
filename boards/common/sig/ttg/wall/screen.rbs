@@ -1,0 +1,45 @@
+module TTG
+  module Wall
+    class Screen
+      @screen: TTG::Screen
+
+      @session: Rubbs::Common::Line::Session
+
+      @narrative: Narrative
+
+      @board: board
+
+      @before: Rubbs::Common::json
+
+      @guest_name: ::String?
+
+      PAGE: ::Hash[::Symbol, ::Integer]
+
+      def initialize: (Rubbs::Common::Line::Session session, Narrative narrative, ?board: board) -> void
+
+      def run: () -> nil
+
+      private
+
+      def say: (::Symbol key) -> ::String
+
+      def field_label: (::Symbol key) -> ::String
+
+      def show: () -> ::Array[note]?
+
+      def page: () -> ::Integer
+
+      def draw: (note note) -> void
+
+      def menu_items: (::Array[note] notes) -> ::Array[TTG::Screen::item[::Symbol]]
+
+      def write: (?reply: bool) -> void
+
+      def guest_name: () -> ::String?
+
+      def done: (::String result) -> void
+
+      def ago: (::_ToS time) -> ::String
+    end
+  end
+end

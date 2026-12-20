@@ -1,0 +1,25 @@
+# The debrief terminal of Definitely not an Impostor as a rubbs flow.
+module Impostor
+  # Steps added to a flow, evaluated in it with +instance_exec+.
+  type steps = ^() [self: Rubbs::Common::Call::Flow] -> void
+
+  SCREENS: String
+
+  SESSION_HEADERS: Array[String]
+
+  NAME: Regexp
+
+  def self.sessions_store: (_ToS path) -> Rubbs::Common::Storage::Store
+
+  def self.name?: (_ToS name) -> bool
+
+  def self.debrief: (sessions: Rubbs::Common::Call::Flow::_Store, screens_dir: String) -> Rubbs::Common::Call::Flow
+
+  def self.verified?: (_ToS name, _ToS code) -> bool
+
+  private
+
+  def self.identification: (Rubbs::Common::Call::Flow::_Store sessions) -> steps
+
+  def self.debrief_menu: (Rubbs::Common::Call::Flow::_Store sessions) -> steps
+end

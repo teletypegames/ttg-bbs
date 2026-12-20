@@ -1,0 +1,37 @@
+module TTG
+  module Wall
+    # Whose wall: +:here+ (this board's), a board's name, or +nil+ (every board's).
+    type board = ::Symbol | ::String | nil
+
+    # A note as the Central answers it (Store#present on the wire).
+    type note = ::Hash[::String, Rubbs::Common::json]
+
+    MIGRATIONS: ::Array[::String]
+
+    DEFAULTS: ::Hash[::Symbol, ::String | ::Hash[::Symbol, ::String | ::Integer]]
+
+    class Service < Rubbs::Common::Central::Service
+      @store: Store
+
+      def initialize: (Rubbs::Common::Central::Service::Context context) -> void
+
+      attr_reader store: Store
+
+      private
+
+      def host: [T] () { () -> T } -> (T | :forbidden)
+    end
+
+    def self.walls: () -> Rubbs::Common::Central::Proxy
+
+    def self.open: (Rubbs::Common::Line::Session session, ?board: board, ?narrative: Narrative | Narrative::given | ::String | nil) -> nil
+
+    def self.lines: (?::Integer count, ?board: board) -> ::Array[note]
+
+    def self.ago: (::Time time, ?now: ::Time) -> ::String
+
+    def self.board_field: (board board) -> ::Hash[::Symbol, ::String]
+
+    def self.narrative_of: (Narrative | Narrative::given | ::String | nil given) -> Narrative
+  end
+end

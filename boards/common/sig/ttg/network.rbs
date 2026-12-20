@@ -1,0 +1,38 @@
+module TTG
+  module Network
+    # A link to another board: [label, folder, place] (the place +nil+: the board's first screen).
+    type link = [ ::String, ::String, ::String? ]
+
+    # A machine the boards share: its name, its WarpEngine BBS Directory,
+    # whether Commodex BBS has its games.
+    type machine = { name: ::String, directory: ::String, games: bool }
+
+    self.@settings_file: ::String?
+
+    HOST: ::String
+
+    BOARDS: ::Hash[::String, ::String]
+
+    MACHINES: ::Hash[::String, machine]
+
+    C64: ::String
+
+    attr_writer self.settings_file: ::String?
+
+    def self.settings_file: () -> ::String
+
+    def self.port: (::String folder) -> ::Integer?
+
+    def self.machine_links: (::String qid) -> ::Array[link]
+
+    def self.game_links: () -> ::Array[link]
+
+    def self.directory_links: (::String id) -> ::Array[link]
+
+    def self.reachable: (::Array[link] links) -> ::Array[link]
+
+    def self.place_of: (::_ToS? place, ::String kind) -> ::String?
+
+    def self.visit: (Rubbs::Common::Line::Session session, ::String folder, ?::String? place) -> ::Integer?
+  end
+end

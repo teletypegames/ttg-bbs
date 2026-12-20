@@ -19,3 +19,7 @@ Metrics/AbcSize:
 # The gem is installed from git, not pushed to rubygems.org.
 Gemspec/RequireMFA:
   Enabled: false
+
+# `#: Type` is an RBS inline annotation for Steep, not a comment.
+Layout/LeadingCommentSpace:
+  AllowRBSInlineAnnotation: true

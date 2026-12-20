@@ -1,0 +1,15 @@
+module TTG
+  module Badges
+    class Service < Rubbs::Common::Badges::Service
+      def initialize: (Rubbs::Common::Central::Service::Context context, **Rubbs::Common::Badges::Catalog) -> void
+
+      private
+
+      def seed: () -> void
+
+      def pioneers: () -> void
+
+      def past: (::Symbol db, ::Symbol table, ::Symbol event, ::Symbol column) -> void
+    end
+  end
+end

@@ -1,0 +1,43 @@
+module TTG
+  module Network
+    # What Petscii asks of the Rubbs::Petscii::Face it is included in.
+    interface _PetsciiFace
+      def alert: (::_ToS text, ?color: ::String) -> Rubbs::Common::Screens::key
+
+      def menu: [V, X] (::Array[Rubbs::Common::Screens::Selector::Item[V]] items, ?back: X?) -> Rubbs::Common::Screens::Selector::result[V, X]
+
+      def puts: (?::_ToS text) -> void
+    end
+
+    # What Modern asks of the Rubbs::Modern::Application whose helpers include it.
+    interface _Application
+      def message: (::_ToS text, ?title: ::String) -> Rubbs::Modern::Window
+
+      def show: (::Symbol name, links: ::Array[link]) -> Rubbs::Modern::Window
+    end
+
+    NONE: ::String
+
+    module Petscii : ::Object, _PetsciiFace
+      @session: Rubbs::Common::Line::Session
+
+      def network: (::Array[link] links) -> Rubbs::Common::Screens::key?
+    end
+
+    module Modern : ::Object, _Application
+      def network: (::Array[link] links) -> Rubbs::Modern::Window
+    end
+
+    module Window
+      # What the blocks of the window ask of the Rubbs::Modern::WindowContext
+      # they run in: the window's extra (the links) and the application's line.
+      interface _Context
+        def links: () -> ::Array[link]
+
+        def with_line: [T] () { (Rubbs::Common::Line::Session session) -> T } -> T
+      end
+
+      extend Rubbs::Modern::Part
+    end
+  end
+end

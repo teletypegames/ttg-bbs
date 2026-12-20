@@ -1,0 +1,22 @@
+class SessionService
+  # A row of TTG::Feedback's import.
+  type feedback_row = {
+    kind: String,
+    name: String?,
+    subject: String,
+    body: String?,
+    context: String,
+    created_at: String?,
+    state: String
+  }
+
+  @repository: SessionRepository
+
+  def initialize: (SessionRepository repository) -> void
+
+  def upsert: (session_id: String, **_ToS fields) -> self
+
+  def find: (String session_id) -> SessionModel?
+
+  def feedback_rows: () -> Array[feedback_row]
+end

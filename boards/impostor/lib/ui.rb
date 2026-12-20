@@ -8,5 +8,5 @@ module UI
 
   LOGO = Rubbs::Common::Text::BlockFont.petscii('IMPOSTOR', colors: [GN, GN, GN, YE, YE], indent: 2).freeze
 
-  GOODBYE = { clear: false, color: GN, bar: 'Thanks for calling Impostor BBS', art: [*LOGO, ''] }.freeze
+  GOODBYE = { clear: false, color: GN, bar: 'Thanks for calling Impostor BBS', art: [*LOGO, ''] }.freeze #: goodbye
 end

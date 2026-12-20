@@ -9,7 +9,7 @@ require_relative 'impostor/code_generator'
 # BBS (bbs.rb), and another rubbs BBS mounts it as a door:
 # `door :impostor, Impostor::Modern.flow(sessions: store), label: '&Impostor'`.
 module Impostor
-  SCREENS = File.expand_path('../screens', __dir__)
+  SCREENS = File.expand_path('../screens', __dir__.to_s)
 
   SESSION_HEADERS = %w[session_id timestamp player_name code feedback email].freeze
 
@@ -39,11 +39,15 @@ module Impostor
   end
 
   # Whether +code+ is the personal code of the player +name+.
-  def self.verified?(name, code) = CodeGenerator.encrypt(name.to_s[0, CodeGenerator::NAME_LEN]) == code.to_s.upcase
+  def self.verified?(name, code)
+    letters = name.to_s[0, CodeGenerator::NAME_LEN] #: String
+    CodeGenerator.encrypt(letters) == code.to_s.upcase
+  end
 
   # The steps that ask for the player's name and code and refuse a wrong one.
   def self.identification(sessions)
     proc do
+      # @type self: Rubbs::Common::Call::Flow
       screen :welcome
       banner 'IDENTITY VERIFICATION', style: :info
       ask :player_name, prompt: 'Player Name', transform: :upcase, validate: Impostor.method(:name?)
@@ -51,7 +55,7 @@ module Impostor
       persist :player_name, :code, store: sessions
       pause 'Verifying identity...', seconds: 1.2
       gate(denied: 'Access denied. Code mismatch.') { |ctx| Impostor.verified?(ctx[:player_name], ctx[:code]) }
-    end
+    end #: steps
   end
 
   # The menu after the debrief: feedback (the network's, ttg-common
@@ -59,6 +63,7 @@ module Impostor
   # update list, exit.
   def self.debrief_menu(sessions)
     proc do
+      # @type self: Rubbs::Common::Call::Flow
       menu '>', loop: true do
         option 'Leave feedback' do
           call { TTG::Feedback.open(session, kind: :debrief, context: "Player #{context[:player_name]}") }
@@ -73,7 +78,7 @@ module Impostor
         end
         option('Exit') { exit_menu }
       end
-    end
+    end #: steps
   end
   private_class_method :identification, :debrief_menu
 end

@@ -1,0 +1,46 @@
+module TTG
+  module Feedback
+    module Outbox
+      # What became of a kept feedback on a try.
+      type outcome = :sent | :later | :held | :dropped
+
+      # A kept feedback as its file has it: +actor+ (Actor#to_h), +fields+
+      # (the +submit+ op's) and +at+ (when it was written).
+      type kept = { "actor" => ::Hash[::String, Rubbs::Common::json], "fields" => ::Hash[::String, Rubbs::Common::json]?, "at" => ::String }
+
+      self.@lock: ::Thread::Mutex
+
+      self.@worker: ::Thread?
+
+      self.@dir: ::String?
+
+      RETRY: ::Integer
+
+      KEEP: ::Integer
+
+      LATER: ::Array[::String]
+
+      HELD: ::Array[::String]
+
+      attr_writer self.dir: ::String?
+
+      def self.dir: () -> ::String
+
+      def self.keep: (Rubbs::Common::Central::Actor actor, ::Hash[::Symbol, Rubbs::Common::json] fields, ?at: ::Time) -> ::String
+
+      def self.resume: () -> ::Thread?
+
+      def self.pending: () -> ::Array[::String]
+
+      def self.deliver: (?now: ::Time) -> ::Integer
+
+      def self.deliver_one: (::String path, ::Time now) -> outcome
+
+      def self.actor_of: (::Hash[::String, Rubbs::Common::json] hash) -> Rubbs::Common::Central::Actor
+
+      def self.fields_of: (kept item) -> ::Hash[::Symbol, Rubbs::Common::json]
+
+      def self.drop: (::String path, ::String why) -> nil
+    end
+  end
+end

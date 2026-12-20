@@ -9,3 +9,4 @@ boards/*/data/*
 !boards/*/data/.keep
 boards/.revision
 boards/.deploying
+/.gem_rbs_collection/

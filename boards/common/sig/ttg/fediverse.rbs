@@ -1,0 +1,29 @@
+module TTG
+  module Fediverse
+    MIGRATIONS: ::Array[::String]
+
+    HOST: ::String
+
+    class Service < Rubbs::Common::Central::Service
+      @store: Store
+
+      def initialize: (Rubbs::Common::Central::Service::Context context) -> void
+
+      attr_reader store: Store
+
+      private
+
+      def account: [T] (Rubbs::Common::Central::Actor actor) { () -> T } -> (T | :accounts_only)
+
+      def host: [T] () { () -> T } -> (T | :forbidden)
+    end
+
+    def self.central: () -> Rubbs::Common::Central::Proxy
+
+    def self.open: (Rubbs::Common::Line::Session session) -> nil
+
+    def self.arcade: (Rubbs::Common::Line::Session session) -> nil
+
+    def self.counts: (::Array[::String]? paths) -> ::Hash[::String, ::Hash[::String, Rubbs::Common::json]]
+  end
+end

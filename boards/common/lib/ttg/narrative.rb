@@ -51,7 +51,7 @@ module TTG
     # The field +key+ (a Hash of FIELD_KEYS), +nil+ when it is off.
     def field(key)
       value = @data[key]
-      value.is_a?(Hash) && !value[:off] ? value : nil
+      value.is_a?(Hash) && !value[:off] ? value : nil #: field?
     end
 
     # The kinds, in order: a Hash of Symbol => Hash.
@@ -61,9 +61,10 @@ module TTG
     # own way over it.
     # A field the kind gives is on, even when the screen's is off.
     def kind(key)
-      own = @kinds.fetch(key.to_sym, {}).except(:label).to_h do |name, value|
+      none = {} #: texts
+      own  = @kinds.fetch(key.to_sym, none).except(:label).to_h do |name, value|
         field = value.is_a?(Hash) && name != :petscii && @data[name].is_a?(Hash)
-        [name, field ? { off: false }.merge(value) : value]
+        [name, field ? { off: false }.merge(value) : value] #: [Symbol, untyped]
       end
       Narrative.new(@data.except(:kinds), own, kinds: {})
     end
@@ -98,7 +99,10 @@ module TTG
 
     def symbolize(value)
       case value
-      when Hash then value.to_h { |key, inner| [key.to_sym, symbolize(inner)] }
+      when Hash
+        value.to_h do |key, inner|
+          [key.to_sym, symbolize(inner)] #: [Symbol, untyped]
+        end
       else value
       end
     end

@@ -30,7 +30,8 @@ class SessionModel < Data.define(:session_id, :timestamp, :player_name, :code, :
   def self.field(name, value)
     text = Rubbs::Common::Text.utf8(value).strip
     text = Rubbs::Common::Text.clean(text, keep_newlines: false).strip unless name == :email
-    [name, text[0, LIMITS[name]]] if SHAPES.fetch(name, ANY).call(text)
+    kept = text[0, LIMITS[name]] #: String
+    [name, kept] if SHAPES.fetch(name, ANY).call(text)
   end
   private_class_method :field
 
@@ -39,5 +40,14 @@ class SessionModel < Data.define(:session_id, :timestamp, :player_name, :code, :
   def self.email?(text) = text.length <= LIMITS[:email] && !text.match?(Rubbs::Common::Text::CONTROLS) && text.match?(EMAIL)
 
   # A model from a row of the sessions store (column name => value).
-  def self.from_row(row) = new(**members.to_h { |name| [name, row[name.to_s]] })
+  def self.from_row(row)
+    new(
+      session_id:  row['session_id'],
+      timestamp:   row['timestamp'],
+      player_name: row['player_name'],
+      code:        row['code'],
+      feedback:    row['feedback'],
+      email:       row['email']
+    )
+  end
 end

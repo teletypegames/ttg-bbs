@@ -126,6 +126,9 @@ door :impostor, Impostor::Modern.flow(sessions: sessions), label: '&Impostor'
 # and for a C64 caller: Impostor::Petscii.flow(sessions: sessions)
 ```
 
+The door's signatures (`sig/impostor.rbs`, `sig/impostor/`) ship with the gem, so a board that runs Steep checks its
+calls into the door. The door's debrief menu opens ttg-common's feedback and wall, so the board must load ttg-common too.
+
 No board does so today: Teletype BBS lists Impostor BBS on its town map and the network list, and callers reach it on
 its own port (2324) or through TTG Gate BBS.
 

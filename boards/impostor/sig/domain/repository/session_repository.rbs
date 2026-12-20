@@ -1,0 +1,13 @@
+class SessionRepository
+  @store: Rubbs::Common::Storage::Store
+
+  def initialize: (_ToS path) -> void
+
+  def open!: () -> self
+
+  def save: (String session_id, Hash[Symbol, String] fields) -> Rubbs::Common::Storage::Store
+
+  def all: () -> Array[Rubbs::Common::Storage::Store::row]
+
+  def find: (String session_id) -> SessionModel?
+end

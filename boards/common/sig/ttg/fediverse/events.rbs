@@ -1,0 +1,68 @@
+module TTG
+  module Fediverse
+    class Events
+      # Where a stream stands: the value of its column and the rowid.
+      type position = [::Integer, ::Integer]
+
+      # A stream's cursor as the host gives it back: a position, an old
+      # cursor's bare value, or nothing yet.
+      type cursor_value = ::Integer | ::Float | ::String | nil | ::Array[::Integer | ::Float | ::String | nil]
+
+      # The cursors of the streams by name (+badges+, +hunt+, +records+).
+      type cursors = ::Hash[::String, cursor_value]
+
+      # The cursors of now (a first call).
+      type latest = { badges: position, hunt: position, records: position }
+
+      # Something worth telling on the arcade.
+      type event = { key: ::String, at: ::Integer, kind: ::String?, name: ::String?, text: ::String }
+
+      # A row of a stream: when, where the stream stands after it, and its
+      # event (+nil+ when it tells nothing).
+      type item = { at: ::Integer, position: position, event: event? }
+
+      # An item with the name of its stream.
+      type stream_item = { at: ::Integer, position: position, event: event?, stream: ::String }
+
+      @people: ::Sequel::Database
+
+      @databases: ::Hash[::Symbol, ::Sequel::Database]
+
+      @yes: ::Hash[::Integer, ::String]?
+
+      LIMIT: ::Integer
+
+      def initialize: (::Sequel::Database people, ::Hash[::Symbol, ::Sequel::Database] databases) -> void
+
+      def since: (?::Hash[::String | ::Symbol, cursor_value]? after) -> { events: ::Array[event], after: cursors | latest }
+
+      private
+
+      def take: (::Hash[::String, ::Array[item]] streams, cursors cursor) -> ::Array[event]
+
+      def in_order: (::Hash[::String, ::Array[item]] streams) -> ::Array[stream_item]
+
+      def yes: () -> ::Hash[::Integer, ::String]
+
+      def badges: (cursors cursor) -> ::Array[item]
+
+      def hunts: (cursors cursor) -> ::Array[item]
+
+      def records: (cursors cursor) -> ::Array[item]
+
+      def record: (::Sequel::Database db, ::Sequel::row row) -> event?
+
+      def best?: (::Sequel::Database db, ::Sequel::row row) -> bool
+
+      def item: (::Sequel::row row, ::Integer at, ?event? event) -> item
+
+      def fresh: (cursors cursor, ::String key, ::Symbol database, ::Symbol table, ::Symbol column) -> ::Array[::Sequel::row]
+
+      def event: (::String key, ::Integer at, ::Integer? account, ::String text) -> event
+
+      def latest: () -> latest
+
+      def last: (::Symbol database, ::Symbol table, ::Symbol column) -> position
+    end
+  end
+end

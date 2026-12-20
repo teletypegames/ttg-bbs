@@ -1,0 +1,50 @@
+module TTG
+  class Narrative
+    # A field of a form: its +label+ and +hint+, whether it is +required+,
+    # its +max+ length, and +off+ to leave it out.
+    type field = { ?label: ::String, ?hint: ::String, ?required: bool, ?max: ::Integer, ?off: bool }
+
+    # The texts as a board gives them, in Ruby or in its YAML file: String or
+    # Symbol keys; the values (texts, fields, kinds, the C64's texts) as given.
+    type given = ::Hash[::Symbol | ::String, untyped]
+
+    # The texts with their keys (and those of every Hash in them) as Symbols.
+    type texts = ::Hash[::Symbol, untyped]
+
+    @defaults: texts
+
+    @data: texts
+
+    @kinds: ::Hash[::Symbol, texts]
+
+    KIND_KEYS: ::Array[::Symbol]
+
+    FIELD_KEYS: ::Array[::Symbol]
+
+    class UnknownKey < ArgumentError
+    end
+
+    def initialize: (given defaults, ?(given | ::String)? override, ?kinds: given?) -> void
+
+    def text: (::Symbol key, ?petscii: bool) -> ::String?
+
+    def field: (::Symbol key) -> field?
+
+    attr_reader kinds: ::Hash[::Symbol, texts]
+
+    def kind: (::Symbol | ::String key) -> Narrative
+
+    def kind_label: (::Symbol | ::String key) -> ::String
+
+    private
+
+    def read: ((given | ::String)? override) -> given
+
+    def check: (texts hash, ::Array[::Symbol] allowed, ::String where) -> void
+
+    def merge: (texts base, texts over) -> texts
+
+    # The board's texts, or a value in them, as given (parsed YAML among them).
+    def symbolize: (untyped value) -> untyped
+  end
+end

@@ -1,0 +1,18 @@
+module TTG
+  module Places
+    # Whether a caller sees a place: a lambda given the call's session, as
+    # Rubbs::Common::Auth::Profile.extra takes it.
+    type visible = ::Proc & Rubbs::Common::Auth::Profile::_Visible
+
+    # A visible as it is written: a lambda of the call's session.
+    type condition = ^(Rubbs::Common::Line::Session session) -> bool
+
+    CENTRAL: visible
+
+    SYSOP: visible
+
+    ACCOUNT: visible
+
+    def self.offer: () -> Rubbs::Common::Auth::Profile::Extra
+  end
+end

@@ -5,10 +5,10 @@
 #   require 'impostor'   # => Impostor::Modern.flow(sessions:), Impostor::Petscii.flow(sessions:)
 Gem::Specification.new do |s|
   s.name     = 'impostor'
-  s.version  = '0.4.0'
+  s.version  = '0.5.0'
   s.summary  = 'The debrief terminal of Definitely not an Impostor as a rubbs flow'
   s.authors  = ['Teletype Games']
-  s.files    = Dir['lib/impostor.rb', 'lib/impostor/**/*.rb', 'screens/**/*.erb']
+  s.files    = Dir['lib/impostor.rb', 'lib/impostor/**/*.rb', 'screens/**/*.erb', 'sig/impostor.rbs', 'sig/impostor/**/*.rbs']
   s.require_paths = ['lib']
   s.required_ruby_version = '>= 3.1'
   s.add_dependency 'rubbs', '>= 3.0'

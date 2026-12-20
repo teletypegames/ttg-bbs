@@ -1,0 +1,43 @@
+module TTG
+  module Feedback
+    class Screen
+      # What the caller gave: +name+, +link+, +subject+, +body+.
+      type fields = ::Hash[::Symbol, ::String?]
+
+      # What goes to the Central's +submit+.
+      type submit = { kind: ::String, subject: ::String, body: ::String, link: ::String?, context: ::String? }
+
+      @screen: TTG::Screen
+
+      @session: Rubbs::Common::Line::Session
+
+      @narrative: Narrative
+
+      @context: ::String?
+
+      def initialize: (Rubbs::Common::Line::Session session, Narrative narrative, ?context: ::String?) -> void
+
+      def run: (?kind: ::Symbol?) -> nil
+
+      private
+
+      def petscii?: () -> bool
+
+      def text: (Narrative story, ::Symbol key) -> ::String
+
+      def field_label: (Narrative::field? field) -> ::String
+
+      def head: (Narrative story) -> void
+
+      def choose: () -> ::Symbol?
+
+      def ask_fields: (Narrative story) -> fields?
+
+      def guest_name: (Narrative story) -> ::String?
+
+      def send_it: (::Symbol kind, fields fields) -> Rubbs::Common::Central::answer
+
+      def answer: (Narrative story, Rubbs::Common::Central::answer result) -> void
+    end
+  end
+end

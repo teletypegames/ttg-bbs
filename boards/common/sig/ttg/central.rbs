@@ -1,0 +1,9 @@
+module TTG
+  module Central
+    URL: ::String
+
+    PORT: ::Integer
+  end
+
+  CENTRAL: Rubbs::Common::Central::Client
+end

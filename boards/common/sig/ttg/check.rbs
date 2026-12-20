@@ -1,0 +1,13 @@
+module TTG
+  module Check
+    FILES: ::Array[::String]
+
+    PORTS: ::Range[::Integer]
+
+    SETTINGS: ::Array[::String]
+
+    RUBOCOP: ::Regexp
+
+    def self.settings_file: (::String root) -> ::String?
+  end
+end

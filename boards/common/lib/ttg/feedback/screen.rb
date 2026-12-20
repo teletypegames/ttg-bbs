@@ -19,7 +19,9 @@ module TTG
 
       # Runs the screen; +kind+ skips the choice. Returns +nil+.
       def run(kind: nil)
-        kind ||= choose or return
+        kind ||= choose
+        return unless kind
+
         story = @narrative.kind(kind)
         head(story)
         fields = ask_fields(story) or return
@@ -31,7 +33,12 @@ module TTG
 
       def petscii? = @screen.petscii?
 
-      def text(story, key) = story.text(key, petscii: petscii?)
+      def text(story, key) = story.text(key, petscii: petscii?) #: String
+
+      def field_label(field)
+        given = field #: Narrative::field
+        given[:label] #: String
+      end
 
       def head(story)
         @screen.head(text(story, :title), text(story, :intro))
@@ -43,18 +50,19 @@ module TTG
         return kinds.first || :feedback if kinds.size <= 1
 
         @screen.head(@narrative.text(:title, petscii: petscii?), @narrative.text(:intro, petscii: petscii?))
-        choice = @screen.menu(kinds.map { |key| [@narrative.kind_label(key), key] } + [['Back', :back]])
+        items = kinds.map { |key| [@narrative.kind_label(key), key] } #: Array[TTG::Screen::item[Symbol]]
+        choice = @screen.menu(items << ['Back', :back])
         choice == :back ? nil : choice
       end
 
       def ask_fields(story)
         fields = { name: guest_name(story) }
         if (link = story.field(:link))
-          fields[:link] = @screen.ask(link[:label])
+          fields[:link] = @screen.ask(field_label(link))
           return nil if link[:required] && fields[:link].nil?
         end
-        fields[:subject] = @screen.ask(story.field(:subject)[:label]) if story.field(:subject)
-        body = story.field(:body)
+        fields[:subject] = @screen.ask(field_label(story.field(:subject))) if story.field(:subject)
+        body = story.field(:body) #: Narrative::field
         fields[:body] = @screen.edit(body[:label], max: body[:max]) or return
         fields
       end
@@ -63,7 +71,7 @@ module TTG
         return nil if @session.identity.signed_in?
 
         field = story.field(:name) or return nil
-        @screen.ask(field[:label])&.slice(0, field[:max] || 20)
+        @screen.ask(field_label(field))&.slice(0, field[:max] || 20)
       end
 
       def send_it(kind, fields)
@@ -74,7 +82,7 @@ module TTG
           body:    fields[:body].to_s,
           link:    fields[:link],
           context: @context
-        }
+        } #: submit
         answer = Feedback.box.call(:submit, actor, **submit)
         return answer unless answer['result'] == 'unavailable' && !submit[:body].strip.empty?
 

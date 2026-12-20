@@ -1,0 +1,27 @@
+module TTG
+  module Badges
+    BOARDS: ::String
+
+    LAUNCH: ::Time
+
+    GUEST_HINT: ::String
+
+    SETTINGS: ::String
+
+    def self.boards: () -> ::Array[::String]
+
+    # +settings+: the entries of boards.yml as parsed, by folder.
+    def self.private?: (::String name, ?::Hash[::String, untyped] settings) -> bool
+
+    # The entries of boards.yml as parsed, by folder.
+    def self.settings: () -> ::Hash[::String, untyped]
+
+    def self.load: (::String dir) -> ::String
+
+    def self.load_all: (::String dir) -> ::String
+
+    def self.network: () -> Rubbs::Common::Auth::Profile::Extra
+
+    SIGNED_IN: Places::visible
+  end
+end

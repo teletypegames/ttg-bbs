@@ -98,34 +98,71 @@ module TTG
       path     '/wall'
       database :wall, MIGRATIONS
 
-      op(:post) { |actor, text: '', reply_to: nil, **| store.post(actor, board: asker, text: text, reply_to: reply_to) }
+      op(:post) do |actor, text: '', reply_to: nil, **|
+        # @type var text: _ToS
+        # @type var reply_to: _ToI?
+        store.post(actor, board: asker, text: text, reply_to: reply_to)
+      end
       op(:recent, actor: false) do |_, board: :asker, before: nil, limit: 20, **|
+        # @type var board: Rubbs::Common::json | :asker
+        # @type var before: _ToI?
+        # @type var limit: _ToI
         store.recent(board: board == :asker ? asker : board, before: before, limit: limit)
       end
-      op(:since, actor: false) { |_, board: :asker, after: 0, **|
+      op(:since, actor: false) do |_, board: :asker, after: 0, **|
+        # @type var board: Rubbs::Common::json | :asker
+        # @type var after: _ToI
         store.since(board: board == :asker ? asker : board, after: after)
-      }
-      op(:withdraw) { |actor, id:, **| store.withdraw(actor, id) }
-      op(:moderation, role: :sysop) { |_, before: nil, limit: 30, **| store.moderation(before: before, limit: limit) }
-      op(:hide, role: :sysop) { |actor, id:, reason: nil, **| store.hide(id, by: actor.name, reason: reason) }
-      op(:unhide, role: :sysop) { |_, id:, **| store.unhide(id) }
-      op(:bar, role: :sysop) { |actor, id:, hours: 24, **| store.bar(id, hours: hours, by: actor.name) }
-      op(:import, actor: false) { |_, rows: [], **|
+      end
+      op(:withdraw) do |actor, id:, **|
+        # @type var id: _ToI
+        store.withdraw(actor, id)
+      end
+      op(:moderation, role: :sysop) do |_, before: nil, limit: 30, **|
+        # @type var before: _ToI?
+        # @type var limit: _ToI
+        store.moderation(before: before, limit: limit)
+      end
+      op(:hide, role: :sysop) do |actor, id:, reason: nil, **|
+        # @type var id: _ToI
+        # @type var reason: _ToS?
+        store.hide(id, by: actor.name, reason: reason)
+      end
+      op(:unhide, role: :sysop) do |_, id:, **|
+        # @type var id: _ToI
+        store.unhide(id)
+      end
+      op(:bar, role: :sysop) do |actor, id:, hours: 24, **|
+        # @type var id: _ToI
+        # @type var hours: _ToF
+        store.bar(id, hours: hours, by: actor.name)
+      end
+      op(:import, actor: false) do |_, rows: [], **|
+        # @type var rows: Array[Hash[String, Rubbs::Common::json]]
         { count: store.import(Array(rows).map { |r|
           { board: asker }.merge(r.transform_keys(&:to_sym))
         }) }
-      }
+      end
 
       op(:fediverse, actor: false) do |_, **fields|
-        host { store.fediverse(**fields.slice(:board, :name, :text, :origin, :reply_to, :created_at)) }
+        # @type var fields: Hash[Symbol, Rubbs::Common::json]
+        note = fields.slice(:board, :name, :text, :origin, :reply_to, :created_at)
+        host { store.fediverse(**note) } # steep:ignore InsufficientKeywordArguments
       end
-      op(:fediverse_withdraw, actor: false) { |_, origin: '', **| host { store.fediverse_withdraw(origin) } }
-      op(:hidden, actor: false) { |_, ids: [], **| host { store.hidden(ids) } }
+      op(:fediverse_withdraw, actor: false) do |_, origin: '', **|
+        # @type var origin: _ToS
+        host { store.fediverse_withdraw(origin) }
+      end
+      op(:hidden, actor: false) do |_, ids: [], **|
+        # @type var ids: Array[_ToI]
+        host { store.hidden(ids) }
+      end
 
       # A service on the Central's +context+.
       def initialize(context)
         super
-        @store = Store.new(database, context.accounts)
+        db = database #: Sequel::Database
+        @store = Store.new(db, context.accounts)
       end
 
       # The Store.
@@ -153,7 +190,8 @@ module TTG
     # the Central does not answer).
     def self.lines(count = 3, board: :here)
       answer = walls.call(:recent, nil, **board_field(board), limit: count)
-      answer['notes'] || []
+      notes = answer['notes'] #: Array[note]?
+      notes || []
     end
 
     # How long ago +time+ was, for a note: minutes and hours in the first two

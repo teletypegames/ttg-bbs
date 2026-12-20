@@ -11,8 +11,10 @@ module TTG
   module Logon
     # Seconds a sign-in waits for the Central.
     WAIT = 2
+    bulletin = { lines: [], day: nil } #: Bulletin::today
+    news     = { count: 0, newest: nil } #: news
     # What ::ask answers when the Central does not.
-    NOTHING = [{ lines: [], day: nil }.freeze, { count: 0, newest: nil }.freeze].freeze
+    NOTHING = [bulletin.freeze, news.freeze].freeze #: answer
 
     class << self
       # A line under the bulletin on this board (the gate points at its Today tab), or +nil+.
@@ -38,7 +40,8 @@ module TTG
     # The notice of +lines+ (the bulletin) and +letters+ (a count), or +nil+ when both are empty.
     def self.words(lines, letters)
       parts = lines.dup
-      parts << hint if hint && !lines.empty?
+      note  = hint
+      parts << note if note && !lines.empty?
       parts << letter_words(letters) if letters.positive?
       parts.empty? ? nil : parts.join("\n")
     end
