@@ -138,6 +138,25 @@ the sysops' desk keeps the title, the work's id and the `bin/works remove` line.
 does not go (the Central away, the uploader's feedback limit) is logged and costs the work
 nothing. The board needs no webhook of its own.
 
+### Send to Pixelia (PX1)
+
+TTG Canvas 64 hangs a picture by itself, without a terminal: on a C64 Ultimate it calls this
+port, names the machine protocol **PX1** (telnet NEW-ENVIRON `RUBBS_MACHINE`, rubbs'
+`machine`, as Warp Junction's WJ1) and logs in with the call: the `USER` and `RUBBS_PASSWORD`
+of the caller's `GATE64.CFG`, which the board takes because its auth has `terminal_login`
+(a person's terminal that sends them is logged in too, as on the Gate). `UI::Line` answers:
+
+```
+                                   PX1 READY <account|->
+HANG <bytes> <title ...>           GO, or a refusal
+<hex, at most 128 digits a line>   ... until <bytes> came; then WORK <id>, or a refusal
+BYE                                BYE
+```
+
+A refusal is `ERR <reason>`: `LOGIN` (a guest), `WAIT <seconds>`, `SIZE`, `TITLE`, `DATA`,
+`GAME_GRAPHICS`, `BLANK`, `BROKEN <why>`, `FAILED`, `COMMAND`. The judge, the limits and the
+sysops' note are the Upload's: `ExhibitionService#accept` and `#hang`.
+
 ### A PETSCII work on the two faces
 
 - **C64:** exactly as painted, on the C64's own screen in the picture's character set: every
