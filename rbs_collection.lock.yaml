@@ -126,7 +126,7 @@ gems:
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: rubbs
-  version: 5.6.2
+  version: 5.6.3
   source:
     type: rubygems
 - name: securerandom

@@ -109,8 +109,8 @@ module TTG
         scope = @db[:wj_scores].where(mode: mode)
         scope = scope.where(map: map.to_i) unless map.nil? || map.to_s.empty?
         order = [Sequel.desc(:score), :id]
-        place = Sequel.function(:row_number).over(partition: :token_hash, order: order) # steep:ignore NoMethod
-        scope.select_append(place.as(:place)).from_self.where(place: 1).reverse(:score).order_append(:id) # steep:ignore NoMethod
+        place = Sequel.function(:row_number).over(partition: :token_hash, order: order)
+        scope.select_append(place.as(:place)).from_self.where(place: 1).reverse(:score).order_append(:id)
       end
 
       def rank(mode, map, token_hash)

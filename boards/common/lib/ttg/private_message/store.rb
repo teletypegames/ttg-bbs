@@ -135,7 +135,7 @@ module TTG
 
       def mine(actor, id)
         @db[:messages].where(id: id.to_i).where(
-          Sequel.|( # steep:ignore NoMethod
+          Sequel.|(
             { to_account_id: actor.id, deleted_by_recipient: 0 },
             { from_account_id: actor.id, deleted_by_sender: 0 }
           )

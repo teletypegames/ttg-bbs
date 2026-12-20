@@ -117,7 +117,7 @@ module TTG
         db = @databases[database] or return []
         value, position = cursor[key].is_a?(Array) ? cursor[key].map(&:to_i) : [cursor[key].to_i, nil] #: Array[Integer?]
         later = Sequel[column] > value
-        later = Sequel.|(later, Sequel.&({ column => value }, Sequel[:rowid] > position)) if position # steep:ignore NoMethod
+        later = Sequel.|(later, Sequel.&({ column => value }, Sequel[:rowid] > position)) if position
         rows = db[table].select_all(table).select_append(Sequel[column].as(:column), Sequel[:rowid].as(:position))
         rows.where(later).order(column, :rowid).limit(LIMIT).all
       end
