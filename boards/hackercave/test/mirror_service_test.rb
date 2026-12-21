@@ -6,7 +6,8 @@ class MirrorServiceTest < Minitest::Test
   include TempDir
 
   # An rsync that writes two RFCs into the folder it is given; the second
-  # run changes one.
+  # run changes one. Like rsync, it leaves a file whose content is the same
+  # alone, so its mtime stays even when a run crosses a second.
   class FakeRsync
     attr_reader :runs
 
@@ -16,10 +17,17 @@ class MirrorServiceTest < Minitest::Test
       dir = args.last
       FileUtils.mkdir_p(dir)
       @runs += 1
-      File.write(File.join(dir, 'rfc1149.txt'), "IP datagrams on Avian Carriers\nthe pigeon\n")
-      File.write(File.join(dir, 'rfc854.txt'), @runs == 1 ? "TELNET PROTOCOL\n" : "TELNET PROTOCOL SPECIFICATION\nwindow\n")
-      File.write(File.join(dir, 'notes.txt'), 'not an RFC')
+      put(dir, 'rfc1149.txt', "IP datagrams on Avian Carriers\nthe pigeon\n")
+      put(dir, 'rfc854.txt', @runs == 1 ? "TELNET PROTOCOL\n" : "TELNET PROTOCOL SPECIFICATION\nwindow\n")
+      put(dir, 'notes.txt', 'not an RFC')
       true
+    end
+
+    private
+
+    def put(dir, name, text)
+      file = File.join(dir, name)
+      File.write(file, text) unless File.exist?(file) && File.read(file) == text
     end
   end
 
