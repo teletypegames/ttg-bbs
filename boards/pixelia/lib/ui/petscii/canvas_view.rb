@@ -1,40 +1,32 @@
 # frozen_string_literal: true
 
-require_relative 'pen'
-
 module UI
   class Petscii < Rubbs::Petscii::Face
-    # The 40×25 canvas on a C64 screen: 24 of its rows (the top 24 or the
-    # bottom 24) and a status line on the last screen row, which is never
-    # written to its last column, so the screen does not scroll.
+    # The 40×25 canvas on a C64 screen, in raw PETSCII and the canvas' own
+    # character set (a Rubbs::Petscii::Canvas): 24 of its rows (the top 24 or
+    # the bottom 24) and a status line on the last screen row: the ink, the
+    # brush and words. A cell on a background other than black is drawn the
+    # way a PETSCII work is (WorkScreen.cell): no terminal can set the C64's
+    # background colour.
     #
-    # It remembers what it has drawn, so after a change it sends only the
-    # cells that differ, with the shortest cursor moves (relative, or HOME
-    # and down and right). Cursor moves go as ANSI, which the PETSCII line
-    # turns into the C64's cursor codes; colours and reverse go as the C64's
-    # own codes (Pen). At 1200 or 2400 baud every byte counts.
+    # It remembers the screen it sent, so after a change it sends only what
+    # differs (Rubbs::Petscii::Canvas#update), and the whole screen again
+    # when the character set changed. At 1200 or 2400 baud every byte counts.
     class CanvasView
-      COLS        = CanvasModel::COLS
-      VIEW_ROWS   = 24
-      STATUS_ROW  = 24
-      STATUS_COLS = 39
-      # Past this many changed cells a whole new screen is cheaper.
-      REDRAW_AT = 320
+      C          = Rubbs::Petscii::Canvas
+      COLS       = PetsciiModel::COLS
+      VIEW_ROWS  = 24
+      STATUS_ROW = 24
 
       attr_reader :offset
 
       def initialize(session)
         @session = session
-        @pen     = Pen.new
         @shown   = nil
         @offset  = 0
-        @row     = nil
-        @col     = nil
-        @status  = nil
       end
 
-      # Scrolls so that canvas row +y+ is on the screen; true when it had
-      # to (the next sync draws the whole screen).
+      # Scrolls so that canvas row +y+ is on the screen; true when it had to.
       def follow?(y)
         value = if y < @offset then y
                 elsif y >= @offset + VIEW_ROWS then y - VIEW_ROWS + 1
@@ -43,112 +35,51 @@ module UI
         return false if value == @offset
 
         @offset = value
-        @shown  = nil
         true
       end
 
-      # Clears the screen and draws +canvas+ row by row.
-      def redraw(canvas)
-        out = "#{Rubbs::Modern::Ansi::RESET}#{Rubbs::Petscii::CLEAR}#{Rubbs::Petscii::RVS_OFF}"
-        @pen.reset
-        @pen.rvs_off!
-        @shown = Array.new(VIEW_ROWS * COLS)
-        VIEW_ROWS.times do |sr|
-          cells = screen_row(canvas, sr)
-          @shown[sr * COLS, COLS] = cells
-          out << @pen.row(cells, COLS)
-        end
-        @row    = STATUS_ROW
-        @col    = 0
-        @status = nil
-        @session.write(out)
+      # Draws +canvas+ (a PetsciiModel) with the status line: the +ink+ (a
+      # colour), the +brush+ (a screen code) and +runs+ ([[text, colour,
+      # reversed], …], at most 36 characters), then puts the cursor on canvas
+      # cell +x+, +y+.
+      def show(canvas, ink:, brush:, runs:, x:, y:)
+        screen = C.new(charset: canvas.charset)
+        VIEW_ROWS.times { |row| draw_row(screen, canvas, row) }
+        status(screen, ink, brush, runs)
+        out = @shown&.charset == screen.charset ? screen.update(@shown) : screen.frame
+        @session.write_raw(out + screen.cursor(y - @offset, x))
+        @shown = screen
       end
 
-      # Draws the cells of +canvas+ that differ from the screen.
-      def sync(canvas)
-        return redraw(canvas) unless @shown
-
-        changed = changes(canvas)
-        return if changed.empty?
-        return redraw(canvas) if changed.size > REDRAW_AT
-
-        out = +''
-        changed.each do |sr, x, cell|
-          out << goto(sr, x) << @pen.cell(*cell)
-          @shown[(sr * COLS) + x] = cell
-          advance(1)
-        end
-        @session.write(out)
-      end
-
-      # Writes +runs+ ([[text, colour, reversed], …], at most 39 characters
-      # in all) on the status line, when it differs from what is there.
-      def status(runs)
-        return if runs == @status
-
-        length = runs.sum { |text, _| text.length }
-        old    = @status ? @status.sum { |text, _| text.length } : STATUS_COLS
-        out = +goto(STATUS_ROW, 0)
-        runs.each { |text, color, rvs| out << @pen.cell('', color, rvs || false) << text }
-        out << @pen.cell('', nil, false)
-        out << (' ' * (old - length)) if old > length
-        @session.write(out)
-        advance([length, old].max)
-        @status = runs
-      end
-
-      # Puts the C64's cursor on canvas cell +x+, +y+.
-      def place(x, y) = @session.write(goto(y - @offset, x))
-
-      # Forgets the screen: the next sync draws it whole.
+      # Forgets the screen: the next #show draws it whole.
       def forget! = (@shown = nil)
+
+      # Hands the screen back to the rest of the board: the lower case set,
+      # cleared.
+      def release!
+        @session.write_raw([C::LOWERCASE, C::CLEAR].pack('C*'))
+        forget!
+      end
 
       private
 
-      # Screen row +sr+ of +canvas+ as C64 cells.
-      def screen_row(canvas, sr) = COLS.times.map { |x| Pen.canvas(*canvas.at(x, @offset + sr)) }
-
-      # The cells that differ from the screen: [[screen row, x, cell], …].
-      def changes(canvas)
-        VIEW_ROWS.times.flat_map do |sr|
-          screen_row(canvas, sr).each_with_index.filter_map do |cell, x|
-            [sr, x, cell] unless @shown[(sr * COLS) + x] == cell
-          end
+      def draw_row(screen, canvas, row)
+        COLS.times do |x|
+          code, color = canvas.at(x, @offset + row)
+          petscii, rvs, ink = WorkScreen.cell(code, color, canvas.background)
+          screen.put(row, x, petscii, WorkScreen.ink(ink), rvs: rvs)
         end
       end
 
-      def goto(row, col)
-        return '' if row == @row && col == @col
-
-        relative = @row ? (row - @row).abs + (col - @col).abs : Float::INFINITY
-        out = if relative <= row + col + 1
-                vertical(row - @row) + horizontal(col - @col)
-              else
-                "\e[#{row + 1};#{col + 1}H"
-              end
-        @row = row
-        @col = col
-        out
-      end
-
-      def vertical(delta)
-        return '' if delta.zero?
-
-        delta.positive? ? "\e[#{delta}B" : "\e[#{-delta}A"
-      end
-
-      def horizontal(delta)
-        return '' if delta.zero?
-
-        delta.positive? ? "\e[#{delta}C" : "\e[#{-delta}D"
-      end
-
-      def advance(count)
-        @col += count
-        return unless @col >= COLS
-
-        @row += @col / COLS
-        @col %= COLS
+      def status(screen, ink, brush, runs)
+        screen.put(STATUS_ROW, 1, C::SPACE, WorkScreen.ink(ink), rvs: true)
+        brush_ink = WorkScreen.ink(ink.zero? ? 1 : ink)
+        screen.put(STATUS_ROW, 2, PetsciiModel.petscii(brush), brush_ink, rvs: brush >= PetsciiModel::REVERSE)
+        col = 3
+        runs.each do |text, color, rvs|
+          screen.text(STATUS_ROW, col, text, WorkScreen.ink(color), rvs: rvs || false)
+          col += text.length
+        end
       end
     end
   end

@@ -5,8 +5,10 @@ require 'json'
 require 'securerandom'
 require 'time'
 
-# The shared canvas: the cells in memory behind a Mutex, a version that
-# grows with every change, and data/canvas.json on disk. Writes are
+# The shared canvas, a C64 screen (PetsciiModel): the cells, the border, the
+# background and the character set in memory behind a Mutex, a version that
+# grows with every change, and data/canvas.json on disk. A canvas.json of
+# the older kind (CanvasModel) is read as the screen it makes. Writes are
 # debounced: a Rubbs.background thread writes the file (to a temporary file,
 # then renamed) at most every +flush_seconds+, when something changed.
 #
@@ -32,30 +34,45 @@ class CanvasRepository
     load
   end
 
-  # The canvas as it is now, a CanvasModel (the same object until it changes).
+  # The canvas as it is now, a PetsciiModel (the same object until it changes).
   def snapshot
-    @lock.synchronize do
-      @snapshot ||= CanvasModel.new(@chars, @fg, @bg, version: @version)
-    end
+    @lock.synchronize { @snapshot ||= picture }
   end
 
   def version = @lock.synchronize { @version }
 
-  # Sets the cell at +index+ and returns what it held, [char, fg, bg]. With
-  # +expect+ the cell changes only while it still holds that, and the result
-  # is nil when it does not.
-  def put(index, char, fg, bg, expect: nil)
+  # Sets the cell at +index+ to the screen +code+ in +color+ and returns what
+  # it held, [code, color]. With +expect+ the cell changes only while it
+  # still holds that, and the result is nil when it does not.
+  def put(index, code, color, expect: nil)
     @lock.synchronize do
-      before = [@chars[index], @fg[index], @bg[index]]
+      before = [@screen[index], @colors[index]]
       return nil if expect && before != expect
-      return before if before == [char, fg, bg]
+      return before if before == [code, color]
 
-      @chars[index] = char
-      @fg[index]    = fg
-      @bg[index]    = bg
+      @screen[index] = code
+      @colors[index] = color
       changed!
       before
     end
+  end
+
+  # Sets what of the +border+, the +background+ and the +charset+ is given.
+  def set(border: nil, background: nil, charset: nil)
+    @lock.synchronize do
+      @border     = border unless border.nil?
+      @background = background unless background.nil?
+      @charset    = charset unless charset.nil?
+      changed!
+    end
+  end
+
+  # The PetsciiModel of a canvas.json, of today's kind or the older one; nil
+  # when it is neither.
+  def self.read(hash)
+    return PetsciiModel.from_h(hash) if hash.is_a?(Hash) && hash.key?('screen')
+
+    CanvasModel.from_h(hash)&.to_petscii
   end
 
   # Archives the canvas as it is and blanks it. Returns the archive's path,
@@ -65,7 +82,7 @@ class CanvasRepository
       archived = archive
       return nil unless archived
 
-      assign(CanvasModel.blank)
+      assign(PetsciiModel.blank(charset: @charset, border: @border, background: @background))
       changed!
       write
       archived
@@ -114,19 +131,25 @@ class CanvasRepository
     @dirty = true
   end
 
+  def picture
+    PetsciiModel.new(charset: @charset, border: @border, background: @background, screen: @screen, colors: @colors)
+  end
+
   def load
-    canvas = File.exist?(@path) ? CanvasModel.from_h(JSON.parse(File.read(@path))) : nil
+    canvas = File.exist?(@path) ? self.class.read(JSON.parse(File.read(@path))) : nil
     Rubbs.log('canvas', "#{@path} is not a canvas, starting blank") if canvas.nil? && File.exist?(@path)
-    assign(canvas || CanvasModel.blank)
+    assign(canvas || PetsciiModel.blank)
   rescue SystemCallError, JSON::ParserError => e
     Rubbs.log('canvas', "#{@path}: #{e.class}: #{e.message}")
-    assign(CanvasModel.blank)
+    assign(PetsciiModel.blank)
   end
 
   def assign(canvas)
-    @chars = canvas.chars.dup
-    @fg    = canvas.fg.dup
-    @bg    = canvas.bg.dup
+    @charset    = canvas.charset
+    @border     = canvas.border
+    @background = canvas.background
+    @screen     = canvas.screen.dup
+    @colors     = canvas.colors.dup
   end
 
   def write
@@ -150,7 +173,7 @@ class CanvasRepository
   def save(target)
     FileUtils.mkdir_p(File.dirname(target))
     tmp = "#{target}.#{SecureRandom.hex(4)}.tmp"
-    File.write(tmp, JSON.generate(CanvasModel.new(@chars, @fg, @bg).to_h))
+    File.write(tmp, JSON.generate(picture.to_h))
     File.rename(tmp, target)
     target
   ensure

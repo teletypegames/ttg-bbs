@@ -18,6 +18,17 @@ module UI
       blank:         'The picture is empty: paint something first.'
     }.freeze
 
+    # What the canvas tells a caller, by CanvasService's answer (+:too_soon+
+    # of a line, box or fill is +:shape_soon+, of the screen +:setting_soon+).
+    CANVAS = {
+      too_fast:     'Slow down: 20 cells a second.',
+      bad_glyph:    'The character set has no such character.',
+      too_big:      "That fill is too big: #{CanvasService::SHAPE_CELLS} cells at most.",
+      shape_soon:   'One line, box or fill every 2 seconds.',
+      setting_soon: 'The screen can be set every 10 seconds.',
+      nothing:      'Nothing to undo or redo.'
+    }.freeze
+
     def self.result(result)
       case result
       when WorkModel then "On the Exhibition: \"#{result.title}\" by #{result.handle}."

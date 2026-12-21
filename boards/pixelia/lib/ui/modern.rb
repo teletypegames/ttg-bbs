@@ -21,14 +21,17 @@ module UI
   module Modern
     ABOUT = 'Pixelia BBS — the PETSCII & ANSI art gallery of Teletype Games, powered by rubbs. The gallery is ' \
             'the 16colo.rs archive of the ANSI scene, read live from its public API. The canvas is one 40×25 ' \
-            'picture that every caller paints on, from a Commodore 64 or from here, and both see it the same. ' \
+            'C64 screen that every caller paints on, from a Commodore 64 or from here, with all 256 characters. ' \
             'Saved pictures go on the Exhibition, and so do the PETSCII pictures of TTG Canvas 64, uploaded by ' \
             'XMODEM (Exhibition → Upload).'
-    CANVAS_KEYS = 'Arrows move · type to paint · Enter paints the brush · Backspace/Delete rub out · F7/F8 ink · ' \
-                  'F9 or Ctrl-R reverse (black on the ink: a space is a block of colour) · Insert or Ctrl-G glyph ' \
-                  'mode: the letters paint graphics (q w e / a s d / z x c are box corners, g █ t ▀ b ▄ y ▌ h ▐ u ▒) · ' \
-                  'Ctrl-S save to the Exhibition · Ctrl-Z undo · mouse: click to place, drag or right click to paint, ' \
-                  'click an ink or a brush in the panel. 20 cells a second at most.'
+    CANVAS_KEYS = 'The canvas is a C64 screen: all 256 characters, any ink on the background. Arrows move · type to ' \
+                  'paint · Enter uses the tool: Draw paints the brush, Line and Box take two Enters (the corners), ' \
+                  'Fill floods, Pick takes a cell · Ctrl-D/L/B/F/P choose Draw, Line, Box, Fill, Pick · Backspace/' \
+                  'Delete rub out · F7/F8 ink · F9 or Ctrl-R reverse · Insert or Ctrl-G glyph mode (q w e / a s d / ' \
+                  'z x c are box corners) · Ctrl-K/Ctrl-E background/border to the ink, Ctrl-T the other character ' \
+                  'set · Ctrl-S save · Ctrl-Z undo, Ctrl-Y redo · mouse: the left button uses the tool (drag a line ' \
+                  'or a box), the right one picks; click a character, an ink, a tool in the panel. 20 cells a ' \
+                  'second; a line, box or fill every 2 seconds (a fill 400 cells at most).'
     TAGLINE = 'The PETSCII & ANSI art gallery'
 
     # PIXELIA in half blocks, each letter in its colour on black.

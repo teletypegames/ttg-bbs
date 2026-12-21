@@ -2,11 +2,11 @@
 
 require 'rubbs'
 require_relative 'domain/model/color_model'
-require_relative 'domain/model/glyph_model'
 require_relative 'domain/model/canvas_model'
 require_relative 'domain/model/tcv_model'
 require_relative 'domain/model/petscii_model'
 require_relative 'domain/model/petscii_glyph_model'
+require_relative 'domain/model/shape_model'
 require_relative 'domain/model/work_model'
 require_relative 'domain/model/sauce_model'
 require_relative 'domain/model/art_model'

@@ -28,7 +28,9 @@ end
 case ARGV.first
 when 'show'
   canvas = repository.snapshot
-  CanvasModel::ROWS.times { |y| puts canvas.chars[y * CanvasModel::COLS, CanvasModel::COLS].join }
+  PetsciiModel::ROWS.times do |y|
+    puts(PetsciiModel::COLS.times.map { |x| PetsciiGlyphModel.look(canvas.at(x, y).first, canvas.charset) }.join)
+  end
 when 'clear'
   FileUtils.touch(flag)
   (WAIT * 4).times do

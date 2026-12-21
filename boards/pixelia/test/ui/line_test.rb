@@ -28,7 +28,7 @@ class LineTest < Minitest::Test
   def ada = Rubbs::Common::Auth::Identity.new(id: 7, name: 'Ada Lovelace', roles: [], source: :terminal)
 
   def exhibition
-    @exhibition ||= ExhibitionService.new(WorkRepository.new(File.join(@dir, 'works')), canvas: Canvas.new(CanvasModel.blank))
+    @exhibition ||= ExhibitionService.new(WorkRepository.new(File.join(@dir, 'works')), canvas: Canvas.new(PetsciiModel.blank))
   end
 
   def talk(*lines, identity: ada)

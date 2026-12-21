@@ -18,19 +18,21 @@ class CanvasRepositoryTest < Minitest::Test
 
   def test_put_flush_and_load
     r = repo
-    assert_equal [' ', 0, 0], r.put(0, 'A', 2, 0)
-    assert_nil r.put(0, 'B', 2, 0, expect: [' ', 0, 0])
+    assert_equal [0x20, 14], r.put(0, 0x01, 2)
+    assert_nil r.put(0, 0x02, 2, expect: [0x20, 14])
+    r.set(background: 6, charset: :lower)
     r.flush
-    assert_equal ['A', 2, 0], repo.snapshot.at(0, 0)
+    again = repo.snapshot
+    assert_equal [[0x01, 2], 6, :lower], [again.at(0, 0), again.background, again.charset]
   end
 
   def test_clear_archives_whole_files_each_time
     r = repo
-    r.put(0, 'A', 2, 0)
+    r.put(0, 0x01, 2)
     first  = r.clear
     second = r.clear
     refute_equal first, second
-    assert_equal ['A', 2, 0], CanvasModel.from_h(JSON.parse(File.read(first))).at(0, 0)
+    assert_equal [0x01, 2], PetsciiModel.from_h(JSON.parse(File.read(first))).at(0, 0)
     assert_empty Dir.glob(File.join(@dir, '**', '*.tmp'))
     assert r.snapshot.empty?
   end
@@ -46,14 +48,14 @@ class CanvasRepositoryTest < Minitest::Test
 
   def test_the_writer_writes_in_the_background
     r = repo(flush_seconds: 0.02)
-    r.put(0, 'A', 2, 0)
+    r.put(0, 0x01, 2)
     writing(r) { sleep 0.01 until File.exist?(path('canvas.json')) }
-    assert_equal ['A', 2, 0], repo.snapshot.at(0, 0)
+    assert_equal [0x01, 2], repo.snapshot.at(0, 0)
   end
 
   def test_the_writer_answers_the_clear_flag
     r = repo(flush_seconds: 0.02)
-    r.put(0, 'A', 2, 0)
+    r.put(0, 0x01, 2)
     File.write(path('canvas.clear'), '')
     writing(r) { sleep 0.01 while File.exist?(path('canvas.clear')) }
     assert r.snapshot.empty?
@@ -62,12 +64,18 @@ class CanvasRepositoryTest < Minitest::Test
 
   def test_a_clear_that_cannot_archive_keeps_the_flag_and_says_so
     r = repo
-    r.put(0, 'A', 2, 0)
+    r.put(0, 0x01, 2)
     File.write(path('archive'), '')
     File.write(path('canvas.clear'), '')
     capture_io { r.tick }
     assert_equal CanvasRepository::CLEAR_FAILED, File.read(path('canvas.clear'))
-    assert_equal ['A', 2, 0], r.snapshot.at(0, 0)
+    assert_equal [0x01, 2], r.snapshot.at(0, 0)
+  end
+
+  def test_a_canvas_of_the_older_kind_becomes_a_c64_screen
+    File.write(path('canvas.json'), JSON.generate(legacy_canvas.to_h))
+    canvas = repo.snapshot
+    assert_equal [:lower, [0x41, 2]], [canvas.charset, canvas.at(0, 0)]
   end
 
   def test_a_broken_canvas_starts_blank

@@ -52,7 +52,7 @@ class ExhibitionService
     canvas = @canvas.snapshot
     return :blank_canvas if canvas.empty?
 
-    @lock.synchronize { add(key, title: title, handle: handle, canvas: canvas) }
+    @lock.synchronize { add(key, title: title, handle: handle, petscii: canvas) }
   end
 
   # The PetsciiModel of an uploaded file +data+, or a Refusal.

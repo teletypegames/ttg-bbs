@@ -13,7 +13,7 @@ class WorkRepositoryTest < Minitest::Test
 
   def write_work(id, title)
     FileUtils.mkdir_p(@works)
-    work = WorkModel.new(id: id, title: title, handle: 'h', created_at: Time.now, canvas: painted_canvas)
+    work = WorkModel.new(id: id, title: title, handle: 'h', created_at: Time.now, canvas: legacy_canvas)
     File.write(File.join(@works, "#{id}.json"), JSON.generate(work.to_h))
   end
 
@@ -28,7 +28,7 @@ class WorkRepositoryTest < Minitest::Test
     write_work('20261101-010000-aaaa', 'old')
     @repo.all
     File.write(File.join(@works, '20261101-010000-aaaa.json'), 'overwritten, not read again')
-    work = @repo.add(title: 't', handle: 'h', canvas: painted_canvas)
+    work = @repo.add(title: 't', handle: 'h', canvas: legacy_canvas)
     assert_equal [work.id, '20261101-010000-aaaa'], @repo.all.map(&:id)
     assert_equal 'old', @repo.all.last.title
   end
@@ -52,7 +52,7 @@ class WorkRepositoryTest < Minitest::Test
   end
 
   def test_remove
-    work = @repo.add(title: 't', handle: 'h', canvas: painted_canvas)
+    work = @repo.add(title: 't', handle: 'h', canvas: legacy_canvas)
     assert @repo.remove(work.id)
     refute @repo.remove(work.id)
     refute @repo.remove('../canvas')

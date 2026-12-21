@@ -20,6 +20,16 @@ end
 
 # A canvas with one red A in the top-left corner.
 def painted_canvas
+  blank = PetsciiModel.blank
+  screen = blank.screen.dup
+  colors = blank.colors.dup
+  screen[0] = 0x01
+  colors[0] = 2
+  PetsciiModel.new(charset: :upper, border: 0, background: 0, screen: screen, colors: colors)
+end
+
+# A canvas of the older kind, with one red A in the top-left corner.
+def legacy_canvas
   blank = CanvasModel.blank
   chars = blank.chars.dup
   fg = blank.fg.dup

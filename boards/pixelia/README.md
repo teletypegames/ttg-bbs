@@ -54,34 +54,58 @@ end-of-file mark, skips what it does not understand, and cuts a huge file at
 
 ## The canvas
 
-One shared 40×25 picture, the size of the C64's screen, so both faces show it
-cell for cell. A cell is a character and the sixteen C64 colours, with at most
-one colour that is not black: ink on black, or black on ink (reverse), which is
-what a C64 can show. The characters are the ones both a Unicode terminal and a
-C64 (through rubbs' PETSCII translation) show in one cell (`GlyphModel`):
-letters, digits and most signs, `─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼`, `█ ▀ ▄ ▌ ▐`, `▒`,
-`▁ ▔`, `✓ £ ← ↑`. Look-alikes (`░ ▓ ═ ║ _ | ^` …) become the C64's glyph; the
-double quote, the backslash, the backtick, the braces and the tilde are refused.
+One shared picture, a C64 screen (`PetsciiModel`): 40×25 cells, each a screen code (all 256
+characters, reverse in bit 7) and one of the sixteen colours, on a background colour, in a
+border colour and in one of the C64's ROM character sets, upper case / graphics or lower /
+upper case. It is what TTG Canvas 64 and PETSCII64 draw, so a saved canvas hangs on the
+Exhibition as a PETSCII work. The C64 face shows it on the C64's own screen in its own set; the
+modern face shows each screen code as the character it looks like (`PetsciiGlyphModel`), a few
+graphics only as near look-alikes. The background, the border and the set belong to the canvas:
+anyone sets them, to the current ink or the other set. A terminal cannot set a C64's background,
+so on the C64 a cell on another background is drawn the nearest way a black screen allows, as a
+PETSCII work is.
 
-Everybody sees everybody's paint: the modern face draws the canvas on every
-tick, the C64 face sends only the cells that changed, after every key and
-every 3 seconds. A caller paints at most `PIXELIA_BBS_PAINT_RATE` cells a second.
-The canvas is written to `data/canvas.json` at most every 2 seconds, through a
-temporary file of its own and a rename, by a writer thread (rubbs'
-`Rubbs.background`, `canvas writer`) that also answers the admin's clear.
+Everybody sees everybody's paint: the modern face draws the canvas on every tick, the C64 face
+sends only the cells that changed (`Rubbs::Petscii::Canvas#update`), after every key and every
+3 seconds. The tools are those of the editors:
 
-- **Modern:** arrows move, typing paints, Enter paints the brush, Backspace and
-  Delete rub out, F7/F8 ink, F9 or Ctrl-R reverse, Insert or Ctrl-G glyph mode,
-  Ctrl-S save to the Exhibition, Ctrl-Z undo. The mouse places the cursor, paints by
-  dragging or with a right click, and picks inks and brushes in the panel.
-- **C64:** CRSR moves, typing paints, DEL rubs out, F3/F4 ink, F5 reverse, F6
-  glyph mode; RETURN (or RUN/STOP, ←) opens the command line on the status row
-  (ink, reverse, glyphs, save, help, quit). F1 and F7 stay free, UltimateTerm
-  keeps them. A C64's own graphics keys do not reach the board, so in **glyph
-  mode** the letter keys paint the graphics, laid out like the shapes on the
-  keyboard (`q w e` / `a s d` / `z x c` are the corners, tees and cross of a box,
-  `g` █, `t` ▀, `b` ▄, `y` ▌, `h` ▐, `u` ▒ …). The screen shows 24 canvas rows
-  and a status line, and scrolls by one when the cursor goes to the last row.
+- **Draw**: a typed key paints its character (in the canvas' set; in glyph mode the letters
+  paint graphics, `GlyphKeys`), the brush paints the character chosen from all 256;
+- **Line** and **Box** (the outline) from one corner to the other, **Fill** floods the area of
+  cells that look alike (every cell that shows only the background counts as one), **Pick**
+  takes a cell's character and colour as the brush and the ink;
+- **undo** and **redo** of a caller's own steps (64 of them), a line, box or fill as one step;
+  an undo leaves the cells another caller painted since.
+
+A caller paints at most `PIXELIA_BBS_PAINT_RATE` single cells a second, and one line, box or
+fill every 2 seconds, a fill 400 cells at most (`CanvasService`); the screen's settings once in
+10 seconds. The canvas is written to `data/canvas.json` at most every 2 seconds, through a
+temporary file of its own and a rename, by a writer thread (rubbs' `Rubbs.background`,
+`canvas writer`) that also answers the admin's clear. A `canvas.json` of the older kind (a
+Unicode character and two colours a cell, `CanvasModel`) is read once as the C64 screen it
+makes, in the lower / upper case set.
+
+- **Modern:** the panel beside the canvas holds the ink, the background, the border and the set
+  (a click sets the first two to the ink and switches the set), the sixteen inks, the 256
+  characters in 16 rows (a click makes one the brush) and the tools. Arrows move, typing paints,
+  Enter uses the tool (Line and Box take two Enters, the corners), Backspace and Delete rub out,
+  Ctrl-D/L/B/F/P choose the tool, F7/F8 ink, F9 or Ctrl-R reverse, Insert or Ctrl-G glyph mode,
+  Ctrl-K and Ctrl-E the background and the border to the ink, Ctrl-T the other set, Ctrl-S save
+  to the Exhibition, Ctrl-Z undo, Ctrl-Y redo. The mouse's left button uses the tool (Draw while
+  dragged, Line and Box from the press to the release), the right one picks.
+- **C64:** CRSR moves, a key paints by the mode F6 steps through (`txt` the key's character,
+  `gfx` glyph mode, `brs` the brush), DEL rubs out, F3/F4 ink, F5 reverse; RETURN (or RUN/STOP,
+  ←) opens the command line on the status row, two pages (RETURN turns the page): `c` the 256
+  characters on one screen, 16 by 16 (CRSR and RETURN take one as the brush), `l` line, `b` box
+  (move, then RETURN draws, RUN/STOP lets it go), `f` fill, `p` pick, `u` undo, `y` redo; `i`
+  ink, `v` reverse, `g` the mode, `x` the screen (`k` background, `o` border to the ink, `t` the
+  other set), `s` save, `h` help, `q` quit. F1 and F7 stay free, UltimateTerm keeps them. A C64's
+  own graphics keys do not reach the board, so the 256 characters come from the picker, and in
+  glyph mode the letter keys paint the box graphics, laid out like the shapes on the keyboard
+  (`q w e` / `a s d` / `z x c` are the corners, tees and cross of a box, `g` █, `t` ▀, `b` ▄, `y`
+  ▌, `h` ▐, `u` ▒ …). The screen shows 24 canvas rows and a status line (the ink, the brush and
+  words), and scrolls by one when the cursor goes to the last row; the board puts the C64 back
+  into the lower case set when the caller leaves the canvas.
 
 ## The wall and feedback
 
@@ -96,10 +120,11 @@ characters) and the caller's name — their account of the network: a guest pain
 (the profile) to hang a work — newest first, one JSON file each in `data/works/`. A work is one
 of two kinds:
 
-- a **canvas work**: the canvas as it was saved (`CanvasModel`, the canvas's own JSON under
-  `canvas`);
-- a **PETSCII work**: a picture of [TTG Canvas 64](https://git.teletypegames.org/tools/ttg-canvas-64),
-  uploaded (`PetsciiModel`, under `petscii`): the 40×25 screen codes (reverse in bit 7) and a
+- a **canvas work** of the older kind: the canvas as it was saved before it became a C64 screen
+  (`CanvasModel`, under `canvas`), shown as it was;
+- a **PETSCII work**: the canvas saved now, or a picture of
+  [TTG Canvas 64](https://git.teletypegames.org/tools/ttg-canvas-64) uploaded (`PetsciiModel`,
+  under `petscii`): the 40×25 screen codes (reverse in bit 7) and a
   colour per cell, any of the sixteen on any background, the border and background colour and
   one of the ROM character sets, upper case / graphics or lower / upper case.
 
@@ -273,7 +298,8 @@ Minitest, in `test/domain/`: the Exhibition's rules and limits (uploads among th
 reader and the PETSCII work (with the samples of TTG Canvas 64 in `test/fixtures/`), the
 upload note, the works folder, the canvas file and its archive, the art cache, the 16colo.rs
 listings and files (with `Rubbs::Common::Web::HTTP` stubbed: no network), the SAUCE record and
-the ANSI renderer; in `test/ui/`: both faces, a C64 upload (the XMODEM transfer stubbed; rubbs
+the ANSI renderer, the canvas' tools, limits, undo and redo and its older file; in `test/ui/`:
+both faces, painting, a line and the 256 characters on both canvases, a C64 upload (the XMODEM transfer stubbed; rubbs
 tests the transfer itself) and its refusals, a PETSCII work on both faces. CI runs them with
 RuboCop before a deploy.
 
@@ -286,10 +312,10 @@ rake test                   the tests (test/domain, test/ui; samples in test/fix
 lib/domain.rb               requires the domain in dependency order
 lib/domain/
   model/color_model.rb      the sixteen C64 colours (ANSI and xterm-256 too)
-  model/glyph_model.rb      the characters a canvas cell may hold
-  model/canvas_model.rb     a 40×25 picture, frozen; its JSON
+  model/canvas_model.rb     a canvas work of the older kind; its JSON, and as a C64 screen
   model/tcv_model.rb        a TTG Canvas 64 file (.tcv), read the safe way
-  model/petscii_model.rb    a PETSCII work: screen codes, colours, border, background, set
+  model/petscii_model.rb    a C64 screen (the canvas, a PETSCII work): codes, colours, border, background, set
+  model/shape_model.rb      the cells of a line, a box and a fill
   model/petscii_glyph_model.rb   the Unicode look-alike of a screen code (modern face)
   model/work_model.rb       a picture on the Exhibition: a canvas or a PETSCII work
   model/sauce_model.rb      the SAUCE record of an art file
@@ -301,7 +327,7 @@ lib/domain/
   repository/work_repository.rb             data/works/
   service/ansi_render_service.rb            ANSI/ASCII bytes → ArtModel
   service/gallery_service.rb                years, packs, text-art files, a piece
-  service/canvas_service.rb                 painting rules, rate limit, undo, who is here
+  service/canvas_service.rb                 painting, the tools, the limits, undo and redo, the screen, who is here
   service/exhibition_service.rb             saving and uploading to the Exhibition, its limits
   service/upload_note_service.rb            the sysops' note of an upload (TTG::Feedback)
   pixelia_bbs.rb            the board's domain (PixeliaBBS): settings and services
@@ -322,7 +348,7 @@ lib/ui/
   petscii.rb                UI::Petscii: the C64 face, its masthead and main menu
   petscii/pen.rb            cells in C64 colours and reverse; ANSI cells to C64 ones
   petscii/canvas_view.rb    the canvas on a C64 screen, sending only what changed
-  petscii/canvas.rb         painting on a C64
+  petscii/canvas.rb         painting on a C64, and the picker of the 256 characters
   petscii/gallery.rb        the 16colo.rs gallery on a C64
   petscii/exhibition.rb     the Exhibition on a C64: the works, a work, the upload
   petscii/work_screen.rb    a PETSCII work on the C64's own screen

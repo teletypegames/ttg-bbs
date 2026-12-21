@@ -19,15 +19,17 @@ class ModelsTest < Minitest::Test
   end
 
   def test_canvas_round_trip
-    canvas = painted_canvas
+    canvas = legacy_canvas
     assert_equal canvas.at(0, 0), CanvasModel.from_h(JSON.parse(JSON.generate(canvas.to_h))).at(0, 0)
     assert_nil CanvasModel.from_h({ 'chars' => ['x'] })
   end
 
-  def test_canvas_cell_rules
-    assert_equal ['A', 2, 0], CanvasService.cell('A', 2, false)
-    assert_equal ['A', 0, 2], CanvasService.cell('A', 2, true)
-    assert_equal ['│', 1, 0], CanvasService.cell('|', 1, false)
-    assert_nil CanvasService.cell("\e", 1, false)
+  def test_an_older_canvas_turns_into_screen_codes
+    assert_equal [0x01, 2], CanvasModel.screen_cell('a', 2, 0)
+    assert_equal [0x41, 2], CanvasModel.screen_cell('A', 2, 0)
+    assert_equal [0xa0, 5], CanvasModel.screen_cell('█', 5, 0)
+    assert_equal [0x20, 5], CanvasModel.screen_cell('█', 0, 5)
+    assert_equal [0x81, 7], CanvasModel.screen_cell('a', 0, 7)
+    assert_equal [0x20, 1], CanvasModel.screen_cell(' ', 3, 0)
   end
 end

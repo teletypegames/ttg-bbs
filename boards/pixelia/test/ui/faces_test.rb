@@ -106,4 +106,43 @@ class FacesTest < Minitest::Test
     assert_equal Rubbs::Petscii::Canvas::UPPERCASE, screen.getbyte(0)
     assert_includes raw[(raw.index(screen) + screen.bytesize)..], [Rubbs::Petscii::Canvas::LOWERCASE].pack('C')
   end
+
+  def canvas_cell(x, y) = @board.services[:canvas].snapshot.at(x, y)
+
+  def c64_canvas(keys)
+    session = Rubbs::Test::Session.new(petscii: true, keys: ['2', *keys, :enter, 'q', 'q'])
+    UI::Petscii.new(session, {}, @board).run
+    session
+  end
+
+  def test_a_c64_paints_the_canvas_in_its_own_set_and_hands_the_screen_back
+    session = c64_canvas(['a'])
+    assert_equal [0x01, 1], canvas_cell(0, 0)
+    raw = session.raw
+    assert_includes raw, [Rubbs::Petscii::Canvas::UPPERCASE].pack('C')
+    assert_includes raw[raw.rindex([Rubbs::Petscii::Canvas::UPPERCASE].pack('C'))..], [Rubbs::Petscii::Canvas::LOWERCASE].pack('C')
+  end
+
+  def test_a_c64_takes_a_character_from_all_256_and_paints_it
+    c64_canvas([:enter, 'c', :right, :down, :enter, 'z'])
+    assert_equal [0xb1, 1], canvas_cell(0, 0)
+  end
+
+  def test_a_c64_draws_a_line_and_sets_the_background
+    c64_canvas([:enter, 'l', :right, :right, :right, :enter, :enter, :enter, 'x', 'k'])
+    assert_equal [[0xa0, 1], [0xa0, 1], [0x20, 14]], [canvas_cell(0, 0), canvas_cell(3, 0), canvas_cell(4, 0)]
+    assert_equal 1, @board.services[:canvas].snapshot.background
+  end
+
+  def test_the_modern_canvas_types_and_draws_a_line
+    before = Rubbs.config.board
+    Rubbs.config.board = @board
+    session = Rubbs::Test::Session.new(keys: [:f3, 'a', :ctrl_l, :enter, :right, :right, :enter, :alt_x])
+    UI::Modern::APP.run(session: session, session_id: 'test')
+
+    assert_equal [[0x01, 1], [0xa0, 1], [0xa0, 1]], [canvas_cell(0, 0), canvas_cell(1, 0), canvas_cell(3, 0)]
+    assert_includes session.output, 'Upper'
+  ensure
+    Rubbs.config.board = before
+  end
 end

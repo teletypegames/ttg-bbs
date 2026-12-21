@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
-# A 40×25 picture of the canvas, frozen: a character and two C64 colours
-# (ColorModel indexes) per cell. A cell has at most one colour that is not
-# black, the way a C64 shows it: ink on black, or black on ink (reverse).
-# It reads and writes the JSON of data/canvas.json and of a work on the Exhibition:
-# the rows as strings, the colours as one hex digit a cell.
+# A canvas work of the older kind, frozen: the shared canvas as it was saved
+# before it became a C64 screen (PetsciiModel). A Unicode character and two
+# C64 colours (ColorModel indexes) per cell, at most one of them not black:
+# ink on black, or black on ink (reverse). It reads the JSON of such a work,
+# and of a data/canvas.json of that time, which #to_petscii turns into the
+# canvas of today: the rows as strings, the colours as one hex digit a cell.
 class CanvasModel
   COLS = 40
   ROWS = 25
@@ -37,6 +38,25 @@ class CanvasModel
   def empty? = SIZE.times.none? { |i| visible?(i) }
 
   def visible?(index) = @bg[index].positive? || (@chars[index] != BLANK && @fg[index].positive?)
+
+  # The picture as a C64 screen in the lower / upper case set (the set its
+  # characters came from) on black: a cell's character as its screen code,
+  # reversed where the C64 draws it reversed (a full block is a reversed
+  # space), black on ink as a reversed cell in the ink.
+  def to_petscii
+    cells = SIZE.times.map { |i| self.class.screen_cell(@chars[i], @fg[i], @bg[i]) }
+    PetsciiModel.new(charset: :lower, border: 0, background: 0, screen: cells.map(&:first), colors: cells.map(&:last))
+  end
+
+  # The screen code and colour of a cell [char, fg, bg].
+  def self.screen_cell(char, fg, bg)
+    return [PetsciiModel::SPACE, 1] if bg.zero? && (char == BLANK || fg.zero?)
+
+    petscii, reversed = Rubbs::Petscii::Canvas.code(char, :lower)
+    code = PetsciiModel.screen_code(petscii) || PetsciiModel::SPACE
+    reversed = !reversed unless bg.zero?
+    [reversed ? code | PetsciiModel::REVERSE : code, bg.zero? ? fg : bg]
+  end
 
   def to_h
     {

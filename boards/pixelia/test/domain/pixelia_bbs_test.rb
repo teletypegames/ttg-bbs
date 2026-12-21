@@ -17,11 +17,11 @@ class PixeliaBBSTest < Minitest::Test
 
   def test_stop_writes_the_last_cell_painted
     bbs = PixeliaBBS.new
-    bbs.canvas_repository.put(0, 'A', 2, 0)
+    bbs.canvas_repository.put(0, 0x01, 2)
     bbs.canvas_repository.flush
-    bbs.canvas_repository.put(1, 'B', 3, 0)
+    bbs.canvas_repository.put(1, 0x02, 3)
     bbs.stop
-    saved = CanvasModel.from_h(JSON.parse(File.read(File.join(@dir, 'canvas.json'))))
-    assert_equal ['B', 3, 0], saved.at(1, 0)
+    saved = PetsciiModel.from_h(JSON.parse(File.read(File.join(@dir, 'canvas.json'))))
+    assert_equal [0x02, 3], saved.at(1, 0)
   end
 end

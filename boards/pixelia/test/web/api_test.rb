@@ -34,8 +34,8 @@ class ApiTest < Minitest::Test
   end
 
   def test_lists_the_works_newest_first_without_cells
-    exhibition.repo.add(title: 'Old', handle: 'ada', canvas: painted_canvas, at: Time.utc(2026, 11, 1))
-    exhibition.repo.add(title: 'New', handle: 'bob', canvas: painted_canvas, at: Time.utc(2026, 11, 2))
+    exhibition.repo.add(title: 'Old', handle: 'ada', canvas: legacy_canvas, at: Time.utc(2026, 11, 1))
+    exhibition.repo.add(title: 'New', handle: 'bob', canvas: legacy_canvas, at: Time.utc(2026, 11, 2))
     status, body = get('/works')
     assert_equal 200, status
     assert_equal(%w[New Old], body['works'].map { |w| w['title'] })
@@ -43,7 +43,7 @@ class ApiTest < Minitest::Test
   end
 
   def test_a_canvas_work_goes_out_as_its_cells
-    work = exhibition.repo.add(title: 'Light', handle: 'ada', canvas: painted_canvas)
+    work = exhibition.repo.add(title: 'Light', handle: 'ada', canvas: legacy_canvas)
     status, body = get("/works/#{work.id}")
     assert_equal 200, status
     assert_equal 'ansi', body['face']
@@ -65,7 +65,7 @@ class ApiTest < Minitest::Test
   end
 
   def test_the_limit_is_kept
-    3.times { |i| exhibition.repo.add(title: "W#{i}", handle: 'ada', canvas: painted_canvas, at: Time.utc(2026, 11, 1, i)) }
+    3.times { |i| exhibition.repo.add(title: "W#{i}", handle: 'ada', canvas: legacy_canvas, at: Time.utc(2026, 11, 1, i)) }
     assert_equal 2, get('/works', { 'limit' => '2' }).last['works'].size
   end
 end

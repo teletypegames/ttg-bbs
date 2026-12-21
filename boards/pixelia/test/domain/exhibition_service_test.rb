@@ -36,7 +36,7 @@ class ExhibitionServiceTest < Minitest::Test
     w = exhibition
     assert_equal :no_title, w.save('k', title: " \x01 ", handle: 'a')
     assert_equal :no_handle, w.save('k', title: 'a', handle: '')
-    assert_equal :blank_canvas, exhibition(canvas: CanvasModel.blank).save('k', title: 'a', handle: 'b')
+    assert_equal :blank_canvas, exhibition(canvas: PetsciiModel.blank).save('k', title: 'a', handle: 'b')
   end
 
   def test_a_caller_waits_the_cooldown_whatever_its_session
