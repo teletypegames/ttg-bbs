@@ -59,6 +59,22 @@ class ApiTest < Minitest::Test
     assert_equal %w[16 62], [body['fg'].first[0, 2], body['bg'].first[0, 2]]
   end
 
+  def test_a_petscii_work_also_goes_out_as_its_screen_codes
+    work = exhibition.repo.add(title: 'C64', handle: 'ada', petscii: petscii_work)
+    _, body = get("/works/#{work.id}")
+    assert_equal 'upper', body['charset']
+    assert_equal 25, body['screen'].size
+    assert_equal '018120', body['screen'].first[0, 6]
+    assert_equal 80, body['screen'].first.size
+  end
+
+  def test_a_canvas_work_has_no_screen_codes
+    work = exhibition.repo.add(title: 'Light', handle: 'ada', canvas: legacy_canvas)
+    _, body = get("/works/#{work.id}")
+    assert_nil body['screen']
+    assert_nil body['charset']
+  end
+
   def test_an_unknown_work_or_path_is_not_found
     assert_equal 404, get('/works/20260101-000000-abcd').first
     assert_equal 404, get('/nope').first

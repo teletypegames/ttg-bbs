@@ -11,7 +11,10 @@ module Web
   # out as cells any renderer can draw: a character and two C64 colour
   # indexes (0-15) a cell, whatever kind the work is; a PETSCII work's
   # screen codes become the characters they look like and its reverse
-  # cells swapped colours. The picture is drawn by the reader, never here.
+  # cells swapped colours. A PETSCII work also carries its character set
+  # (+upper+ or +lower+) and its screen codes (two hex digits a cell), for a
+  # reader that draws real C64 glyphs. The picture is drawn by the reader,
+  # never here.
   #
   #   GET /health          {"ok":true}
   #   GET /works[?limit=N] the works newest first, without their cells:
@@ -63,9 +66,17 @@ module Web
       {
         border:     picture.border,
         background: picture.background,
-        chars:      rows.map { |row| row.map(&:first).join },
-        fg:         rows.map { |row| row.map { |cell| cell[1].to_s(16) }.join },
-        bg:         rows.map { |row| row.map { |cell| cell[2].to_s(16) }.join }
+        charset:    picture.charset.to_s,
+        screen:     picture.to_h['screen']
+      }.merge(petscii_rows(rows))
+    end
+
+    # The rows of PETSCII cells as the characters and the two colour rows.
+    def self.petscii_rows(rows)
+      {
+        chars: rows.map { |row| row.map(&:first).join },
+        fg:    rows.map { |row| row.map { |cell| cell[1].to_s(16) }.join },
+        bg:    rows.map { |row| row.map { |cell| cell[2].to_s(16) }.join }
       }
     end
 
