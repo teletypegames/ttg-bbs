@@ -1,0 +1,25 @@
+module TTG
+  module WebSession
+    MIGRATIONS: ::Array[::String]
+
+    BOARD: ::Regexp
+
+    class Service < Rubbs::Common::Central::Service
+      @session_store: Store
+
+      def initialize: (Rubbs::Common::Central::Service::Context context) -> void
+
+      attr_reader session_store: Store
+
+      private
+
+      def account: [T] (Rubbs::Common::Central::Actor actor) { () -> T } -> (T | :accounts_only)
+
+      def signed_in: [T] (::String token) { (Rubbs::Common::Auth::Identity identity) -> T } -> (T | :not_found)
+    end
+
+    def self.central: () -> Rubbs::Common::Central::Proxy
+
+    def self.open: (Rubbs::Common::Line::Session session) -> nil
+  end
+end

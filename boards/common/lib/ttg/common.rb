@@ -30,6 +30,7 @@ require_relative 'hunt'
 require_relative 'warp_junction'
 require_relative 'fediverse'
 require_relative 'public_profile'
+require_relative 'web_session'
 
 TTG::Places.offer
 TTG::Logon.offer

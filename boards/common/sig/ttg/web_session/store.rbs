@@ -1,0 +1,41 @@
+module TTG
+  module WebSession
+    class Store
+      @database: ::Sequel::Database
+
+      @clock: ^() -> ::Time
+
+      TTL: ::Integer
+
+      LIMIT: ::Integer
+
+      AGENT: ::Integer
+
+      def initialize: (::Sequel::Database database, ?clock: ^() -> ::Time) -> void
+
+      def open: (::Integer? id, ?agent: ::_ToS) -> { token: ::String, expires: ::Integer }
+
+      def find: (::_ToS token) -> ::Integer?
+
+      def expires: (::_ToS token) -> ::Integer?
+
+      def close: (::_ToS token) -> ::Integer
+
+      def count: (::Integer? id) -> ::Integer
+
+      def close_all: (::Integer? id) -> ::Integer
+
+      def sweep: () -> ::Integer
+
+      private
+
+      def sessions: () -> ::Sequel::Dataset[::Sequel::row]
+
+      def live: (::_ToS token) -> ::Sequel::Dataset[::Sequel::row]
+
+      def digest: (::_ToS token) -> ::String
+
+      def prune: (::Integer? id) -> void
+    end
+  end
+end

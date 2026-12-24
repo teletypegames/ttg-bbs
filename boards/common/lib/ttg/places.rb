@@ -5,7 +5,7 @@ module TTG
   # (Rubbs::Common::Auth::Profile.extra), the same on every board: Feedback
   # (TTG::Feedback), the Wall (TTG::Wall), the Mail (TTG::PrivateMessage),
   # The Hunt (TTG::Hunt) and, for an account, the Fediverse (TTG::Fediverse) and the
-  # Web profile (TTG::PublicProfile), on a board
+  # Web profile (TTG::PublicProfile) and the Web sessions (TTG::WebSession), on a board
   # tied to the Central,
   # and for a sysop the feedback desk (TTG::Feedback::Desk).
   # A board puts them in its own menus too; these are there even before it
@@ -26,6 +26,7 @@ module TTG
       Rubbs::Common::Auth::Profile.extra(:hunt, 'The Hunt', hotkey: 'h', if: CENTRAL) { |session| Hunt.open(session) }
       Rubbs::Common::Auth::Profile.extra(:fediverse, 'Fediverse', hotkey: 'v', if: ACCOUNT) { |session| Fediverse.open(session) }
       Rubbs::Common::Auth::Profile.extra(:web_profile, 'Web profile', hotkey: 'p', if: ACCOUNT) { |session| PublicProfile.open(session) }
+      Rubbs::Common::Auth::Profile.extra(:web_sessions, 'Web sessions', hotkey: 'o', if: ACCOUNT) { |session| WebSession.open(session) }
       Rubbs::Common::Auth::Profile.extra(:feedback_desk, 'Feedback desk', hotkey: 'd', if: SYSOP) { |session| Feedback.desk(session) }
     end
   end

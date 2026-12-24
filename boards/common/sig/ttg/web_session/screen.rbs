@@ -1,0 +1,35 @@
+module TTG
+  module WebSession
+    class Screen
+      # What the screen says (TEXTS).
+      type texts = {
+        title: ::String,
+        intro: ::String,
+        about: ::String,
+        none: ::String,
+        some: ::String,
+        close: ::String,
+        back: ::String,
+        closed: ::String,
+        guest: ::String,
+        unavailable: ::String
+      }
+
+      @screen: TTG::Screen
+
+      @session: Rubbs::Common::Line::Session
+
+      TEXTS: texts
+
+      def initialize: (Rubbs::Common::Line::Session session) -> void
+
+      def run: () -> nil
+
+      private
+
+      def show: (::Integer count) -> ::Symbol?
+
+      def number: (::Symbol op, ::String field) -> ::Integer?
+    end
+  end
+end

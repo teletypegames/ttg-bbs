@@ -15,7 +15,7 @@ board = Rubbs.board 'TTG Gate BBS', TTGGateBBS do
   central serve:    lambda(&:central_port),
           services: [TTG::Feedback::Service, TTG::Wall::Service, TTG::PrivateMessage::Service, TTG::Badges::Service,
                      Rubbs::Common::Hunt::Service, TTG::Bulletin::Service, TTG::WarpJunction::Service, TTG::Fediverse::Service,
-                     TTG::PublicProfile::Service]
+                     TTG::PublicProfile::Service, TTG::WebSession::Service]
   badges TTG::Badges.load_all(__dir__)
   on_start { |gate| UI::Sysop.offer(gate.accounts) }
   on_start do |gate|
