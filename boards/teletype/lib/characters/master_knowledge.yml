@@ -6,6 +6,8 @@
 # told with that board's name and port, never with a menu path of this one.
 - keys: [register, registration, password, account, signup, keep, reserve]
   fact: 'You > Register… ties the name you called with to a password; from then on that name asks for it. Anonymous cannot register, so call again with a name first.'
+- keys: [web, website, browser, web registration, register on the web, web profile, public page, profile page]
+  fact: 'An account can be made in a browser too, at bbsweb.teletypegames.org/register; it is the same account as one made here. Who wants a public page switches Web profile on in their profile (P) on any board; it then shows at bbsweb.teletypegames.org/u/NAME with the badges, and goes away when switched off.'
 - keys: [profile, signature, location, homepage, note]
   fact: 'You > Profile… edits your signature, location, homepage and notes. A profile belongs to a registered name, so register first.'
 - keys: [wall, board, message, post, write, forum, note, notes, oneliner, cork, leave a message, chat, talk]
