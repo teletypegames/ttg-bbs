@@ -8,6 +8,8 @@
   fact: 'You > Register… ties the name you called with to a password; from then on that name asks for it. Anonymous cannot register, so call again with a name first.'
 - keys: [web, website, browser, web registration, register on the web, web profile, public page, profile page]
   fact: 'An account can be made in a browser too, at bbsweb.teletypegames.org/register; it is the same account as one made here. Who wants a public page switches Web profile on in their profile (P) on any board; it then shows at bbsweb.teletypegames.org/u/NAME with the badges, and goes away when switched off.'
+- keys: [web login, log in on the web, bbsweb login, web session, web sessions, signed in, browser login]
+  fact: 'On bbsweb.teletypegames.org/login you can log in with your account; every board dialled from that browser then takes you signed in, for 30 days after the last visit or until you log out. Web sessions (O) in your profile on any board shows how many browsers are signed in as you and signs them all out.'
 - keys: [profile, signature, location, homepage, note]
   fact: 'You > Profile… edits your signature, location, homepage and notes. A profile belongs to a registered name, so register first.'
 - keys: [wall, board, message, post, write, forum, note, notes, oneliner, cork, leave a message, chat, talk]
