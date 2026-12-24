@@ -1,0 +1,27 @@
+module TTG
+  module PublicProfile
+    MIGRATIONS: ::Array[::String]
+
+    DOMAIN: ::String
+
+    URL: ::String
+
+    class Service < Rubbs::Common::Central::Service
+      @profile_store: Store
+
+      def initialize: (Rubbs::Common::Central::Service::Context context) -> void
+
+      attr_reader profile_store: Store
+
+      private
+
+      def account: [T] (Rubbs::Common::Central::Actor actor) { () -> T } -> (T | :accounts_only)
+    end
+
+    def self.central: () -> Rubbs::Common::Central::Proxy
+
+    def self.url: (::_ToS name) -> ::String
+
+    def self.open: (Rubbs::Common::Line::Session session) -> nil
+  end
+end

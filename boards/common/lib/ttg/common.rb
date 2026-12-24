@@ -29,6 +29,7 @@ require_relative 'badges'
 require_relative 'hunt'
 require_relative 'warp_junction'
 require_relative 'fediverse'
+require_relative 'public_profile'
 
 TTG::Places.offer
 TTG::Logon.offer

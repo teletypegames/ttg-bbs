@@ -1,0 +1,39 @@
+module TTG
+  module PublicProfile
+    class Screen
+      # What the screen says (TEXTS).
+      type texts = {
+        title: ::String,
+        intro: ::String,
+        about: ::String,
+        on: ::String,
+        off: ::String,
+        enable: ::String,
+        disable: ::String,
+        back: ::String,
+        enabled: ::String,
+        disabled: ::String,
+        guest: ::String,
+        unavailable: ::String
+      }
+
+      @screen: TTG::Screen
+
+      @session: Rubbs::Common::Line::Session
+
+      TEXTS: texts
+
+      def initialize: (Rubbs::Common::Line::Session session) -> void
+
+      def run: () -> nil
+
+      private
+
+      def url: () -> ::String
+
+      def show: (bool enabled) -> ::Symbol?
+
+      def state: (::Symbol op, **Rubbs::Common::json fields) -> [bool]?
+    end
+  end
+end

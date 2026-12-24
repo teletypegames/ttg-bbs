@@ -25,6 +25,7 @@ module UI
       hunt:          'The Hunt: a treasure hunt across the boards of the network.',
       badges:        'Your badges, earned on every board, and the Hall of Badges.',
       fediverse:     'Your address on Mastodon and the fediverse, and whether the arcade tells your badges, hunts and records.',
+      web_profile:   'A page of your own on the web: your name, badges and fediverse address, for anyone with the link.',
       sysop:         'The sysop\'s console: calls, accounts, feedback, walls, log.',
       feedback_desk: 'The feedback of every board, to answer and close.'
     }.freeze

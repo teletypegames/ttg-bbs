@@ -1,0 +1,41 @@
+module TTG
+  module PublicProfile
+    class Store
+      # A badge on the page.
+      type badge = { key: ::String, title: ::String, emblem: ::String, color: ::String, board: ::String, tier: ::String?, at: ::Integer }
+
+      # The page of an account.
+      type profile = {
+        name: ::String,
+        since: ::String,
+        roles: ::Array[::String],
+        badges: ::Array[badge],
+        fediverse: ::String?
+      }
+
+      @database: ::Sequel::Database
+
+      @databases: ::Hash[::Symbol, ::Sequel::Database]
+
+      @catalog: Rubbs::Common::Badges::Catalog
+
+      ROLES: ::Array[::String]
+
+      def initialize: (::Sequel::Database database, ?databases: ::Hash[::Symbol, ::Sequel::Database], ?catalog: Rubbs::Common::Badges::Catalog) -> void
+
+      def me: (Rubbs::Common::Central::Actor actor) -> { enabled: bool }
+
+      def set: (Rubbs::Common::Central::Actor actor, on: bool) -> { enabled: bool }
+
+      def enabled?: (::Integer? id) -> bool
+
+      def show: (Rubbs::Common::Auth::AccountModel? account) -> (:not_found | { profile: profile })
+
+      private
+
+      def badges: (::Integer id) -> ::Array[badge]
+
+      def fediverse: (::Integer id) -> ::String?
+    end
+  end
+end
