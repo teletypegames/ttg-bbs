@@ -25,8 +25,8 @@ module TTG
     LAUNCH = Time.utc(2026, 11, 8)
     # What a guest is told the first time they do something a badge counts
     # (Rubbs::Common::Badges.guest_hint): an invitation to make an account.
-    GUEST_HINT = 'Callers with an account collect badges on every board of the network, and this would have ' \
-                 'counted. Make one in your profile: a name and a password, nothing more.'
+    GUEST_HINT = 'You did this as a guest. With an account your name stays on it, and it counts for a badge on ' \
+                 'every board of the network. Make one in your profile: a name and a password, nothing more.'
 
     # The boards.yml of the repository the boards are in.
     SETTINGS = File.expand_path('../boards.yml', BOARDS)

@@ -34,7 +34,7 @@ module UI
         items { leaderboard.top('daily', Day.number, limit: 50) }
         label { |r| Wording.row(r) }
         empty Wording::EMPTY
-        detail { |r| [bright(r.name), '', *Wording.detail(r)] }
+        detail { |r| [bright(r.name), '', *Wording.detail(r, guest: !signed_in?)] }
       end
 
       window :endless, :master_detail do
@@ -43,7 +43,7 @@ module UI
         items { leaderboard.top('endless', limit: 50) }
         label { |r| Wording.row(r) }
         empty Wording::EMPTY
-        detail { |r| [bright(r.name), '', *Wording.detail(r)] }
+        detail { |r| [bright(r.name), '', *Wording.detail(r, guest: !signed_in?)] }
       end
 
       window :link, :form do

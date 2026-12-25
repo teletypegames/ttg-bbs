@@ -17,7 +17,7 @@ module UI
     # The answers of a link.
     LINK = {
       ok:           'Linked: your account\'s name now stands for your game.',
-      login_needed: 'Log in first: the game is linked to the account you are logged in with.',
+      login_needed: 'Log in, or make an account in your profile: your game is linked to it.',
       unknown_code: 'No game shows that code (a code lasts 30 minutes).',
       unavailable:  'The lists cannot be reached now. Please try again later.'
     }.freeze
@@ -31,10 +31,14 @@ module UI
     # A row of a list on one line: place, name, score.
     def self.row(row) = format('%<rank>2d. %<name>-16s %<score>6d', rank: row.rank, name: row.name[0, 16], score: row.score)
 
-    # What a row says in full.
-    def self.detail(row)
-      ["Score: #{row.score}", "Ships cleared: #{row.delivered}",
-       row.account ? 'An account of the network' : 'Initials typed in the game']
+    # What a guest is told on the lists.
+    GUEST = 'Your game here? With an account, Link my game puts your name on it.'
+
+    # What a row says in full; a +guest+ also hears how a name gets there.
+    def self.detail(row, guest: false)
+      lines = ["Score: #{row.score}", "Ships cleared: #{row.delivered}",
+               row.account ? 'An account of the network' : 'Initials typed in the game']
+      guest ? lines + ['', GUEST] : lines
     end
 
     # The heading of the daily challenge's list of day +number+.

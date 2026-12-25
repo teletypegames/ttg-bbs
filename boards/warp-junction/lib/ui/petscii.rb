@@ -32,7 +32,9 @@ module UI
       rows    = mode == :daily ? leaderboard.top('daily', Day.number, limit: 20) : leaderboard.top('endless', limit: 20)
       heading = mode == :daily ? "DAILY #{Day.date(Day.number).strftime('%Y-%m-%d')}" : 'ENDLESS SHIFT'
       lines   = rows.map { |r| " #{r.account ? CY : LG}#{Wording.row(r)}#{LG}" }
-      page(heading, lines.empty? ? [" #{GR}#{Wording::EMPTY.downcase}#{LG}"] : lines)
+      lines   = [" #{GR}#{Wording::EMPTY.downcase}#{LG}"] if lines.empty?
+      lines  += ['', *wrap(Wording::GUEST).map { |l| " #{GR}#{l}#{LG}" }] unless signed_in?
+      page(heading, lines)
     end
 
     def link_game

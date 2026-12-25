@@ -5,7 +5,7 @@ module TTG
       type map = ::Integer | ::String | nil
 
       # A row of a list (#top).
-      type entry = { rank: ::Integer, name: ::String, account: bool, score: ::Integer, delivered: ::Integer }
+      type entry = { rank: ::Integer, name: ::String, account: bool, initials: ::String, score: ::Integer, delivered: ::Integer }
 
       @db: Sequel::Database
 

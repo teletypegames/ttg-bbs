@@ -74,7 +74,8 @@ module TTG
       # The best game of each player on the list of +mode+ (on +map+, all
       # maps of the endless shift when +nil+), best first:
       # <tt>{ rows: }</tt> of +rank+, +name+, +account+ (whether the name is
-      # an account's), +score+ and +delivered+.
+      # an account's), +initials+ (typed in the game), +score+ and
+      # +delivered+.
       def top(mode, map = nil, limit = 10)
         rows = best(mode.to_s, map).limit(limit.to_i.clamp(1, MAX_ROWS)).all
         { rows: rows.each_with_index.map { |r, i| present(r, i + 1) } }
@@ -121,7 +122,14 @@ module TTG
 
       def present(row, rank)
         name = @db[:wj_tokens].where(token_hash: row[:token_hash]).get(:account)
-        { rank: rank, name: name || row[:initials], account: !name.nil?, score: row[:score], delivered: row[:delivered] }
+        {
+          rank:      rank,
+          name:      name || row[:initials],
+          account:   !name.nil?,
+          initials:  row[:initials],
+          score:     row[:score],
+          delivered: row[:delivered]
+        }
       end
 
       def token_row(token)
