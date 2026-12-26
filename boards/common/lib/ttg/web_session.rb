@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'web_session/store'
+require_relative 'web_session/preferences'
 require_relative 'web_session/screen'
 
 module TTG
@@ -11,13 +12,14 @@ module TTG
   # browser keeps the token, and bbsweb asks for a key of the account for the
   # one board it dials (a Rubbs::Common::Auth::Token, handed on as
   # +RUBBS_AUTH_KEY+). The boards show and close an account's sessions in
-  # its profile (Screen).
+  # its profile (Screen). Beside them it keeps what the account chose for the
+  # web: Preferences.
   #
   #   TTG::WebSession.open(session)    # Web sessions, on either face
   module WebSession
-    # The table on the Central.
+    # The tables on the Central.
     MIGRATIONS = [
-      <<~SQL
+      <<~SQL,
         CREATE TABLE web_sessions (
           digest     TEXT PRIMARY KEY,
           account_id INTEGER NOT NULL,
@@ -25,6 +27,13 @@ module TTG
           used_at    INTEGER NOT NULL,
           expires_at INTEGER NOT NULL,
           agent      TEXT NOT NULL DEFAULT ''
+        );
+      SQL
+      <<~SQL
+        CREATE TABLE web_preferences (
+          account_id INTEGER PRIMARY KEY,
+          data       TEXT NOT NULL,
+          updated_at INTEGER NOT NULL
         );
       SQL
     ].freeze
@@ -36,7 +45,9 @@ module TTG
     # Asked by teletypegames.org (no actor): +open+ (+name+, +password+,
     # +caller_key+, +agent+) the token or why not (the answers of
     # Rubbs::Common::Auth::Directory#log_in); +check+ (+token+) the name;
-    # +key+ (+token+, +board+) a key for the board; +close+ (+token+). Asked
+    # +key+ (+token+, +board+) a key for the board, which counts as a call of
+    # the account when +dialed+ is true; +preferences+ (+token+) and +prefer+
+    # (+token+, +changes+) the Preferences; +close+ (+token+). Asked
     # by a signed-in caller of a board: +mine+ (how many) and +close_all+.
     # A session whose account is gone or banned is +not_found+ and closed.
     class Service < Rubbs::Common::Central::Service
@@ -60,12 +71,32 @@ module TTG
         signed_in(token.to_s) { |identity| { name: identity.name.to_s, expires: session_store.expires(token.to_s) } }
       end
 
-      op(:key, actor: false) do |_, token: '', board: '', **|
+      op(:key, actor: false) do |_, token: '', board: '', dialed: false, **|
         # @type var token: _ToS
         # @type var board: _ToS
+        # @type var dialed: Rubbs::Common::json
         next :unknown_board unless BOARD.match?(board.to_s)
 
-        signed_in(token.to_s) { |identity| { key: Rubbs::Common::Auth::Token.issue(identity, aud: board.to_s) } }
+        signed_in(token.to_s) do |identity|
+          preferences.dialled(identity.id, board.to_s) if dialed == true
+          { key: Rubbs::Common::Auth::Token.issue(identity, aud: board.to_s) }
+        end
+      end
+
+      op(:preferences, actor: false) do |_, token: '', **|
+        # @type var token: _ToS
+        signed_in(token.to_s) { |identity| { preferences: preferences.of(identity.id) } }
+      end
+
+      op(:prefer, actor: false) do |_, token: '', changes: {}, **|
+        # @type var token: _ToS
+        # @type var changes: Rubbs::Common::json
+        next :invalid unless changes.is_a?(Hash)
+
+        signed_in(token.to_s) do |identity|
+          kept = preferences.change(identity.id, changes.transform_keys(&:to_sym))
+          kept.is_a?(Hash) ? { preferences: kept } : kept
+        end
       end
 
       op(:close, actor: false) do |_, token: '', **|
@@ -81,10 +112,14 @@ module TTG
         super
         database = self.database #: Sequel::Database
         @session_store = Store.new(database)
+        @preferences = Preferences.new(database)
       end
 
       # The Store.
       attr_reader :session_store
+
+      # The Preferences.
+      attr_reader :preferences
 
       private
 

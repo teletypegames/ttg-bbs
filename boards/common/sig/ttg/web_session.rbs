@@ -7,9 +7,13 @@ module TTG
     class Service < Rubbs::Common::Central::Service
       @session_store: Store
 
+      @preferences: Preferences
+
       def initialize: (Rubbs::Common::Central::Service::Context context) -> void
 
       attr_reader session_store: Store
+
+      attr_reader preferences: Preferences
 
       private
 

@@ -70,6 +70,37 @@ class WebSessionTest < Minitest::Test
     assert_equal 0, call(:mine, ada)['count']
   end
 
+  def test_an_account_keeps_its_preferences_whichever_browser_asks
+    first = open['token']
+    second = open['token']
+    fresh = { 'favourites' => [], 'recent' => [], 'text' => 'normal', 'contrast' => false, 'scanlines' => true }
+    assert_equal fresh, call(:preferences, token: first)['preferences']
+    kept = call(:prefer, token: first, changes: { favourites: %w[kinema-bbs kinema-bbs wiki-bbs], contrast: true })['preferences']
+    assert_equal fresh.merge('favourites' => %w[kinema-bbs wiki-bbs], 'contrast' => true), kept
+    assert_equal kept, call(:preferences, token: second)['preferences']
+    assert_equal 'not_found', call(:preferences, token: 'forged')['result']
+    assert_equal 'not_found', call(:prefer, token: 'forged', changes: { contrast: true })['result']
+  end
+
+  def test_a_wrong_preference_changes_nothing
+    token = open['token']
+    [{ text: 'huge' }, { contrast: 'yes' }, { favourites: ['../x'] }, { favourites: 'wiki-bbs' }, { recent: ['wiki-bbs'] },
+     { favourites: Array.new(51) { |i| "b#{i}" } }, { unknown: 1 }, {}, { contrast: true, text: 3 }].each do |changes|
+      assert_equal 'invalid', call(:prefer, token: token, changes: changes)['result'], changes.inspect
+    end
+    assert_equal 'invalid', call(:prefer, token: token, changes: 'x')['result']
+    refute call(:preferences, token: token)['preferences']['contrast']
+  end
+
+  def test_the_last_dialled_boards_are_kept_newest_first_and_can_be_cleared
+    token = open['token']
+    call(:key, token: token, board: 'pixelia-bbs')
+    (1..7).each { |i| call(:key, token: token, board: "b#{i}", dialed: true) }
+    call(:key, token: token, board: 'b5', dialed: true)
+    assert_equal %w[b5 b7 b6 b4 b3 b2], call(:preferences, token: token)['preferences']['recent']
+    assert_empty call(:prefer, token: token, changes: { recent: [] })['preferences']['recent']
+  end
+
   def test_a_banned_account_loses_its_sessions
     token = open['token']
     Rubbs::Common::Auth::AccountModel.where(id: @ada.id).update(banned_at: Time.now.utc.iso8601)

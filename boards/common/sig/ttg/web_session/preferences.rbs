@@ -1,0 +1,37 @@
+module TTG
+  module WebSession
+    class Preferences
+      @database: ::Sequel::Database
+
+      @clock: ^() -> ::Time
+
+      FAVOURITES: ::Integer
+
+      RECENT: ::Integer
+
+      TEXTS: ::Array[::String]
+
+      NONE: ::Array[::String]
+
+      DEFAULTS: ::Hash[::Symbol, untyped]
+
+      def initialize: (::Sequel::Database database, ?clock: ^() -> ::Time) -> void
+
+      def of: (::Integer? id) -> ::Hash[::Symbol, untyped]
+
+      def change: (::Integer? id, ::Hash[::Symbol, untyped] changes) -> (::Hash[::Symbol, untyped] | :invalid)
+
+      def dialled: (::Integer? id, ::String board) -> ::Hash[::Symbol, untyped]
+
+      private
+
+      def rows: () -> ::Sequel::Dataset[::Sequel::row]
+
+      def write: (::Integer? id) { (::Hash[::Symbol, untyped] kept) -> ::Hash[::Symbol, untyped] } -> ::Hash[::Symbol, untyped]
+
+      def checked: (::Symbol key, untyped value) -> untyped
+
+      def boards: (untyped value) -> ::Array[::String]?
+    end
+  end
+end
