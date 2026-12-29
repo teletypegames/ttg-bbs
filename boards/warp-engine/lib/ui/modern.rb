@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'wording'
+require_relative 'brochure_look'
 require_relative 'modern/helpers'
 require_relative 'modern/brochures'
 require_relative 'modern/directories_window'

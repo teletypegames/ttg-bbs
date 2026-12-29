@@ -62,6 +62,12 @@ BrochurePageModel = Data.define(:software, :title, :version, :url, :sections, :o
     end
   end
 
+  # The section before the first heading, or nil.
+  def intro = sections.find { |section| section.title == title }
+
+  # The sections under a heading.
+  def chapters = sections - [intro]
+
   private_class_method :sections_of, :passages_of, :items_of, :offers_of, :files_of
 end
 

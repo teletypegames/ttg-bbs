@@ -30,9 +30,18 @@ its size; XMODEM-1K would pad it, so the board does not send a disk by it.
 
 **Files > Brochures** (F3; `B` on the C64) shows the brochures of the bigger titles, the same texts as
 their pages on teletypegames.org (`/brossure/NAME`), without the HTML: the site sends them as blocks
-(`/api/v1/brochures/bbs`, `/api/v1/brochures/NAME/bbs`) and the board draws them. The modern face has
-the sections on the left and the text on the right; the C64 reads it page by page, then offers a menu
-of what there is to choose from. Both send the title's file when a directory has it, and show the
+(`/api/v1/brochures/bbs`, `/api/v1/brochures/NAME/bbs`) and the board draws them. Each opens on a
+cover: the title in block letters, a drawing and a sentence. The modern face has the sections on the
+left and the page on the right; the C64 turns the pages one by one, then offers a menu of what there
+is to choose from.
+
+The drawings and the colours are the board's own, `config/brochures/SOFTWARE.yml`: `logo` (the words
+of the title, each at most 38 pixels wide), `gradient` (its five rows), `band` and `accent`, and two
+drawings 36 pixels wide, `cover` (8 rows) and `strip` (5 rows, under the pages). A letter is a colour
+(`UI::PixelArt::COLORS`), a dot is clear. Both faces draw from the same file. A brochure without one
+gets plain colours and no drawings.
+
+ Both send the title's file when a directory has it, and show the
 player and the page on the web as QR codes. A title with a brochure opens it from its own page too
 (**Brochure**, `B`).
 
@@ -125,6 +134,9 @@ lib/ui/
   modern/titles_window.rb   a directory's titles window and its protocol buttons
   modern/brochures.rb       the brochures' helpers and windows
   petscii/brochures.rb      the brochures on the C64
+  petscii/brochure_pages.rb the pages of one, full screens
+  brochure_look.rb          the colours and drawings of a brochure, for both faces
+  pixel_art.rb              a drawing of pixels as C64 cells or half blocks
   petscii.rb                UI::Petscii: the C64 face (a Rubbs::Petscii::Face)
 ```
 

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative 'wording'
+require_relative 'brochure_look'
+require_relative 'petscii/brochure_pages'
 require_relative 'petscii/brochures'
 
 module UI

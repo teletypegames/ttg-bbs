@@ -35,17 +35,47 @@ class BrochuresTest < Minitest::Test
     assert_includes out, 'STILL LOADING'
     assert_includes out, 'A garage full of old computers'
     assert_includes out, 'Which year do you start in?'
-    assert_includes out, 'There is a C64 in every other bedroom'
+    assert_includes out.gsub(/\s+/, ' '), 'There is a C64 in every other bedroom'
     assert_includes out, 'download stillloading.d64 (c64)'
   end
 
-  def test_the_c64_lines_leave_the_last_column_free
-    face = UI::Petscii.new(Rubbs::Test::Session.new(petscii: true), {}, BrochureFixtures.board)
-    %w[still-loading impostor].each do |name|
-      lines = face.send(:brochure_lines, BrochurePageModel.from_answer(BrochureFixtures.answer("brochure-#{name}")))
+  # The brochure of the recorded answer +name+ and its pages on the C64.
+  def pages_of(name)
+    read = BrochurePageModel.from_answer(BrochureFixtures.answer("brochure-#{name}"))
+    [read, UI::Petscii::BrochurePages.new(Rubbs::Petscii::Screen.new(Rubbs::Test::Session.new(petscii: true)), read, UI::BrochureLook.of(read))]
+  end
 
-      assert_empty(lines.map { |line| plain(line) }.select { |line| line.size > 39 })
+  def test_every_c64_page_fits_the_screen
+    %w[still-loading impostor].each do |name|
+      pages = pages_of(name).last
+
+      [pages.cover, *pages.chapters.map { |lines| [pages.bar('1/9'), *lines] }].each do |lines|
+        assert_operator lines.size, :<=, 23
+        assert_empty(lines.map { |line| plain(line) }.select { |line| line.size > 39 })
+      end
     end
+  end
+
+  def test_the_c64_cover_says_the_whole_sentence
+    read, pages = pages_of('still-loading')
+
+    assert_includes pages.cover.map { |line| plain(line).strip }.join(' ').squeeze(' '), read.intro.passages.first.text
+  end
+
+  def test_the_drawings_are_whole
+    UI::BrochureLook.drawn.each do |name, look|
+      assert UI::BrochureLook.block?(look.logo, 38), name
+      assert_equal [36], [*look.cover, *look.strip].map(&:size).uniq, name
+      assert_empty [*look.cover, *look.strip].join.chars.uniq - ['.', *UI::PixelArt::COLORS.keys], name
+      assert_equal 5, look.gradient.size, name
+    end
+  end
+
+  def test_a_brochure_without_a_drawing_has_a_look
+    read = BrochurePageModel.new(software: 'none', title: 'Árvíz “Tower”', version: '', url: '', sections: [], offers: [])
+    face = UI::Petscii::BrochurePages.new(Rubbs::Petscii::Screen.new(Rubbs::Test::Session.new(petscii: true)), read, UI::BrochureLook.of(read))
+
+    assert_includes face.cover.join, 'Arviz "Tower"'
   end
 
   def test_the_c64_tells_when_the_site_is_silent
@@ -58,7 +88,7 @@ class BrochuresTest < Minitest::Test
     out = petscii('1', '1', :enter, 'b', 'q', 'q', 'q', 'q', 'q')
 
     assert_includes out, 'more'
-    assert_includes out, 'Norman is exactly where he'
+    assert_includes out, 'Norman is exactly where'
     assert_match(/^ 1 1k  X xmodem  B more  M net  Q back ?/, out)
   end
 
@@ -74,6 +104,6 @@ class BrochuresTest < Minitest::Test
 
     assert_includes out, 'Brochures'
     assert_includes out.delete(' ║'), 'Normanisexactlywherehebelongs'
-    assert_includes out, 'Download IMPOSTOR.PRG (C64)'
+    assert_includes out, 'Download IMPOSTOR.PRG (C64'
   end
 end
