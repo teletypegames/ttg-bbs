@@ -26,7 +26,7 @@ module UI
     RESET = Rubbs::Modern::Ansi::RESET
 
     # The colour of +letter+ in a line for the C64.
-    def self.c64(letter) = COLORS.fetch(letter).last
+    def self.petscii(letter) = COLORS.fetch(letter).last
 
     # The xterm 256-colour index of +letter+.
     def self.index(letter)
@@ -38,10 +38,10 @@ module UI
     def self.modern(letter) = "\e[0;38;5;#{index(letter)}m"
 
     # The +rows+ for the C64, a line a row, +indent+ spaces in.
-    def self.c64_lines(rows, indent: 0)
+    def self.petscii_lines(rows, indent: 0)
       font = Rubbs::Common::Text::BlockFont
       rows.map do |row|
-        runs = row.gsub(/([^.])\1*/) { |run| "#{c64(run[0])}#{font.reversed(font::SET * run.size)}" }
+        runs = row.gsub(/([^.])\1*/) { |run| "#{petscii(run[0])}#{font.reversed(font::SET * run.size)}" }
         "#{' ' * indent}#{runs.tr(CLEAR, ' ')}#{Rubbs::Petscii::Colors::LG}"
       end
     end

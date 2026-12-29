@@ -59,20 +59,20 @@ module UI
 
       def block(word)
         font   = Rubbs::Common::Text::BlockFont
-        colors = @look.gradient.map { |letter| PixelArt.c64(letter) }
+        colors = @look.gradient.map { |letter| PixelArt.petscii(letter) }
         font.petscii(word, colors: colors, indent: (39 - font.width(word)) / 2)
       end
 
-      def drawing(rows) = rows.empty? ? [] : [*PixelArt.c64_lines(rows, indent: 1), '']
+      def drawing(rows) = rows.empty? ? [] : [*PixelArt.petscii_lines(rows, indent: 1), '']
 
-      def band(text) = "#{PixelArt.c64(@look.band)}#{RV} #{text.ljust(37)[0, 37]} #{RO}#{LG}"
+      def band(text) = "#{PixelArt.petscii(@look.band)}#{RV} #{text.ljust(37)[0, 37]} #{RO}#{LG}"
 
       def centered(text)
         @screen.wrap(@screen.plain(text), 37).map { |line| "#{' ' * ((39 - line.size) / 2)}#{WH}#{line}#{LG}" }
       end
 
       def passage_lines(passage)
-        accent = PixelArt.c64(@look.accent)
+        accent = PixelArt.petscii(@look.accent)
         return quote(passage.text, accent) if passage.kind == :quote
 
         label = marked(passage.label, accent)
@@ -85,7 +85,7 @@ module UI
         return [] if label.empty?
 
         first, *rest = @screen.wrap(@screen.plain(label), 35)
-        [" #{PixelArt.c64(@look.band)}#{RV} #{RO}#{accent} #{first}#{LG}", *rest.map { |line| "   #{accent}#{line}#{LG}" }]
+        [" #{PixelArt.petscii(@look.band)}#{RV} #{RO}#{accent} #{first}#{LG}", *rest.map { |line| "   #{accent}#{line}#{LG}" }]
       end
 
       # A +text+ in a frame.
@@ -100,7 +100,7 @@ module UI
         room = ROWS - 1 - lines.size - @look.strip.size
         return lines if @look.strip.empty? || room < 1
 
-        lines + ([''] * room) + PixelArt.c64_lines(@look.strip, indent: 1)
+        lines + ([''] * room) + PixelArt.petscii_lines(@look.strip, indent: 1)
       end
     end
   end
