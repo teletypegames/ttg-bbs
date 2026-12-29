@@ -41,6 +41,7 @@ module BrochureFixtures
   def self.board(silent: false)
     directories = Struct.new(:all).new([BoardTest::DIRECTORY, DISKS])
     catalog     = CatalogService.new(directories: directories, archive: Archive.new, max_bytes: 1000)
-    Board.new({ catalog: catalog, brochures: BrochureService.new(brochures: Site.new(silent: silent), catalog: catalog) })
+    brochures   = BrochureService.new(brochure_repository: Site.new(silent: silent), catalog_service: catalog)
+    Board.new({ catalog: catalog, brochures: brochures })
   end
 end

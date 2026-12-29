@@ -43,9 +43,6 @@ TitleModel = Data.define(:directory, :file, :version, :size, :crc32, :title, :au
   # another size may not mount.
   def protocols = disk? ? %i[zmodem xmodem] : %i[zmodem xmodem_1k xmodem]
 
-  # How it is started on a Commodore.
-  def load_line = disk? ? 'mount the disk, LOAD"*",8,1, RUN' : "LOAD\"#{disk_name}\",8,1, RUN"
-
   # The description; the directory cuts it short, and then it ends in an ellipsis.
   def about = description.match?(/[.!?)]\z/) ? description : "#{description}…"
 

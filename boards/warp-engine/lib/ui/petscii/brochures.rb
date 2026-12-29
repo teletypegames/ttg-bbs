@@ -51,15 +51,15 @@ module UI
       # The sections that say something; one of choices alone is in the menu.
       def brochure_lines(read)
         read.sections.reject { |section| section.passages.empty? }.flat_map do |section|
-          title = wrap(plain(section.title)).map { |l| " #{WH}#{l}#{LG}" }
+          title = wrap(plain(section.title)).map { |line| " #{WH}#{line}#{LG}" }
           [*title, *section.passages.flat_map { |passage| passage_lines(passage) }, '']
         end
       end
 
       def passage_lines(passage)
         color = passage.kind == :quote ? YE : LG
-        label = passage.label.empty? ? [] : wrap(plain(passage.label)).map { |l| " #{CY}#{l}#{LG}" }
-        text  = passage.text.empty? ? [] : wrap(plain(passage.text)).map { |l| " #{color}#{l}#{LG}" }
+        label = passage.label.empty? ? [] : wrap(plain(passage.label)).map { |line| " #{CY}#{line}#{LG}" }
+        text  = passage.text.empty? ? [] : wrap(plain(passage.text)).map { |line| " #{color}#{line}#{LG}" }
         [*label, *text]
       end
     end

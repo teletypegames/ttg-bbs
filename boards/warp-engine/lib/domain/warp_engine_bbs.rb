@@ -24,7 +24,7 @@ class WarpEngineBBS
   end
 
   service(:brochures) do
-    BrochureService.new(brochures: BrochureRepository.new(site_url, ttl: index_ttl), catalog: catalog)
+    BrochureService.new(brochure_repository: BrochureRepository.new(site_url, ttl: index_ttl), catalog_service: catalog)
   end
 
   private

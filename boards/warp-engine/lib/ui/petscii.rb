@@ -102,7 +102,7 @@ module UI
        " #{GR}#{title.author.downcase}  #{count} download#{'s' unless count == 1}#{LG}",
        *(wrap("TAGS: #{title.tag_line}").map { |l| " #{CY}#{l}#{LG}" } unless title.tag_line.empty?), '',
        *wrap(title.about).map { |l| " #{l}" }, '',
-       *wrap(title.load_line.downcase).map { |l| " #{GR}#{l}#{LG}" }]
+       *wrap(Wording.load_line(title).downcase).map { |line| " #{GR}#{line}#{LG}" }]
     end
 
     # The keys of the protocols +title+ can go by; +short+ beside a brochure's key, so the row fits

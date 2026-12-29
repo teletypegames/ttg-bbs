@@ -26,6 +26,11 @@ module UI
       Rubbs::Common::Files::Transfer.result(result, protocol, title.file)
     end
 
+    # How +title+ is started on a Commodore.
+    def self.load_line(title)
+      title.disk? ? 'mount the disk, LOAD"*",8,1, RUN' : "LOAD\"#{title.disk_name}\",8,1, RUN"
+    end
+
     # Why a fetch gave no bytes (CatalogService#fetch).
     def self.refusal(reason, title)
       case reason

@@ -40,7 +40,7 @@ module UI
         [bright(title.title), accent(byline),
          dim("#{title.file} · #{title.size} bytes · #{count} download#{'s' unless count == 1}"),
          *("#{paint(:label, 'Tags:')} #{title.tag_line}" unless title.tag_line.empty?), '', title.about, '',
-         "#{paint(:label, 'On a Commodore:')} #{title.load_line}",
+         "#{paint(:label, 'On a Commodore:')} #{Wording.load_line(title)}",
          "#{paint(:label, 'Over HTTP:')} #{catalog.url(title)}"]
       end
 
