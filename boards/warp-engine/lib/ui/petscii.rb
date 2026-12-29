@@ -1,14 +1,16 @@
 # frozen_string_literal: true
 
 require_relative 'wording'
+require_relative 'petscii/brochures'
 
 module UI
   # The board on a Commodore 64: PETSCII on a 40×25 screen. A cursor menu of
   # the directories, their titles as numbered lists, a title on a page of its own,
   # and its download by XMODEM-1K or XMODEM, the protocols a C64 terminal
-  # knows; the network's wall and feedback (ttg-common).
+  # knows; the brochures of the bigger titles; the network's wall and feedback (ttg-common).
   class Petscii < Rubbs::Petscii::Face
     include TTG::Network::Petscii
+    include Brochures
 
     LOGO_COLORS   = [LB, LB, CY, CY, WH].freeze
     PROTOCOL_KEYS = { '1' => :xmodem_1k, 'x' => :xmodem }.freeze
@@ -20,7 +22,8 @@ module UI
       'and saves the file as a program on your disk.', '',
       ' The board waits a minute for your terminal. run/stop gives up.', '',
       ' Every file is checked against its directory before it goes. Xmodem fills its last block up, ' \
-      'so the file on your disk may be a little longer: it loads all the same.'
+      'so the file on your disk may be a little longer: it loads all the same.', '',
+      ' A .d64 is a whole disk: take it to a c64 ultimate, an sd2iec or an emulator. It goes by plain xmodem.'
     ].freeze
 
     title 'WARPENGINE BBS'
@@ -42,6 +45,7 @@ module UI
         name = directory.name.downcase
         item((i + 1).to_s, name, "#{name} titles to download") { open_directory(directory) }
       end
+      item('b', 'brochures', 'read about the bigger titles') { open_brochures }
       item('h', 'how to download', 'protocols, terminals, file names') { page('HOW TO DOWNLOAD', HELP) }
       item('w', 'the engine room wall', 'tell the others what you loaded') { TTG::Wall.open(@session) }
       item('f', 'write to the sysops', 'a file that will not load, a bug') { TTG::Feedback.open(@session) }
@@ -81,9 +85,10 @@ module UI
       end
     end
 
-    def show_title(directory, title)
+    def show_title(directory, title, brochure: brochures.of(title))
       page(directory.name.upcase, title_lines(title), wait: false)
-      key = actions(%w[1 xmodem-1k], %w[x xmodem], *machine_key(directory), %w[q back])
+      key = actions(*protocol_keys(title, short: brochure), *(brochure ? [%w[b more]] : []), *machine_key(directory), %w[q back])
+      return show_brochure(brochure) if key == 'b'
       return network(TTG::Network.directory_links(directory.id)) if key == 'm'
 
       download(title, PROTOCOL_KEYS[key]) if PROTOCOL_KEYS.key?(key)
@@ -97,7 +102,14 @@ module UI
        " #{GR}#{title.author.downcase}  #{count} download#{'s' unless count == 1}#{LG}",
        *(wrap("TAGS: #{title.tag_line}").map { |l| " #{CY}#{l}#{LG}" } unless title.tag_line.empty?), '',
        *wrap(title.about).map { |l| " #{l}" }, '',
-       " #{GR}load\"#{title.disk_name.downcase}\",8,1 and run#{LG}"]
+       *wrap(title.load_line.downcase).map { |l| " #{GR}#{l}#{LG}" }]
+    end
+
+    # The keys of the protocols +title+ can go by; +short+ beside a brochure's key, so the row fits
+    # in 39 columns.
+    def protocol_keys(title, short:)
+      one_k = ['1', short ? '1k' : 'xmodem-1k']
+      [*(title.protocols.include?(:xmodem_1k) ? [one_k] : []), %w[x xmodem]]
     end
 
     # The M key of a title's page when its Directory's machine is on Siliconia BBS.
@@ -112,7 +124,7 @@ module UI
       result = transfer(file, protocol, data)
       catalog.downloaded(file, protocol) if result == :ok
       title("DOWNLOAD #{file.disk_name}")
-      text = Rubbs::Common::Files::Transfer.result(result, protocol, file.file)
+      text = Wording.result(result, protocol, file)
       result == :ok ? notice(text) : alert(text)
     end
 

@@ -5,6 +5,27 @@ module UI
   module Wording
     NO_ANSWER = 'The archive did not answer. Try again later.'
 
+    NO_SITE = 'teletypegames.org did not answer. Try again later.'
+    NO_BROCHURE = 'This title has no brochure.'
+    DISK_1K = 'XMODEM-1K would make the disk image longer, and it might not mount. Take it by ZMODEM or plain XMODEM.'
+
+    # The name of an offer of a brochure (BrochurePageModel::Offer).
+    def self.offer(offer)
+      case offer.kind
+      when :file then "Download #{offer.label}"
+      when :play then "Play it in a browser: #{offer.label}"
+      else 'This brochure on the web'
+      end
+    end
+
+    # What to tell the caller after the transfer of +title+: a disk image goes over by XMODEM
+    # with nothing added.
+    def self.result(result, protocol, title)
+      return "#{title.file} went over, byte for byte." if result == :ok && title.disk?
+
+      Rubbs::Common::Files::Transfer.result(result, protocol, title.file)
+    end
+
     # Why a fetch gave no bytes (CatalogService#fetch).
     def self.refusal(reason, title)
       case reason

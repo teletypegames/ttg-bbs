@@ -32,6 +32,20 @@ TitleModel = Data.define(:directory, :file, :version, :size, :crc32, :title, :au
   # a slash or a question mark in it stays part of the name.
   def path = "#{directory.path}/#{URI.encode_uri_component(file)}"
 
+  # The directory and the file as the feeds name them, not encoded.
+  def address = "#{directory.path}/#{file}"
+
+  # Whether it is a disk image, not a program.
+  def disk? = file.match?(/\.d64\z/i)
+
+  # The protocols it can go by. A .d64 is a whole number of 128-byte blocks,
+  # so XMODEM keeps its size; XMODEM-1K would pad it, and a disk image of
+  # another size may not mount.
+  def protocols = disk? ? %i[zmodem xmodem] : %i[zmodem xmodem_1k xmodem]
+
+  # How it is started on a Commodore.
+  def load_line = disk? ? 'mount the disk, LOAD"*",8,1, RUN' : "LOAD\"#{disk_name}\",8,1, RUN"
+
   # The description; the directory cuts it short, and then it ends in an ellipsis.
   def about = description.match?(/[.!?)]\z/) ? description : "#{description}…"
 

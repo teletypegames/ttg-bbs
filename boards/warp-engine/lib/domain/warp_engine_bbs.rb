@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 # The board itself, whatever terminal a caller has: the catalog wired to the
-# directory list, the archive and the download log.
+# directory list, the archive and the download log, the brochures to the
+# site.
 class WarpEngineBBS
   include Rubbs::Common::Board::Domain
 
   setting :archive_url, 'http://archive.teletypegames.org'
+  setting :site_url, 'https://teletypegames.org'
   setting :index_ttl, 300
   setting :download_max, 1024 * 1024
   path    :directories, 'config/directories.yml'
@@ -19,6 +21,10 @@ class WarpEngineBBS
       archive:     ArchiveRepository.new(archive_url, ttl: index_ttl),
       max_bytes:   download_max
     )
+  end
+
+  service(:brochures) do
+    BrochureService.new(brochures: BrochureRepository.new(site_url, ttl: index_ttl), catalog: catalog)
   end
 
   private

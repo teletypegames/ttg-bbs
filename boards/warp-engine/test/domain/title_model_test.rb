@@ -51,4 +51,14 @@ class TitleModelTest < Minitest::Test
 
     assert_equal '/C64/MY%20GAME%3F%2F..%2FX.PRG', title.path
   end
+
+  def test_a_disk_image_is_never_padded
+    disk = TitleModel.parse(BoardTest.line(file: 'GAME.D64'), BoardTest::DIRECTORY)
+    program = TitleModel.parse(BoardTest.line, BoardTest::DIRECTORY)
+
+    assert_equal %i[zmodem xmodem], disk.protocols
+    assert_includes program.protocols, :xmodem_1k
+    assert_equal 'GAME.D64', disk.disk_name
+    assert_equal '/C64/GAME.D64', disk.address
+  end
 end

@@ -1,0 +1,101 @@
+[
+    {
+        "files": [
+            {
+                "directory": "/C64",
+                "file": "IMPOSTOR.PRG"
+            }
+        ],
+        "languages": [
+            "en",
+            "hu"
+        ],
+        "software": "impostor",
+        "title": "Definitely not an Impostor",
+        "url": "https://teletypegames.org/brossure/impostor"
+    },
+    {
+        "files": [
+            {
+                "directory": "/C64",
+                "file": "BLESSINGOFRA.PRG"
+            },
+            {
+                "directory": "/PLUS4",
+                "file": "BLESSINGOFRA.PRG"
+            }
+        ],
+        "languages": [
+            "en",
+            "hu"
+        ],
+        "software": "blessingofra",
+        "title": "Blessing of Ra",
+        "url": "https://teletypegames.org/brossure/blessingofra"
+    },
+    {
+        "files": [],
+        "languages": [
+            "en",
+            "hu"
+        ],
+        "software": "hiccup-hex",
+        "title": "Hiccup Hex",
+        "url": "https://teletypegames.org/brossure/hiccup-hex"
+    },
+    {
+        "files": [
+            {
+                "directory": "/C64",
+                "file": "FOXES.PRG"
+            }
+        ],
+        "languages": [
+            "en",
+            "hu"
+        ],
+        "software": "foxes-fighting-c64",
+        "title": "Foxes Fighting C64",
+        "url": "https://teletypegames.org/brossure/foxes-fighting-c64"
+    },
+    {
+        "files": [],
+        "languages": [
+            "en",
+            "hu"
+        ],
+        "software": "cat-astrophe",
+        "title": "Cat-astrophe",
+        "url": "https://teletypegames.org/brossure/cat-astrophe"
+    },
+    {
+        "files": [
+            {
+                "directory": "/C64DISK",
+                "file": "WARPJUNCTION.D64"
+            }
+        ],
+        "languages": [
+            "en",
+            "hu"
+        ],
+        "software": "warp-junction",
+        "title": "Warp Junction",
+        "url": "https://teletypegames.org/brossure/warp-junction"
+    },
+    {
+        "files": [
+            {
+                "directory": "/C64DISK",
+                "file": "STILLLOADING.D64"
+            }
+        ],
+        "languages": [
+            "en",
+            "hu"
+        ],
+        "software": "still-loading",
+        "title": "Still Loading",
+        "url": "https://teletypegames.org/brossure/still-loading"
+    }
+]

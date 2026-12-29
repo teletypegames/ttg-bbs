@@ -21,6 +21,13 @@ class CatalogService
     nil
   end
 
+  # The title at +address+ (<tt>/C64/GAME.PRG</tt>) in the directories; nil
+  # when none has it.
+  def title_at(address)
+    directory = directories.find { |candidate| candidate.path == File.dirname(address) } or return nil
+    titles(directory)&.find { |title| title.address == address }
+  end
+
   # The archive's address of a directory or a title.
   def url(item) = @archive.url(item.path)
 

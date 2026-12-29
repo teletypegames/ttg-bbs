@@ -1,0 +1,161 @@
+{
+    "blocks": [
+        {
+            "type": "title",
+            "text": "Definitely not an Impostor"
+        },
+        {
+            "type": "text",
+            "text": "Norman is exactly where he belongs. He just doesn't always feel that way."
+        },
+        {
+            "type": "heading",
+            "text": "Day 1"
+        },
+        {
+            "type": "text",
+            "text": "Norman Reds is a simulation engineer. His life is dull and stable, and he is fine with that."
+        },
+        {
+            "type": "text",
+            "text": "He wakes up. He walks to the office. He works. He has a coffee with the others. He walks home. He sleeps."
+        },
+        {
+            "type": "heading",
+            "text": "You don't steer Norman's life. You keep him in balance."
+        },
+        {
+            "type": "text",
+            "text": "WPM: Work productivity. How much he gets done."
+        },
+        {
+            "type": "text",
+            "text": "ISM: Impostor syndrome. How sure he is that they will find out."
+        },
+        {
+            "type": "text",
+            "text": "BM: Burnout. How little of him is left. If this one or the one above overflows, the game is over."
+        },
+        {
+            "type": "heading",
+            "text": "Day 2"
+        },
+        {
+            "type": "text",
+            "text": "Norman Reds is a simulation engineer. His life is dull and stable, and he is fine with that."
+        },
+        {
+            "type": "text",
+            "text": "He wakes up. The office walks to him. He works. Some of the arrows look different. He has a coffee with the others. The others have the same coffee. He walks home. He sleeps?"
+        },
+        {
+            "type": "quote",
+            "text": "“Normann seems to be in line. Very good.”"
+        },
+        {
+            "type": "text",
+            "text": "If it is a loop, it can be broken."
+        },
+        {
+            "type": "heading",
+            "text": "Where to find Norman"
+        },
+        {
+            "type": "get",
+            "url": "https://teletypegames.org/brossure/impostor",
+            "catalogUrl": "https://teletypegames.org/catalog/impostor",
+            "stores": [
+                {
+                    "label": "itch.io",
+                    "url": "https://teletypegames.itch.io/definitely-not-an-impostor"
+                },
+                {
+                    "label": "TIC-80.com",
+                    "url": "https://tic80.com/play?cart=4684"
+                },
+                {
+                    "label": "Indie 2 Go",
+                    "url": "https://indie2go.com/game/definitely-not-an-impostor"
+                }
+            ],
+            "builds": [
+                {
+                    "software": "impostor",
+                    "platform": "TIC-80",
+                    "playUrl": "https://teletypegames.org/play/impostor/1.0",
+                    "downloads": [
+                        {
+                            "kind": "package",
+                            "label": "TIC-80 (.tic)",
+                            "url": "https://teletypegames.org/api/download?path=impostor%2F1.0%2Fimpostor-1.0.tic"
+                        },
+                        {
+                            "kind": "win_x64",
+                            "label": "Windows (64-bit)",
+                            "url": "https://teletypegames.org/api/download?path=impostor%2F1.0%2Fimpostor-1.0-win-x64.zip"
+                        },
+                        {
+                            "kind": "mac_x64",
+                            "label": "macOS (Intel)",
+                            "url": "https://teletypegames.org/api/download?path=impostor%2F1.0%2Fimpostor-1.0-mac-x64.zip"
+                        },
+                        {
+                            "kind": "linux_x64",
+                            "label": "Linux (64-bit)",
+                            "url": "https://teletypegames.org/api/download?path=impostor%2F1.0%2Fimpostor-1.0-linux-x64.zip"
+                        }
+                    ],
+                    "files": []
+                },
+                {
+                    "software": "impostor-c64",
+                    "platform": "C64",
+                    "playUrl": "https://teletypegames.org/play/impostor-c64/1.2.0",
+                    "downloads": [
+                        {
+                            "kind": "package",
+                            "label": "C64 (.prg)",
+                            "url": "https://teletypegames.org/api/download?path=impostor-c64%2F1.2.0%2Fimpostor-c64-1.2.0.prg"
+                        },
+                        {
+                            "kind": "win_x64",
+                            "label": "Windows (64-bit)",
+                            "url": "https://teletypegames.org/api/download?path=impostor-c64%2F1.2.0%2Fimpostor-c64-1.2.0-win-x64.zip"
+                        },
+                        {
+                            "kind": "mac_arm64",
+                            "label": "macOS (Apple Silicon)",
+                            "url": "https://teletypegames.org/api/download?path=impostor-c64%2F1.2.0%2Fimpostor-c64-1.2.0-mac-arm64.zip"
+                        },
+                        {
+                            "kind": "linux_x64",
+                            "label": "Linux (64-bit)",
+                            "url": "https://teletypegames.org/api/download?path=impostor-c64%2F1.2.0%2Fimpostor-c64-1.2.0-linux-x64.zip"
+                        }
+                    ],
+                    "files": [
+                        {
+                            "directory": "/C64",
+                            "file": "IMPOSTOR.PRG"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "text": "Norman has a telnet board as well, the Impostor BBS: teletypegames.org, port 2324."
+        }
+    ],
+    "files": [
+        {
+            "directory": "/C64",
+            "file": "IMPOSTOR.PRG"
+        }
+    ],
+    "language": "en",
+    "software": "impostor",
+    "title": "Definitely not an Impostor",
+    "url": "https://teletypegames.org/brossure/impostor",
+    "version": "1.0"
+}

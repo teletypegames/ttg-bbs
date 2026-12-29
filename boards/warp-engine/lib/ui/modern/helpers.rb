@@ -21,12 +21,14 @@ module UI
       end
 
       def download(title, protocol)
+        return tell(Wording::DISK_1K) unless title.protocols.include?(protocol)
+
         data = loading("Fetching #{title.file}…") { catalog.fetch(title) }
         return tell(Wording.refusal(data, title)) if data.is_a?(Symbol)
 
         result = with_line { |session| transfer(session, title, protocol, data) }
         catalog.downloaded(title, protocol) if result == :ok
-        tell(Rubbs::Common::Files::Transfer.result(result, protocol, title.file))
+        tell(Wording.result(result, protocol, title))
       end
 
       # The name, the version and author, the file and its downloads, the
@@ -38,7 +40,7 @@ module UI
         [bright(title.title), accent(byline),
          dim("#{title.file} · #{title.size} bytes · #{count} download#{'s' unless count == 1}"),
          *("#{paint(:label, 'Tags:')} #{title.tag_line}" unless title.tag_line.empty?), '', title.about, '',
-         "#{paint(:label, 'On a Commodore:')} LOAD\"#{title.disk_name}\",8,1, RUN",
+         "#{paint(:label, 'On a Commodore:')} #{title.load_line}",
          "#{paint(:label, 'Over HTTP:')} #{catalog.url(title)}"]
       end
 

@@ -20,6 +20,7 @@ module UI
         on_pick    { |title| download(title, :zmodem) }
         height(-8)
         PROTOCOLS.each { |label, protocol| action(label) { |title| download(title, protocol) } }
+        action('&Brochure') { |title| brochure_of(title) }
         action('Reload') { reload_directory(window, directory) }
       end
     end

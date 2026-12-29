@@ -2,14 +2,15 @@
 
 require_relative 'wording'
 require_relative 'modern/helpers'
+require_relative 'modern/brochures'
 require_relative 'modern/directories_window'
 require_relative 'modern/titles_window'
 
 module UI
   # The board on a modern terminal (ANSI colours, UTF-8, a mouse): the directories
   # in a two-pane window, a directory's titles with the one picked on the right,
-  # its download by ZMODEM, XMODEM-1K or XMODEM, and the network's feedback
-  # and wall (ttg-common).
+  # its download by ZMODEM, XMODEM-1K or XMODEM, the brochures of the bigger
+  # titles, and the network's feedback and wall (ttg-common).
   module Modern
     ABOUT = 'WarpEngine BBS — the file area of Teletype Games on a telnet line, powered by rubbs. ' \
             'The directories are the folders the WarpEngine of teletypegames.org keeps for machines without ' \
@@ -24,14 +25,16 @@ module UI
       theme :synchronet
       helpers do
         include Helpers
+        include Brochures
         include TTG::Network::Modern
       end
 
       command(:directories, 'Directories', key: 'F2') { show(:directories) }
+      command(:brochures, 'Brochures…', key: 'F3') { open_brochures }
       command(:wall,     'The engine room wall…', hint: 'Wall') { wall }
       command(:feedback, 'Write to the sysops…', hint: 'Feedback') { feedback }
-      menu 'Files', :directories, :separator, :wall, :feedback, :separator, :log_off
-      help about: ABOUT, downloads: DOWNLOADS, keys: ['Enter        on a title: ZMODEM']
+      menu 'Files', :directories, :brochures, :separator, :wall, :feedback, :separator, :log_off
+      help about: ABOUT, downloads: DOWNLOADS, keys: ['Enter        on a title: ZMODEM', 'F3           the brochures']
       status { "#{catalog.directories.size} directories" }
 
       desktop do
@@ -43,7 +46,7 @@ module UI
         end
       end
 
-      parts DirectoriesWindow, TitlesWindow, TTG::Network::Window
+      parts DirectoriesWindow, TitlesWindow, BrochuresWindow, BrochureWindow, TTG::Network::Window
     end
   end
 end

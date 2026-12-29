@@ -18,14 +18,23 @@ It has two faces on one port, like every board of the network:
   (CCGMS, Novaterm, UltimateTerm) knows. The caller starts the download in the
   terminal and names the file; it lands on the disk as a program.
 
-The directories are the Commodore 64 one (`/C64`) and the Plus/4 one (`/PLUS4`),
-listed in `config/directories.yml`. Each has an `INDEX.TXT` in the Directory feed format of
+The directories are the Commodore 64 one (`/C64`), the one of its disks (`/C64DISK`, `.d64` images)
+and the Plus/4 one (`/PLUS4`), listed in `config/directories.yml`. Each has an `INDEX.TXT` in the Directory feed format of
 the WarpEngine (`#SHELF 3`, `file|version|size|crc32|title|author|description|category|preview|tags`; the board reads the first seven fields and the tags, so a version 1 or 2 index reads too). The tags are the abbreviations of the title's named tags (`ORIG AI/H`); both faces show them on the title's page, as they are, since the board reads no JSON catalog for their labels.
 A file goes out only when its size and CRC-32 match its index line.
 
 XMODEM fills its last block up with SUB bytes, so the received file can be
 longer by up to 127 (XMODEM) or 1023 (XMODEM-1K) bytes. A Commodore program
-loads all the same.
+loads all the same. A `.d64` is a whole number of 128-byte blocks, so ZMODEM and plain XMODEM keep
+its size; XMODEM-1K would pad it, so the board does not send a disk by it.
+
+**Files > Brochures** (F3; `B` on the C64) shows the brochures of the bigger titles, the same texts as
+their pages on teletypegames.org (`/brossure/NAME`), without the HTML: the site sends them as blocks
+(`/api/v1/brochures/bbs`, `/api/v1/brochures/NAME/bbs`) and the board draws them. The modern face has
+the sections on the left and the text on the right; the C64 reads it page by page, then offers a menu
+of what there is to choose from. Both send the title's file when a directory has it, and show the
+player and the page on the web as QR codes. A title with a brochure opens it from its own page too
+(**Brochure**, `B`).
 
 **Files > The engine room wall** (`W` on the C64) is the board's wall, where callers write and
 answer each other; **Files > Write to the sysops** (`F` on the C64) sends the sysops a message,
@@ -61,7 +70,8 @@ the stack's `.env`). Its only secret is `RUBBS_AUTH_SECRET`, the one every board
 |---|---|---|
 | `WARP_ENGINE_BBS_ARCHIVE_URL` | `http://archive.teletypegames.org` | the archive's plain HTTP |
 | `WARP_ENGINE_BBS_DIRECTORIES` | `config/directories.yml` | the directories and their folders |
-| `WARP_ENGINE_BBS_INDEX_TTL` | `300` | seconds a directory's `INDEX.TXT` is kept |
+| `WARP_ENGINE_BBS_SITE_URL` | `https://teletypegames.org` | the site the brochures are read from |
+| `WARP_ENGINE_BBS_INDEX_TTL` | `300` | seconds a directory's `INDEX.TXT` and a brochure are kept |
 | `WARP_ENGINE_BBS_DOWNLOAD_MAX` | `1048576` | the largest file sent, in bytes |
 | `WARP_ENGINE_BBS_DB` | `data/warp-engine.sqlite3` | the board's SQLite database: the downloads that went through |
 | `TTG_CENTRAL_URL` | `http://ttg-gate-bbs:8090` | the network's Central (TTG Gate BBS): feedback and the wall |
@@ -98,10 +108,14 @@ lib/domain/
   model/download_model.rb   the downloads table (Rubbs::Common::Storage::Model) and the counts
   model/directory_model.rb  a directory: id, name, folder, about
   model/title_model.rb      a line of INDEX.TXT
+  model/brochure_model.rb   a brochure in the site's list, with its files
+  model/brochure_page_model.rb       a brochure read: sections and offers
+  repository/brochure_repository.rb  the brochures from the site (cached)
   repository/directory_repository.rb config/directories.yml
   repository/archive_repository.rb   INDEX.TXT (cached) and the files, over HTTP
   repository/legacy_download_log.rb  the one-time import of data/downloads.jsonl
   service/catalog_service.rb         directories, titles, a checked fetch, the log
+  service/brochure_service.rb        the brochures, and the one of a title
   warp_engine_bbs.rb        the composition root (WarpEngineBBS, a Rubbs::Common::Board::Domain)
 lib/ui/
   wording.rb                why a download cannot go, both faces
@@ -109,6 +123,8 @@ lib/ui/
   modern/helpers.rb         its helpers: open a directory, a download, a title's card
   modern/directories_window.rb  the directories window
   modern/titles_window.rb   a directory's titles window and its protocol buttons
+  modern/brochures.rb       the brochures' helpers and windows
+  petscii/brochures.rb      the brochures on the C64
   petscii.rb                UI::Petscii: the C64 face (a Rubbs::Petscii::Face)
 ```
 

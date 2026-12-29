@@ -13,6 +13,11 @@
   path: /C64
   about: The C64 titles of Teletype Games, as one PRG each. LOAD"NAME",8,1 and RUN.
 
+- id: c64disk
+  name: Commodore 64 disks
+  path: /C64DISK
+  about: The C64 titles that need a whole disk, as .d64 images for a C64 Ultimate, an SD2IEC or an emulator.
+
 - id: plus4
   name: Commodore Plus/4
   path: /PLUS4
