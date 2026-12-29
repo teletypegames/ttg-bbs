@@ -57,10 +57,11 @@ BrochurePageModel = Data.define(:software, :title, :version, :url, :sections, :o
      offer.new(kind: :page, label: '', target: url)].freeze
   end
 
-  # The colours and drawings the site gives, or nil.
+  # The colours and drawings the site gives, or nil when there are none or they are of another shape.
   def self.look_of(blocks)
-    look = blocks.find { |block| block['type'] == 'look' } or return nil
-    BrochurePageModel::Look.new(**BrochurePageModel::Look.members.to_h { |name| [name, look.fetch(name.to_s)] })
+    block = blocks.find { |candidate| candidate['type'] == 'look' } or return nil
+    look  = BrochurePageModel::Look.new(**BrochurePageModel::Look.members.to_h { |name| [name, block[name.to_s]] })
+    look if look.whole?
   end
 
   # The file offers of +build+, the machine beside the name: two versions may have one file name.
@@ -95,4 +96,10 @@ BrochurePageModel::Offer = Data.define(:kind, :label, :target)
 # How it looks, as the site has it: +logo+, the words of the title in block letters; +gradient+,
 # their colours from top to bottom, a letter a row; +band+ and +accent+, a letter each; +cover+ and
 # +strip+, two drawings, a String of colour letters a row.
-BrochurePageModel::Look = Data.define(:logo, :gradient, :band, :accent, :cover, :strip)
+BrochurePageModel::Look = Data.define(:logo, :gradient, :band, :accent, :cover, :strip) do
+  # Whether every part is there in its own shape.
+  def whole?
+    [[gradient, 5], [band, 1], [accent, 1]].all? { |letters, size| letters.is_a?(String) && letters.size == size } &&
+      [logo, cover, strip].all? { |rows| rows.is_a?(Array) && rows.all?(String) } && logo.any?
+  end
+end

@@ -71,6 +71,25 @@ class BrochuresTest < Minitest::Test
     assert_equal 5, look.strip.size
   end
 
+  def test_a_look_of_another_shape_is_left_out
+    answer = { 'software' => 'a', 'title' => 'A', 'url' => 'u' }
+    look   = {
+      'type'     => 'look',
+      'cover'    => [],
+      'strip'    => [],
+      'logo'     => ['A'],
+      'gradient' => 'wwwww',
+      'band'     => 'w',
+      'accent'   => 'w'
+    }
+    read = ->(changes) { BrochurePageModel.from_answer(answer.merge('blocks' => [look.merge(changes)])).look }
+
+    refute_nil read.call({})
+    [{ 'gradient' => nil }, { 'gradient' => 'ww' }, { 'cover' => 'w' }, { 'strip' => [1] }, { 'logo' => [] }].each do |changes|
+      assert_nil read.call(changes), changes.inspect
+    end
+  end
+
   def test_a_colour_the_board_does_not_know_gives_the_plain_look
     read, = pages_of('impostor')
     look  = UI::BrochureLook.of(read.with(look: read.look.with(strip: ['?' * 36])))
