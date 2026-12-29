@@ -4,7 +4,9 @@
 # what the caller can take from it (the offers). The site sends its blocks
 # with the texts filled in (<tt>/api/v1/brochures/NAME/bbs</tt>); a block of
 # a type the board does not know is left out.
-BrochurePageModel = Data.define(:software, :title, :version, :url, :sections, :offers) do
+BrochurePageModel = Data.define(:software, :title, :version, :url, :sections, :offers, :look) do
+  def initialize(look: nil, **rest) = super
+
   # The page of the +answer+ of the site; raises KeyError.
   def self.from_answer(answer)
     blocks = answer.fetch('blocks')
@@ -14,7 +16,8 @@ BrochurePageModel = Data.define(:software, :title, :version, :url, :sections, :o
       version:  answer['version'].to_s,
       url:      answer.fetch('url'),
       sections: sections_of(answer.fetch('title'), blocks),
-      offers:   offers_of(answer.fetch('url'), blocks)
+      offers:   offers_of(answer.fetch('url'), blocks),
+      look:     look_of(blocks)
     )
   end
 
@@ -54,6 +57,12 @@ BrochurePageModel = Data.define(:software, :title, :version, :url, :sections, :o
      offer.new(kind: :page, label: '', target: url)].freeze
   end
 
+  # The colours and drawings the site gives, or nil.
+  def self.look_of(blocks)
+    look = blocks.find { |block| block['type'] == 'look' } or return nil
+    BrochurePageModel::Look.new(**BrochurePageModel::Look.members.to_h { |name| [name, look.fetch(name.to_s)] })
+  end
+
   # The file offers of +build+, the machine beside the name: two versions may have one file name.
   def self.files_of(build)
     BrochureModel.paths_of(build).map do |path|
@@ -68,7 +77,7 @@ BrochurePageModel = Data.define(:software, :title, :version, :url, :sections, :o
   # The sections under a heading.
   def chapters = sections - [intro]
 
-  private_class_method :sections_of, :passages_of, :items_of, :offers_of, :files_of
+  private_class_method :sections_of, :passages_of, :items_of, :offers_of, :look_of, :files_of
 end
 
 # A part of the page: its title, its passages in order, and the items the
@@ -82,3 +91,8 @@ BrochurePageModel::Passage = Data.define(:kind, :label, :text)
 # What the caller can take: +kind+ :file (+target+ is a path on the archive),
 # :play or :page (+target+ is an address on the web).
 BrochurePageModel::Offer = Data.define(:kind, :label, :target)
+
+# How it looks, as the site has it: +logo+, the words of the title in block letters; +gradient+,
+# their colours from top to bottom, a letter a row; +band+ and +accent+, a letter each; +cover+ and
+# +strip+, two drawings, a String of colour letters a row.
+BrochurePageModel::Look = Data.define(:logo, :gradient, :band, :accent, :cover, :strip)

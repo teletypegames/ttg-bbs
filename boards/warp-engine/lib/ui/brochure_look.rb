@@ -1,48 +1,29 @@
 # frozen_string_literal: true
 
-require 'yaml'
 require_relative 'pixel_art'
 
 module UI
   # How a brochure looks on both faces: the words of its title in block letters, their colours from
   # top to bottom, the colour of its bands and of its accents, and two drawings (PixelArt), the
-  # +cover+ and the +strip+ under its pages. A file a brochure, config/brochures/SOFTWARE.yml; one
-  # without a file gets plain colours and no drawings.
+  # +cover+ and the +strip+ under its pages. The site has them with the texts; a brochure without
+  # them, or with a colour the board does not know, gets plain colours and no drawings.
   BrochureLook = Data.define(:logo, :gradient, :band, :accent, :cover, :strip) do
     # The look of +read+, a BrochurePageModel.
-    def self.of(read) = drawn[read.software] || plain(read.title)
-
-    # The looks that have a file, by software.
-    def self.drawn
-      @drawn ||= Dir[File.expand_path('../../config/brochures/*.yml', __dir__)].to_h do |path|
-        [File.basename(path, '.yml'), from_file(YAML.safe_load_file(path))]
-      end
+    def self.of(read)
+      look = read.look
+      look && drawable?(look) ? new(**look.to_h, gradient: look.gradient.chars) : plain(read.title)
     end
 
-    def self.from_file(data)
-      new(
-        logo:     data.fetch('logo'),
-        gradient: data.fetch('gradient').chars,
-        band:     data.fetch('band'),
-        accent:   data.fetch('accent'),
-        cover:    data.fetch('cover').lines(chomp: true),
-        strip:    data.fetch('strip').lines(chomp: true)
-      )
+    def self.drawable?(look)
+      letters = [look.gradient, look.band, look.accent, *look.cover, *look.strip].join.chars.uniq
+      (letters - [PixelArt::CLEAR, *PixelArt::COLORS.keys]).empty?
     end
 
     def self.plain(title)
-      new(
-        logo:     title.split.each_slice(2).map { |words|
-          words.join(' ')
-        },
-        gradient: 'wccBB'.chars,
-        band:     'B',
-        accent:   'y',
-        cover:    [],
-        strip:    []
-      )
+      logo = title.split.each_slice(2).map { |words| words.join(' ') }
+      new(logo: logo, gradient: 'wccBB'.chars, band: 'B', accent: 'y', cover: [], strip: [])
     end
-    private_class_method :from_file, :plain
+    private_class_method :drawable?, :plain
 
     # Whether every line of +words+ can stand in block letters +width+ columns wide.
     def self.block?(words, width)

@@ -62,13 +62,20 @@ class BrochuresTest < Minitest::Test
     assert_includes pages.cover.map { |line| plain(line).strip }.join(' ').squeeze(' '), read.intro.passages.first.text
   end
 
-  def test_the_drawings_are_whole
-    UI::BrochureLook.drawn.each do |name, look|
-      assert UI::BrochureLook.block?(look.logo, 38), name
-      assert_equal [36], [*look.cover, *look.strip].map(&:size).uniq, name
-      assert_empty [*look.cover, *look.strip].join.chars.uniq - ['.', *UI::PixelArt::COLORS.keys], name
-      assert_equal 5, look.gradient.size, name
-    end
+  def test_the_look_comes_from_the_site
+    read, = pages_of('impostor')
+    look  = UI::BrochureLook.of(read)
+
+    assert_equal ['IMPOSTOR'], look.logo
+    assert_equal 8, look.cover.size
+    assert_equal 5, look.strip.size
+  end
+
+  def test_a_colour_the_board_does_not_know_gives_the_plain_look
+    read, = pages_of('impostor')
+    look  = UI::BrochureLook.of(read.with(look: read.look.with(strip: ['?' * 36])))
+
+    assert_empty look.cover
   end
 
   def test_a_brochure_without_a_drawing_has_a_look

@@ -1,230 +1,257 @@
 {
-    "blocks": [
+  "blocks": [
+    {
+      "type": "title",
+      "text": "Still Loading"
+    },
+    {
+      "type": "text",
+      "text": "A garage full of old computers, a family and a single year. Make the hobby pay for itself, and don't miss your kid's school play."
+    },
+    {
+      "type": "heading",
+      "text": "Buy cheap"
+    },
+    {
+      "type": "text",
+      "text": "Bid on BidBox, where a bot called Scalpr-9000 strikes in the last minute. Your own estimate tells you what a good deal is, and warns you when a price is too good to be true."
+    },
+    {
+      "type": "heading",
+      "text": "Haggle at dawn"
+    },
+    {
+      "type": "text",
+      "text": "Grandpa Karl sells old machines, the box lady sells mystery boxes, and Retro Rudi is expensive. You have three rounds to agree on a price."
+    },
+    {
+      "type": "heading",
+      "text": "Show them off"
+    },
+    {
+      "type": "text",
+      "text": "Six machines fit on your table. A computer, a drive and a monitor together draw the crowd, and your name grows with it."
+    },
+    {
+      "type": "quote",
+      "text": "The machines can wait. Mirabelle cannot."
+    },
+    {
+      "type": "text",
+      "text": "The best deals fall on the same day as the family events. You choose, and your family remembers."
+    },
+    {
+      "type": "heading",
+      "text": "Which year do you start in?"
+    },
+    {
+      "type": "choice",
+      "items": [
         {
-            "type": "title",
-            "text": "Still Loading"
+          "label": "1987 The golden age.",
+          "text": "There is a C64 in every other bedroom, and nobody wants yesterday's machines. You do. You dial BidBox at 1200 baud, and dinner is getting cold."
         },
         {
-            "type": "text",
-            "text": "A garage full of old computers, a family and a single year. Make the hobby pay for itself, and don't miss your kid's school play."
+          "label": "1994 Everybody buys a PC.",
+          "text": "The machines you grew up with stand beside the bin. You carry them home."
         },
         {
-            "type": "heading",
-            "text": "Buy cheap"
+          "label": "2027 Worth more than ever.",
+          "text": "The machines of 1982 cost more than ever, and you want them all. The hobby takes money, so let it earn its own."
         },
         {
-            "type": "text",
-            "text": "Bid on BidBox, where a bot called Scalpr-9000 strikes in the last minute. Your own estimate tells you what a good deal is, and warns you when a price is too good to be true."
-        },
-        {
-            "type": "heading",
-            "text": "Haggle at dawn"
-        },
-        {
-            "type": "text",
-            "text": "Grandpa Karl sells old machines, the box lady sells mystery boxes, and Retro Rudi is expensive. You have three rounds to agree on a price."
-        },
-        {
-            "type": "heading",
-            "text": "Show them off"
-        },
-        {
-            "type": "text",
-            "text": "Six machines fit on your table. A computer, a drive and a monitor together draw the crowd, and your name grows with it."
-        },
-        {
-            "type": "quote",
-            "text": "The machines can wait. Mirabelle cannot."
-        },
-        {
-            "type": "text",
-            "text": "The best deals fall on the same day as the family events. You choose, and your family remembers."
-        },
-        {
-            "type": "heading",
-            "text": "Which year do you start in?"
-        },
-        {
-            "type": "choice",
-            "items": [
-                {
-                    "label": "1987 The golden age.",
-                    "text": "There is a C64 in every other bedroom, and nobody wants yesterday's machines. You do. You dial BidBox at 1200 baud, and dinner is getting cold."
-                },
-                {
-                    "label": "1994 Everybody buys a PC.",
-                    "text": "The machines you grew up with stand beside the bin. You carry them home."
-                },
-                {
-                    "label": "2027 Worth more than ever.",
-                    "text": "The machines of 1982 cost more than ever, and you want them all. The hobby takes money, so let it earn its own."
-                },
-                {
-                    "label": "2038 Past fifty.",
-                    "text": "The clocks of the old servers run out in January. The C64 does not know the year. It just works."
-                }
-            ]
-        },
-        {
-            "type": "heading",
-            "text": "The grails of the year"
-        },
-        {
-            "type": "text",
-            "text": "Eight rarities, and five of them end up on your wish list. What you once get stays in your showcase, whichever year you play next."
-        },
-        {
-            "type": "choice",
-            "items": [
-                {
-                    "label": "Golden C64",
-                    "text": "Germany, 1986: a million C64s sold. The party guests got a gilded one."
-                },
-                {
-                    "label": "C65 prototype",
-                    "text": "The C64's heir, 1991. Cancelled before it was ready; the last ones were sold off with the furniture."
-                },
-                {
-                    "label": "Commodore LCD",
-                    "text": "A portable from 1985. The buyers liked it. The company did not."
-                },
-                {
-                    "label": "C900 prototype",
-                    "text": "A Unix machine from 1985. Then came the Amiga, and this one stayed home."
-                },
-                {
-                    "label": "MAX Machine",
-                    "text": "Japan, 1982: the C64's little sister. 2K of memory, and no BASIC without a cartridge."
-                },
-                {
-                    "label": "PET 2001 chiclet",
-                    "text": "1977: screen, tape and keyboard in one case. The keys look like chewing gum, and feel like it."
-                },
-                {
-                    "label": "Amiga Sidecar",
-                    "text": "1986: a whole PC that docks to the side of an Amiga 1000."
-                },
-                {
-                    "label": "Sealed Elite",
-                    "text": "Eight galaxies on one tape. Nobody has opened it since 1984. Neither will you."
-                },
-                {
-                    "label": "KIM-1",
-                    "text": "1976: a computer on one bare board. Six red digits, 23 keys, 1K of memory. Everything began here."
-                },
-                {
-                    "label": "Altair 8800",
-                    "text": "1975: a kit of switches and lamps. No screen, no keyboard, 256 bytes. The hobby was born with it."
-                },
-                {
-                    "label": "VIC-1001",
-                    "text": "Japan, 1981: the VIC-20 before it was called VIC-20, with Japanese signs on the keys."
-                },
-                {
-                    "label": "Amiga 3000+",
-                    "text": "1991: a stronger Amiga 3000 with a signal processor. A few boards were made, then others decided."
-                },
-                {
-                    "label": "Amiga AAA board",
-                    "text": "1993: the chips that were to save the Amiga. A test board, half of it works. Nobody finished it."
-                },
-                {
-                    "label": "C64 number 1",
-                    "text": "1982: the first one off the line. So says the label. Nobody can prove it, and nobody can prove it wrong."
-                },
-                {
-                    "label": "The last CRT",
-                    "text": "The last glass tube that was ever made. It still takes a minute to warm up. It is worth the wait."
-                },
-                {
-                    "label": "Still Loading disk",
-                    "text": "A game about old machines, on a real floppy. You put it in the drive. Still loading."
-                }
-            ]
-        },
-        {
-            "type": "heading",
-            "text": "Take it home"
-        },
-        {
-            "type": "get",
-            "url": "https://teletypegames.org/brossure/still-loading",
-            "catalogUrl": "https://teletypegames.org/catalog/still-loading",
-            "stores": [],
-            "builds": [
-                {
-                    "software": "still-loading",
-                    "platform": "C64",
-                    "playUrl": "https://teletypegames.org/play/still-loading/1.11.1",
-                    "downloads": [
-                        {
-                            "kind": "package",
-                            "label": "C64 (.d64)",
-                            "url": "https://teletypegames.org/api/download?path=still-loading%2F1.11.1%2Fstill-loading-1.11.1.d64"
-                        },
-                        {
-                            "kind": "win_x64",
-                            "label": "Windows (64-bit)",
-                            "url": "https://teletypegames.org/api/download?path=still-loading%2F1.11.1%2Fstill-loading-1.11.1-win-x64.zip"
-                        },
-                        {
-                            "kind": "mac_arm64",
-                            "label": "macOS (Apple Silicon)",
-                            "url": "https://teletypegames.org/api/download?path=still-loading%2F1.11.1%2Fstill-loading-1.11.1-mac-arm64.zip"
-                        },
-                        {
-                            "kind": "linux_x64",
-                            "label": "Linux (64-bit)",
-                            "url": "https://teletypegames.org/api/download?path=still-loading%2F1.11.1%2Fstill-loading-1.11.1-linux-x64.zip"
-                        }
-                    ],
-                    "files": [
-                        {
-                            "directory": "/C64DISK",
-                            "file": "STILLLOADING.D64"
-                        }
-                    ]
-                },
-                {
-                    "software": "still-loading-plus4",
-                    "platform": "Plus/4",
-                    "playUrl": "https://teletypegames.org/play/still-loading-plus4/1.11.1",
-                    "downloads": [
-                        {
-                            "kind": "package",
-                            "label": "Plus/4 (.d64)",
-                            "url": "https://teletypegames.org/api/download?path=still-loading-plus4%2F1.11.1%2Fstill-loading-plus4-1.11.1.d64"
-                        },
-                        {
-                            "kind": "win_x64",
-                            "label": "Windows (64-bit)",
-                            "url": "https://teletypegames.org/api/download?path=still-loading-plus4%2F1.11.1%2Fstill-loading-plus4-1.11.1-win-x64.zip"
-                        },
-                        {
-                            "kind": "mac_arm64",
-                            "label": "macOS (Apple Silicon)",
-                            "url": "https://teletypegames.org/api/download?path=still-loading-plus4%2F1.11.1%2Fstill-loading-plus4-1.11.1-mac-arm64.zip"
-                        },
-                        {
-                            "kind": "linux_x64",
-                            "label": "Linux (64-bit)",
-                            "url": "https://teletypegames.org/api/download?path=still-loading-plus4%2F1.11.1%2Fstill-loading-plus4-1.11.1-linux-x64.zip"
-                        }
-                    ],
-                    "files": []
-                }
-            ]
+          "label": "2038 Past fifty.",
+          "text": "The clocks of the old servers run out in January. The C64 does not know the year. It just works."
         }
-    ],
-    "files": [
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The grails of the year"
+    },
+    {
+      "type": "text",
+      "text": "Eight rarities, and five of them end up on your wish list. What you once get stays in your showcase, whichever year you play next."
+    },
+    {
+      "type": "choice",
+      "items": [
         {
-            "directory": "/C64DISK",
-            "file": "STILLLOADING.D64"
+          "label": "Golden C64",
+          "text": "Germany, 1986: a million C64s sold. The party guests got a gilded one."
+        },
+        {
+          "label": "C65 prototype",
+          "text": "The C64's heir, 1991. Cancelled before it was ready; the last ones were sold off with the furniture."
+        },
+        {
+          "label": "Commodore LCD",
+          "text": "A portable from 1985. The buyers liked it. The company did not."
+        },
+        {
+          "label": "C900 prototype",
+          "text": "A Unix machine from 1985. Then came the Amiga, and this one stayed home."
+        },
+        {
+          "label": "MAX Machine",
+          "text": "Japan, 1982: the C64's little sister. 2K of memory, and no BASIC without a cartridge."
+        },
+        {
+          "label": "PET 2001 chiclet",
+          "text": "1977: screen, tape and keyboard in one case. The keys look like chewing gum, and feel like it."
+        },
+        {
+          "label": "Amiga Sidecar",
+          "text": "1986: a whole PC that docks to the side of an Amiga 1000."
+        },
+        {
+          "label": "Sealed Elite",
+          "text": "Eight galaxies on one tape. Nobody has opened it since 1984. Neither will you."
+        },
+        {
+          "label": "KIM-1",
+          "text": "1976: a computer on one bare board. Six red digits, 23 keys, 1K of memory. Everything began here."
+        },
+        {
+          "label": "Altair 8800",
+          "text": "1975: a kit of switches and lamps. No screen, no keyboard, 256 bytes. The hobby was born with it."
+        },
+        {
+          "label": "VIC-1001",
+          "text": "Japan, 1981: the VIC-20 before it was called VIC-20, with Japanese signs on the keys."
+        },
+        {
+          "label": "Amiga 3000+",
+          "text": "1991: a stronger Amiga 3000 with a signal processor. A few boards were made, then others decided."
+        },
+        {
+          "label": "Amiga AAA board",
+          "text": "1993: the chips that were to save the Amiga. A test board, half of it works. Nobody finished it."
+        },
+        {
+          "label": "C64 number 1",
+          "text": "1982: the first one off the line. So says the label. Nobody can prove it, and nobody can prove it wrong."
+        },
+        {
+          "label": "The last CRT",
+          "text": "The last glass tube that was ever made. It still takes a minute to warm up. It is worth the wait."
+        },
+        {
+          "label": "Still Loading disk",
+          "text": "A game about old machines, on a real floppy. You put it in the drive. Still loading."
         }
-    ],
-    "language": "en",
-    "software": "still-loading",
-    "title": "Still Loading",
-    "url": "https://teletypegames.org/brossure/still-loading",
-    "version": "1.11.1"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Take it home"
+    },
+    {
+      "type": "get",
+      "url": "https://teletypegames.org/brossure/still-loading",
+      "catalogUrl": "https://teletypegames.org/catalog/still-loading",
+      "stores": [],
+      "builds": [
+        {
+          "software": "still-loading",
+          "platform": "C64",
+          "playUrl": "https://teletypegames.org/play/still-loading/1.11.1",
+          "downloads": [
+            {
+              "kind": "package",
+              "label": "C64 (.d64)",
+              "url": "https://teletypegames.org/api/download?path=still-loading%2F1.11.1%2Fstill-loading-1.11.1.d64"
+            },
+            {
+              "kind": "win_x64",
+              "label": "Windows (64-bit)",
+              "url": "https://teletypegames.org/api/download?path=still-loading%2F1.11.1%2Fstill-loading-1.11.1-win-x64.zip"
+            },
+            {
+              "kind": "mac_arm64",
+              "label": "macOS (Apple Silicon)",
+              "url": "https://teletypegames.org/api/download?path=still-loading%2F1.11.1%2Fstill-loading-1.11.1-mac-arm64.zip"
+            },
+            {
+              "kind": "linux_x64",
+              "label": "Linux (64-bit)",
+              "url": "https://teletypegames.org/api/download?path=still-loading%2F1.11.1%2Fstill-loading-1.11.1-linux-x64.zip"
+            }
+          ],
+          "files": [
+            {
+              "directory": "/C64DISK",
+              "file": "STILLLOADING.D64"
+            }
+          ]
+        },
+        {
+          "software": "still-loading-plus4",
+          "platform": "Plus/4",
+          "playUrl": "https://teletypegames.org/play/still-loading-plus4/1.11.1",
+          "downloads": [
+            {
+              "kind": "package",
+              "label": "Plus/4 (.d64)",
+              "url": "https://teletypegames.org/api/download?path=still-loading-plus4%2F1.11.1%2Fstill-loading-plus4-1.11.1.d64"
+            },
+            {
+              "kind": "win_x64",
+              "label": "Windows (64-bit)",
+              "url": "https://teletypegames.org/api/download?path=still-loading-plus4%2F1.11.1%2Fstill-loading-plus4-1.11.1-win-x64.zip"
+            },
+            {
+              "kind": "mac_arm64",
+              "label": "macOS (Apple Silicon)",
+              "url": "https://teletypegames.org/api/download?path=still-loading-plus4%2F1.11.1%2Fstill-loading-plus4-1.11.1-mac-arm64.zip"
+            },
+            {
+              "kind": "linux_x64",
+              "label": "Linux (64-bit)",
+              "url": "https://teletypegames.org/api/download?path=still-loading-plus4%2F1.11.1%2Fstill-loading-plus4-1.11.1-linux-x64.zip"
+            }
+          ],
+          "files": []
+        }
+      ]
+    },
+    {
+      "type": "look",
+      "logo": [
+        "STILL",
+        "LOADING"
+      ],
+      "gradient": "wyRpB",
+      "band": "B",
+      "accent": "y",
+      "cover": [
+        "............................RRRwRR..",
+        ".llllllllll.................RRRwRR..",
+        ".lRRRRRRRRl.................RRRRRR..",
+        ".lyyyyyyyyl..oooooooooooo..oooyyooo.",
+        ".lNNNNNNNNl..oddddddddddo..oooyyooo.",
+        ".lBBBBBBBBl..oodddddddroo..oooooooo.",
+        ".llllllllll..oooooooooooo..owwooooo.",
+        "gggggggggggggggggggggggggggggggggggg"
+      ],
+      "strip": [
+        "bbbbbbbbbbbbwwwwwwwwwwwwbbbbbbbbbbbb",
+        "BBBBBBBBBBBBwddddddddddwBBBBBBBBBBBB",
+        "ccccccccccccwd.wddddw.dwcccccccccccc",
+        "BBBBBBBBBBBBwddddddddddwBBBBBBBBBBBB",
+        "bbbbbbbbbbbbwww......wwwbbbbbbbbbbbb"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "directory": "/C64DISK",
+      "file": "STILLLOADING.D64"
+    }
+  ],
+  "language": "en",
+  "software": "still-loading",
+  "title": "Still Loading",
+  "url": "https://teletypegames.org/brossure/still-loading",
+  "version": "1.11.1"
 }

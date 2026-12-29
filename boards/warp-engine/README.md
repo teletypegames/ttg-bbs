@@ -35,11 +35,11 @@ cover: the title in block letters, a drawing and a sentence. The modern face has
 left and the page on the right; the C64 turns the pages one by one, then offers a menu of what there
 is to choose from.
 
-The drawings and the colours are the board's own, `config/brochures/SOFTWARE.yml`: `logo` (the words
-of the title, each at most 38 pixels wide), `gradient` (its five rows), `band` and `accent`, and two
-drawings 36 pixels wide, `cover` (8 rows) and `strip` (5 rows, under the pages). A letter is a colour
-(`UI::PixelArt::COLORS`), a dot is clear. Both faces draw from the same file. A brochure without one
-gets plain colours and no drawings.
+The drawings and the colours come from the site with the texts, as the block `look`: `logo` (the
+words of the title), `gradient` (its five rows), `band` and `accent`, and two drawings 36 pixels wide,
+`cover` (up to 8 rows) and `strip` (up to 5, under the pages). A letter is a colour
+(`UI::PixelArt::COLORS`), a dot is clear. They are edited on the Brochure tab of the site's admin; both
+faces draw from the same block, and a brochure without one gets plain colours and no drawings.
 
  Both send the title's file when a directory has it, and show the
 player and the page on the web as QR codes. A title with a brochure opens it from its own page too
